@@ -4,8 +4,8 @@ extends AppScreen
 ## record, so the page's `game_id` is "checkers" or "checkers_intl". Against the computer
 ## you choose who moves first (D79): Play first, Play second or Coin toss; online, you
 ## pick first, second or either, matched only with players on the same rules. Five
-## lessons for the chosen rules are offered once, the first time you press Play; puzzles
-## get their card in G6.7.
+## lessons for the chosen rules are offered once, the first time you press Play. Each rule
+## set has its own puzzles, worked through easiest first.
 
 const C := preload("res://games/checkers/checkers_rules.gd")
 const PlayScreen := preload("res://shell/screens/checkers_play_screen.gd")
@@ -22,6 +22,7 @@ var _rules_chips := {}
 var _seat_row: Control
 var _about: Label
 var _learn_line: Label
+var _puzzle_line: Label
 
 
 static func create(id := "") -> AppScreen:
@@ -85,6 +86,20 @@ func _ready() -> void:
 	learn.add_child(lrow)
 	Ui.on_tap(learn, _learn)
 	col.add_child(learn)
+
+	var pz := Ui.card(Ui.PANEL, Ui.LINE, 24)
+	var prow := Ui.hbox(20)
+	prow.add_child(Ui.icon("star", 56, Ui.ACCENT))
+	var pw := Ui.vbox(0)
+	pw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pw.add_child(Ui.heading("Puzzles", 34))
+	_puzzle_line = Ui.muted("", 26)
+	pw.add_child(_puzzle_line)
+	prow.add_child(pw)
+	prow.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
+	pz.add_child(prow)
+	Ui.on_tap(pz, _open_puzzles)
+	col.add_child(pz)
 
 	col.add_child(section("Play"))
 	var cpu := _mode_card("computer", "robot", "Against the computer", "")
@@ -172,6 +187,8 @@ func _set_seat(s: String) -> void:
 func _refresh() -> void:
 	_about.text = str(Games.info(game_id)["about"])
 	_learn_line.text = tr("Five tiny lessons on %s rules, about two minutes.") % tr(str(Games.info(game_id)["rules_name"]))
+	_puzzle_line.text = tr("%d %s puzzles, easiest first  ·  %d solved") % [
+		Games.puzzles(game_id).size(), tr(str(Games.info(game_id)["rules_name"])), Store.puzzles_solved(game_id).size()]
 	for id: String in _rules_chips:
 		_style_chip(_rules_chips[id], id == game_id)
 	for id: String in _mode_cards:
@@ -187,6 +204,15 @@ func _refresh() -> void:
 func _style_chip(chip: PanelContainer, on: bool) -> void:
 	chip.add_theme_stylebox_override("panel", Ui.box(Ui.ACCENT_TINT if on else Ui.WHITE, Ui.ACCENT if on else Ui.LINE, 26, 3, 16))
 	(chip.get_child(0) as Label).add_theme_color_override("font_color", Color("#B5501A") if on else Ui.INK)
+
+
+func on_show() -> void:
+	if _puzzle_line != null:
+		_refresh()
+
+
+func _open_puzzles() -> void:
+	app.push(load("res://shell/screens/checkers_puzzle_screen.gd").create(Store.next_puzzle(game_id)))
 
 
 func _learn() -> void:

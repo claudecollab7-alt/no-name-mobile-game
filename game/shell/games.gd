@@ -160,6 +160,10 @@ static func puzzles(id: String) -> Array:
 		return FourPuzzleData.PUZZLES
 	if id == "reversi":
 		return ReversiPuzzleData.PUZZLES
+	if id == "checkers":
+		return CheckersPuzzleData.ENGLISH
+	if id == "checkers_intl":
+		return CheckersPuzzleData.INTERNATIONAL
 	return SowingPuzzleData.PUZZLES.get(id, [])
 
 

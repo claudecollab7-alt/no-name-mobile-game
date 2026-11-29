@@ -540,7 +540,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G6.4 In the app (2026-11-29: one home card, game page with the English / International chip and First / Second / Coin toss, play screen with pieces left and the board turned round for Red, result, records per rule set on the Profile; 8 tests)
 - [x] G6.5 Online (2026-11-29: lobby games "checkers" and "checkers_intl", moves sent as paths and checked, seat choice, rematch swaps who starts; 5 lobby tests and a screen test with the real server)
 - [x] G6.6 Lessons (2026-11-29: five per rule set on the real board, offered once per rule set on first play, from the page and each rules card; 6 tests)
-- [ ] G6.7 Puzzles (proven by exact search, both rule sets)
+- [x] G6.7 Puzzles (2026-11-30: 80 proven puzzles per rule set, win pieces or win the game in a few moves; Puzzles card per rule set; 6 tests incl. a plain-rules cross-check)
 
 ### Phases 6 and 7 — closed test and release
 
@@ -565,6 +565,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-11-30 | Game 6 puzzles | Proofs of short goals against every defence; generator per rule set (about 50 games and 3.5 minutes each); 80 + 80 puzzles: win a piece in 1 (20) or 2 (20), two pieces in 2 (15), win the game in 2 (15) or 3 (10); puzzle screen with toughest defence; 6 tests, 319 pass | Checkers complete; game 7 next |
 | 2026-11-29 | Game 6 lessons | Five Checkers lessons per rule set (move, capture or backward capture, chains, crowning, kings or flying kings), lesson screen, Learn card, first-play offer per rule set, rules-card buttons; 6 tests, 313 pass | G6.7 puzzles next |
 | 2026-11-29 | Game 6 online | Checkers in the lobby per rule set (paths checked against the rules, timeouts play a legal path, ends by capture, blockade or the draw rules); online card, seat chips, waiting screen, online play and result with rematch; 5 lobby tests, 1 screen test on the real server, 307 pass | G6.6 lessons next |
 | 2026-11-29 | Game 6 in the app | Checkers home card, game page with the rules chip (remembered), play screen (pieces left, board turned round for Red, undo, computer on a thread), result screen naming how the game ended, Profile record per rule set; 8 app tests, 301 pass. Browser check stopped part way because the pane was in use | G6.5 online next |

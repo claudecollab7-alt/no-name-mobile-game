@@ -1672,6 +1672,24 @@ D81 follows the usual tournament limits, made automatic so nobody has to claim a
 
 **Worth knowing:** with optional captures there is no rule forcing a piece to take, so the computer can't set the classic "give one, take two" traps that rely on a forced capture. Lessons and puzzles will teach capturing as a choice instead: "find the move that wins two pieces".
 
+### Puzzles (2026-11-30)
+
+**80 proven puzzles for each rule set** (160 in all), made by `tools/make_checkers_puzzles.gd` from about 50 computer games per rule set (around 3.5 minutes each). A whole Checkers game is too deep to search to the end, so each puzzle sets a goal a few moves long, and the goal is proven against every possible defence; exactly one first move reaches it. For the one-move puzzles and a sample of the longer ones, the tests prove the answer a second time with a plain search on the game rules.
+
+| Kind | Per rule set | Difficulty |
+|---|---|---|
+| Win a piece: after their reply you're still a piece up | 20 | Gentle |
+| Win a piece within 2 moves, whatever they do | 20 | Easy |
+| Win two pieces within 2 moves | 15 | Medium |
+| Win the game within 2 moves (take every piece, or leave them no move) | 15 | Tricky |
+| Win the game within 3 moves | 10 | Hard |
+
+- A king counts as one piece. A puzzle is kept only as the easiest kind it fits: a "win in 3" is never already a win in 2.
+- You play the side to move: Black in half the puzzles, Red in the other half, with the board turned round for Red. The computer answers with its toughest defence; in a "win a piece" puzzle you've solved it once it has replied to your last move and you're still ahead.
+- A **Puzzles** card on the Checkers page shows the list for the rules the chip shows, with its own solved count; solved puzzles are remembered per rule set.
+
+Checkers is complete: rules, board, computer, app, online, lessons and puzzles, in both rule sets.
+
 ### Lessons (2026-11-29)
 
 **Five lessons for each rule set**, about two minutes each (`games/checkers/tutorial/checkers_tutorial.gd`). You play Black; each lesson accepts only moves of the kind it teaches, then says what happened:
@@ -1766,6 +1784,7 @@ D81 follows the usual tournament limits, made automatic so nobody has to claim a
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 33: Checkers puzzles (80 proven per rule set: win pieces within 1 or 2 moves, win the game within 2 or 3). Checkers is complete.
 - **2026-11-29** — Section 33: Checkers lessons (five per rule set, offered once each on first play).
 - **2026-11-29** — Section 33: Checkers online (each rule set matched apart, moves sent as paths and checked by the server, rematch swaps who starts).
 - **2026-11-29** — Section 33: Checkers in the app (one card, a rules chip, records kept per rule set, the board turned round for Red).
