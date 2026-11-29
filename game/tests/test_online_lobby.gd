@@ -440,3 +440,83 @@ func test_reversi_ends_on_the_disc_count_and_rematch_swaps_who_moves_first() -> 
 	var again := lobby.handle(2, {"t": "rematch"}, now)
 	assert_str(_to(again, 1, "start")["you"]).is_equal("second")
 	assert_int(V.from_dict(_to(again, 1, "start")["state"]).moves_played).is_equal(0)
+
+
+# ---------- Checkers ----------
+
+const K := preload("res://games/checkers/checkers_rules.gd")
+
+
+func _start_checkers_room(side := "first", game := "checkers") -> Array:
+	_hello(1, "Ana")
+	_hello(2, "Ben")
+	var code: String = _to(lobby.handle(1, {"t": "create", "side": side, "game": game}, now), 1, "room")["code"]
+	return lobby.handle(2, {"t": "join", "code": code}, now)
+
+
+func _ck(col: int, row: int) -> int:
+	return K.square(col, row)
+
+
+func test_a_checkers_room_starts_with_its_rule_set_and_the_chosen_seats() -> void:
+	var out := _start_checkers_room("second", "checkers_intl")
+	var start := _to(out, 1, "start")
+	assert_str(start["game"]).is_equal("checkers_intl")
+	assert_str(start["you"]).is_equal("second")
+	assert_str(_to(out, 2, "start")["you"]).is_equal("first")
+	var s := K.from_dict(start["state"])
+	assert_str(s.variant).is_equal(K.INTERNATIONAL)
+	assert_int(K.count(s, 0)).is_equal(12)
+	assert_int(s.turn).is_equal(0)
+
+
+func test_quick_match_never_pairs_english_with_international() -> void:
+	_hello(1)
+	_hello(2)
+	_hello(3)
+	lobby.handle(1, {"t": "search", "side": "any", "game": "checkers"}, now)
+	assert_dict(_to(lobby.handle(2, {"t": "search", "side": "any", "game": "checkers_intl"}, now), 2, "searching")).is_not_empty()
+	var out := lobby.handle(3, {"t": "search", "side": "any", "game": "checkers"}, now)
+	assert_str(_to(out, 1, "start")["game"]).is_equal("checkers")
+	assert_dict(_to(out, 3, "start")).is_not_empty()
+
+
+func test_the_server_checks_checkers_paths() -> void:
+	_start_checkers_room("first")  # Ana (1) Black, Ben (2) Red.
+	var step := [_ck(2, 2), _ck(3, 3)]
+	assert_dict(_to(lobby.handle(2, {"t": "move", "m": step}, now), 2, "sync")).is_not_empty()  # Not Ben's turn.
+	assert_dict(_to(lobby.handle(1, {"t": "move", "m": [_ck(2, 2), _ck(4, 4)]}, now), 1, "sync")).is_not_empty()  # Too far.
+	assert_dict(_to(lobby.handle(1, {"t": "move", "m": _ck(2, 2)}, now), 1, "sync")).is_not_empty()  # A number isn't a path.
+	# JSON turns the squares into decimals; the server still reads them.
+	var moved := _to(lobby.handle(1, {"t": "move", "m": [float(_ck(2, 2)), float(_ck(3, 3))]}, now), 2, "moved")
+	assert_array(moved["m"]).is_equal(step)
+	assert_str(moved["by"]).is_equal("first")
+
+
+func test_checkers_ends_when_the_last_piece_is_taken_and_rematch_swaps() -> void:
+	_start_checkers_room("first")
+	var room: Dictionary = lobby.rooms.values()[0]
+	var cells: Array = []
+	cells.resize(K.SQUARES)
+	cells.fill(".")
+	cells[_ck(2, 2)] = "b"
+	cells[_ck(3, 3)] = "r"
+	room["state"] = K.from_dict({"variant": K.ENGLISH, "board": "".join(cells), "turn": 0})
+	var ended := _to(lobby.handle(1, {"t": "move", "m": [_ck(2, 2), _ck(4, 4)]}, now), 2, "end")
+	assert_str(ended["winner"]).is_equal("first")
+	assert_str(ended["reason"]).is_equal("taken")
+	lobby.handle(1, {"t": "rematch"}, now)
+	var again := lobby.handle(2, {"t": "rematch"}, now)
+	assert_str(_to(again, 1, "start")["you"]).is_equal("second")
+	assert_int(K.from_dict(_to(again, 1, "start")["state"]).moves_played).is_equal(0)
+
+
+func test_a_checkers_time_out_plays_a_legal_path() -> void:
+	_start_checkers_room("first")
+	var out := lobby.tick(now + OnlineLobby.TURN_MS + 1)
+	var moved := _to(out, 2, "moved")
+	assert_dict(moved).is_not_empty()
+	var path := PackedInt32Array()
+	for sq: Variant in moved["m"]:
+		path.append(int(sq))
+	assert_object(K.find_move(K.new_game(), path)).is_not_null()

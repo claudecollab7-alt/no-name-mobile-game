@@ -6,6 +6,7 @@ const PlayScreen := preload("res://shell/screens/play_screen.gd")
 const SowingPlayScreen := preload("res://shell/screens/sowing_play_screen.gd")
 const FourPlayScreen := preload("res://shell/screens/four_play_screen.gd")
 const ReversiPlayScreen := preload("res://shell/screens/reversi_play_screen.gd")
+const CheckersPlayScreen := preload("res://shell/screens/checkers_play_screen.gd")
 const GamePage := preload("res://shell/screens/game_page.gd")
 const OFFER_AFTER := 20.0
 
@@ -153,6 +154,8 @@ func _on_message(msg: Dictionary) -> void:
 				app.replace(FourPlayScreen.create_online(msg))
 			elif game == "reversi":
 				app.replace(ReversiPlayScreen.create_online(msg))
+			elif game in ["checkers", "checkers_intl"]:
+				app.replace(CheckersPlayScreen.create_online(msg))
 			else:
 				app.replace(SowingPlayScreen.create_online(msg))
 		"error":
@@ -179,6 +182,9 @@ func _play_computer() -> void:
 		return
 	if game_id == "reversi":
 		app.replace(ReversiPlayScreen.create(game_id, "computer", Store.last("level"), arg != "second"))
+		return
+	if game_id in ["checkers", "checkers_intl"]:
+		app.replace(CheckersPlayScreen.create(game_id, "computer", Store.last("level"), arg != "second"))
 		return
 	if not Games.is_tiger(game_id):
 		app.replace(SowingPlayScreen.create(game_id, "computer", Store.last("level")))

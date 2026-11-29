@@ -11,18 +11,23 @@ extends RefCounted
 ## phone by offering the computer after 20 seconds (D5).
 ##
 ## Several games share the lobby: each room plays one game ("aadupuli", "baghchal",
-## "kalah", "pallanguzhi", "fourinrow" or "reversi"; old clients send none and get
-## Tiger & Goat).
+## "kalah", "pallanguzhi", "fourinrow", "reversi", "checkers" (English rules) or
+## "checkers_intl" (International); old clients send none and get Tiger & Goat).
 ## Sides are "tigers" and "goats" in the tiger games (Tiger & Goat, Bagh-Chal), "first"
 ## and "second" in the others (who moves first; a rematch swaps them, so the start
 ## alternates). Quick match pairs the same game only. In Reversi a player with no legal
 ## move passes at once: the server plays the pass for them (a "moved" with m = PASS).
+## A Checkers move is its path, a list of squares ([from, landing, landing...]); every
+## other game's move is a number. Each Checkers rule set is its own game here, so quick
+## match never pairs English with International.
 
 const R := preload("res://games/aadupuli/rules/aadupuli_rules.gd")
 const S := preload("res://games/sowing/sowing_rules.gd")
 const F := preload("res://games/fourinrow/four_rules.gd")
 const V := preload("res://games/reversi/reversi_rules.gd")
-const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "fourinrow", "reversi"]
+const K := preload("res://games/checkers/checkers_rules.gd")
+const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "fourinrow", "reversi", "checkers", "checkers_intl"]
+const CHECKERS_GAMES := ["checkers", "checkers_intl"]
 const TIGER_GAMES := ["aadupuli", "baghchal"]  ## Played on the tiger rules, each on its own board.
 
 const PROTOCOL := 1
@@ -61,7 +66,7 @@ func handle(peer: int, msg: Dictionary, now: int) -> Array:
 		"search": _search(peer, str(msg.get("side", "any")), _game_of(msg), now)
 		"cancel": _cancel_search(peer)
 		"leave": _leave(peer, now)
-		"move": _move(peer, int(msg.get("m", -1)), now)
+		"move": _move(peer, msg.get("m", -1), now)
 		"chat": _chat(peer, int(msg.get("id", -1)), now)
 		"resign": _resign(peer)
 		"rematch": _rematch(peer, now)
@@ -272,19 +277,42 @@ func _start_msg(room: Dictionary, peer: int, now: int) -> Dictionary:
 	}
 
 
-func _move(peer: int, m: int, now: int) -> void:
+func _move(peer: int, m: Variant, now: int) -> void:
 	var room := _room_of(peer)
 	if room.is_empty() or room["status"] != "playing":
 		_send(peer, {"t": "error", "code": "not_playing"})
 		return
-	if _turn_side(room) != room["sides"][peer] or not _legal(room).has(m):
+	if _turn_side(room) != room["sides"][peer] or not _is_legal(room, m):
 		_send(peer, {"t": "sync", "state": _dict(room), "turn_ms": maxi(0, int(room["deadline"]) - now)})
 		return
 	_apply(room, m, peer, now)
 
 
-func _apply(room: Dictionary, m: int, by: int, now: int) -> void:
-	if room["game"] in TIGER_GAMES:
+## True if `m` is a legal move now: a number, or for Checkers a path of squares.
+func _is_legal(room: Dictionary, m: Variant) -> bool:
+	if room["game"] in CHECKERS_GAMES:
+		return m is Array and K.find_move(room["state"], _path(m)) != null
+	if not (m is int or m is float):
+		return false
+	return _legal(room).has(int(m))
+
+
+static func _path(m: Variant) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if m is Array:
+		for sq: Variant in m:
+			out.append(int(sq))
+	return out
+
+
+func _apply(room: Dictionary, m: Variant, by: int, now: int) -> void:
+	if room["game"] not in CHECKERS_GAMES:
+		m = int(m)  # Numbers arrive from JSON as decimals.
+	if room["game"] in CHECKERS_GAMES:
+		var path := _path(m)
+		K.play(room["state"], K.find_move(room["state"], path))
+		m = Array(path)  # Sent back as a plain list of squares.
+	elif room["game"] in TIGER_GAMES:
 		room["state"] = R.apply(room["state"], m)
 	elif room["game"] == "fourinrow":
 		room["state"] = F.after(room["state"], m)
@@ -309,9 +337,13 @@ func _timeout(room: Dictionary, now: int) -> void:
 	if room["timeouts"][peer] >= 2:
 		_end(room, _other_side(room["game"], side), "timeout")
 		return
-	var moves := _legal(room)
 	for p: int in room["players"]:
 		_send(p, {"t": "timeout", "side": side})
+	if room["game"] in CHECKERS_GAMES:
+		var options := K.legal_moves(room["state"])
+		_apply(room, Array((options[_rng.randi_range(0, options.size() - 1)] as K.Move).path), peer, now)
+		return
+	var moves := _legal(room)
 	_apply(room, moves[_rng.randi_range(0, moves.size() - 1)], peer, now)
 
 
@@ -410,6 +442,8 @@ func _new_state(game: String) -> Variant:
 		return F.new_game()
 	if game == "reversi":
 		return V.new_game()
+	if game in CHECKERS_GAMES:
+		return K.new_game(K.INTERNATIONAL if game == "checkers_intl" else K.ENGLISH)
 	return S.new_game(S.KALAH if game == "kalah" else S.PALLANGUZHI, 0)
 
 
@@ -420,6 +454,8 @@ func _turn_side(room: Dictionary) -> String:
 		return "first" if (room["state"] as F.State).turn == 0 else "second"
 	if room["game"] == "reversi":
 		return "first" if (room["state"] as V.State).turn == 0 else "second"
+	if room["game"] in CHECKERS_GAMES:
+		return "first" if (room["state"] as K.State).turn == 0 else "second"
 	return "first" if (room["state"] as S.State).turn == 0 else "second"
 
 
@@ -440,6 +476,8 @@ func _dict(room: Dictionary) -> Dictionary:
 		return F.to_dict(room["state"])
 	if room["game"] == "reversi":
 		return V.to_dict(room["state"])
+	if room["game"] in CHECKERS_GAMES:
+		return K.to_dict(room["state"])
 	return S.to_dict(room["state"])
 
 
@@ -462,6 +500,12 @@ func _outcome(room: Dictionary) -> Array:
 			F.DRAW:
 				return ["draw", "full"]
 		return []
+	if room["game"] in CHECKERS_GAMES:
+		var res := K.result(room["state"])
+		if res == K.ONGOING:
+			return []
+		var why := K.reason(room["state"])
+		return ["draw" if res == K.DRAW else ("first" if res == K.WIN_0 else "second"), why]
 	if room["game"] == "reversi":
 		match V.result(room["state"]):
 			V.WIN_0:

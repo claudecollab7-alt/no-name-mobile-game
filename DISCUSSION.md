@@ -1672,6 +1672,12 @@ D81 follows the usual tournament limits, made automatic so nobody has to claim a
 
 **Worth knowing:** with optional captures there is no rule forcing a piece to take, so the computer can't set the classic "give one, take two" traps that rely on a forced capture. Lessons and puzzles will teach capturing as a choice instead: "find the move that wins two pieces".
 
+### Online (2026-11-29)
+
+- **A Play online card** on the Checkers page, for whichever rule set the chip shows: Find a player (Either / Move first / Move second) or invite a friend with a code (Random / I go first / I go second). **Each rule set is matched apart**: quick match never pairs an English player with an International one. A rematch swaps who moves first.
+- **Moves travel as paths**, the list of squares the piece stands on, and the server checks each against the same rules as the phone. A move out of turn, a path that isn't legal, or a bare number is refused, and the phone is put back in step. A timed-out turn gets a random legal move, as in the other games.
+- The game ends when a side has no pieces or no move, by repetition or 50 quiet moves (D81), or by resigning, running out of time twice, or leaving. Online results go on that rule set's record, by seat. When you play Red online the board is turned round, as against the computer.
+
 ### In the app (2026-11-28)
 
 - **One Checkers card on home** (D80), under Reversi, with the board a few moves in and "English or International".
@@ -1745,6 +1751,7 @@ D81 follows the usual tournament limits, made automatic so nobody has to claim a
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-29** — Section 33: Checkers online (each rule set matched apart, moves sent as paths and checked by the server, rematch swaps who starts).
 - **2026-11-29** — Section 33: Checkers in the app (one card, a rules chip, records kept per rule set, the board turned round for Red).
 - **2026-11-28** — Section 33: Checkers computer built for both rule sets (Medium beat Easy 37/40, Hard beat Medium 21/24 with 3 draws).
 - **2026-11-28** — Section 33: Checkers board drawn (cream and green squares, red and black pieces with crowns, tap-through capture chains, the board turned round for Red).
