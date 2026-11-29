@@ -1672,6 +1672,21 @@ D81 follows the usual tournament limits, made automatic so nobody has to claim a
 
 **Worth knowing:** with optional captures there is no rule forcing a piece to take, so the computer can't set the classic "give one, take two" traps that rely on a forced capture. Lessons and puzzles will teach capturing as a choice instead: "find the move that wins two pieces".
 
+### Lessons (2026-11-29)
+
+**Five lessons for each rule set**, about two minutes each (`games/checkers/tutorial/checkers_tutorial.gd`). You play Black; each lesson accepts only moves of the kind it teaches, then says what happened:
+
+| # | English | International |
+|---|---|---|
+| 1 | Move forward (any opening move) | Move forward |
+| 2 | Jump to capture (captures are your choice) | Men jump backwards too |
+| 3 | Keep jumping: take two in one move, tapping each landing | Keep jumping |
+| 4 | Crown a king | Crown a king |
+| 5 | Kings go both ways: a king captures backwards | Flying kings: take a piece from across the board |
+
+- A **Learn to play** card on the Checkers page teaches the rules the chip shows; each rules card has its own **Try the tutorial** button. The first time you press Play on a rule set, its lessons are offered once (English and International are offered separately). The last lesson leads into a first game against Easy, moving first.
+- **Checked by tests:** in every lesson the accepted moves are exactly the legal moves of the kind it teaches, there is always another move to refuse, crowning lessons really crown, and both sets play through by tapping.
+
 ### Online (2026-11-29)
 
 - **A Play online card** on the Checkers page, for whichever rule set the chip shows: Find a player (Either / Move first / Move second) or invite a friend with a code (Random / I go first / I go second). **Each rule set is matched apart**: quick match never pairs an English player with an International one. A rematch swaps who moves first.
@@ -1751,6 +1766,7 @@ D81 follows the usual tournament limits, made automatic so nobody has to claim a
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-29** — Section 33: Checkers lessons (five per rule set, offered once each on first play).
 - **2026-11-29** — Section 33: Checkers online (each rule set matched apart, moves sent as paths and checked by the server, rematch swaps who starts).
 - **2026-11-29** — Section 33: Checkers in the app (one card, a rules chip, records kept per rule set, the board turned round for Red).
 - **2026-11-28** — Section 33: Checkers computer built for both rule sets (Medium beat Easy 37/40, Hard beat Medium 21/24 with 3 draws).

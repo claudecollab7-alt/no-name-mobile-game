@@ -3,8 +3,9 @@ extends AppScreen
 ## play options. The rules chip picks English or International (D80); each keeps its own
 ## record, so the page's `game_id` is "checkers" or "checkers_intl". Against the computer
 ## you choose who moves first (D79): Play first, Play second or Coin toss; online, you
-## pick first, second or either, matched only with players on the same rules. Lessons and
-## puzzles get their cards in G6.6 and G6.7.
+## pick first, second or either, matched only with players on the same rules. Five
+## lessons for the chosen rules are offered once, the first time you press Play; puzzles
+## get their card in G6.7.
 
 const C := preload("res://games/checkers/checkers_rules.gd")
 const PlayScreen := preload("res://shell/screens/checkers_play_screen.gd")
@@ -20,6 +21,7 @@ var _seat_chips := {}
 var _rules_chips := {}
 var _seat_row: Control
 var _about: Label
+var _learn_line: Label
 
 
 static func create(id := "") -> AppScreen:
@@ -70,6 +72,19 @@ func _ready() -> void:
 	col.add_child(rules_row)
 	_about = Ui.muted("", 28)
 	col.add_child(_about)
+	var learn := Ui.card(Ui.WARM, Ui.ACCENT_LINE, 24)
+	var lrow := Ui.hbox(20)
+	lrow.add_child(Ui.icon("bulb", 56, Ui.ACCENT))
+	var lw := Ui.vbox(0)
+	lw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lw.add_child(Ui.heading("Learn to play", 34))
+	_learn_line = Ui.muted("", 26)
+	lw.add_child(_learn_line)
+	lrow.add_child(lw)
+	lrow.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
+	learn.add_child(lrow)
+	Ui.on_tap(learn, _learn)
+	col.add_child(learn)
 
 	col.add_child(section("Play"))
 	var cpu := _mode_card("computer", "robot", "Against the computer", "")
@@ -156,6 +171,7 @@ func _set_seat(s: String) -> void:
 
 func _refresh() -> void:
 	_about.text = str(Games.info(game_id)["about"])
+	_learn_line.text = tr("Five tiny lessons on %s rules, about two minutes.") % tr(str(Games.info(game_id)["rules_name"]))
 	for id: String in _rules_chips:
 		_style_chip(_rules_chips[id], id == game_id)
 	for id: String in _mode_cards:
@@ -173,11 +189,25 @@ func _style_chip(chip: PanelContainer, on: bool) -> void:
 	(chip.get_child(0) as Label).add_theme_color_override("font_color", Color("#B5501A") if on else Ui.INK)
 
 
+func _learn() -> void:
+	app.push(load("res://shell/screens/checkers_tutorial_screen.gd").create(game_id))
+
+
 func _start() -> void:
 	Store.set_last("mode", mode)
 	Store.set_last("level", level)
 	Store.set_last("seat", seat)
 	Store.set_last("checkers", game_id)
+	var g: Dictionary = Store.data["games"][game_id]
+	# The first time someone plays these rules, offer the lessons once.
+	if not bool(g["tutorial_done"]) and not bool(g["tutorial_offered"]) and int(g["played"]) == 0:
+		g["tutorial_offered"] = true
+		Store.save_data()
+		Modal.show(app, tr("New to %s?") % tr(Games.title(game_id)), [Modal.text("Five tiny lessons on the real board teach it in about two minutes.")], [
+			["Just play", _play],
+			["Learn first", _learn, true],
+		])
+		return
 	_play()
 
 

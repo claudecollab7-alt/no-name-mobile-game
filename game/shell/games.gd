@@ -71,7 +71,8 @@ const GRID := {
 		"line": "Jump and crown  ·  2 players  ·  about 10 min",
 		"short": "Jump and crown",
 		"about": "Move your pieces diagonally across the board and jump your opponent's pieces to take them. Reach the far side to be crowned a king. Take every piece, or leave them no move, to win.",
-		"lessons": false,
+		"lessons": true,
+		"tutorial": "res://shell/screens/checkers_tutorial_screen.gd",
 		"rules": [
 			["Move", "Men move one square diagonally forward, onto the dark squares only."],
 			["Jump to capture", "Jump diagonally over an opponent's piece onto the empty square beyond to take it. Men jump forward only. Capturing is your choice, but once you jump you must keep jumping while you can."],
@@ -86,7 +87,8 @@ const GRID := {
 		"line": "Jump and crown  ·  2 players  ·  about 8 min",
 		"short": "Flying kings",
 		"about": "Checkers as played in much of the world: men may also jump backwards, and kings fly along whole diagonals. Take every piece, or leave them no move, to win.",
-		"lessons": false,
+		"lessons": true,
+		"tutorial": "res://shell/screens/checkers_tutorial_screen.gd",
 		"rules": [
 			["Move", "Men move one square diagonally forward, onto the dark squares only."],
 			["Jump to capture", "Jump diagonally over an opponent's piece onto the empty square beyond. Men may jump forwards or backwards. Capturing is your choice, but once you jump you must keep jumping while you can. Taken pieces are lifted off when the move ends."],

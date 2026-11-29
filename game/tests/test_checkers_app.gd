@@ -17,6 +17,7 @@ var _saved_stats := {}
 func before_test() -> void:
 	for id: String in IDS:
 		_saved[id] = (Store.data["games"][id] as Dictionary).duplicate(true)
+		Store.data["games"][id]["tutorial_offered"] = true  # The lessons offer: test_checkers_tutorial.gd
 	_saved_last = (Store.data["last"] as Dictionary).duplicate(true)
 	_saved_stats = (Store.data["stats"] as Dictionary).duplicate(true)
 	app = auto_free(load("res://main.tscn").instantiate())
