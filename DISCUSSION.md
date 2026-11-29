@@ -1672,6 +1672,14 @@ D81 follows the usual tournament limits, made automatic so nobody has to claim a
 
 **Worth knowing:** with optional captures there is no rule forcing a piece to take, so the computer can't set the classic "give one, take two" traps that rely on a forced capture. Lessons and puzzles will teach capturing as a choice instead: "find the move that wins two pieces".
 
+### In the app (2026-11-28)
+
+- **One Checkers card on home** (D80), under Reversi, with the board a few moves in and "English or International".
+- **Game page** (`shell/screens/checkers_game_page.gd`): a **Rules** chip, English or International, remembered for next time; the about text follows the chip. Against the computer (Easy, Medium, Hard) or pass and play, and the First / Second / Coin toss choice (D79). Behind the chip each rule set is its own game in the records: "checkers" and "checkers_intl", so wins, puzzles, lessons and online matching stay apart. Each also has its own rules card.
+- **Playing** (`checkers_play_screen.gd`): the rule set is named under the title; each player's panel shows the pieces they have left. When you play Red the board is turned round, so your pieces are always nearest you. Undo takes back your move and the computer's reply. The computer thinks on its own thread, capped at 0.7 s in the browser.
+- **Result** (`checkers_result_screen.gd`): who won and how ("Every red piece has been taken", "Black has no move left", or the draw rule that ended it), the pieces left, and Play again / Move first or second.
+- **Profile:** a Checkers card with your record in each rule set.
+
 ### Computer built (2026-11-28)
 
 - **The computer** (`games/checkers/ai/checkers_opponent.gd`), for both rule sets: look-ahead search with alpha-beta pruning and a position table. It plays moves on one board in place and takes them back, with its own move finder (checked against the rules by the tests), at about 12,000 to 25,000 positions a second.
@@ -1737,6 +1745,7 @@ D81 follows the usual tournament limits, made automatic so nobody has to claim a
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-29** — Section 33: Checkers in the app (one card, a rules chip, records kept per rule set, the board turned round for Red).
 - **2026-11-28** — Section 33: Checkers computer built for both rule sets (Medium beat Easy 37/40, Hard beat Medium 21/24 with 3 draws).
 - **2026-11-28** — Section 33: Checkers board drawn (cream and green squares, red and black pieces with crowns, tap-through capture chains, the board turned round for Red).
 - **2026-11-28** — Section 33: Checkers rules built for both rule sets (11 tests, checked against plain rules).

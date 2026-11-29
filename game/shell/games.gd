@@ -65,6 +65,36 @@ const GRID := {
 			["Moving first", "Orange always moves first. Choose who starts before each game."],
 		],
 	},
+	"checkers": {
+		"title": "Checkers",
+		"rules_name": "English",
+		"line": "Jump and crown  ·  2 players  ·  about 10 min",
+		"short": "Jump and crown",
+		"about": "Move your pieces diagonally across the board and jump your opponent's pieces to take them. Reach the far side to be crowned a king. Take every piece, or leave them no move, to win.",
+		"lessons": false,
+		"rules": [
+			["Move", "Men move one square diagonally forward, onto the dark squares only."],
+			["Jump to capture", "Jump diagonally over an opponent's piece onto the empty square beyond to take it. Men jump forward only. Capturing is your choice, but once you jump you must keep jumping while you can."],
+			["Kings", "Reach the far row and your man is crowned a king; the move ends there. Kings move and jump one square in any diagonal direction."],
+			["Winning", "Take all your opponent's pieces, or leave them with no move."],
+			["Draws", "The same position three times, or 50 moves in a row with no capture and no man moved, is a draw."],
+		],
+	},
+	"checkers_intl": {
+		"title": "International Checkers",
+		"rules_name": "International",
+		"line": "Jump and crown  ·  2 players  ·  about 8 min",
+		"short": "Flying kings",
+		"about": "Checkers as played in much of the world: men may also jump backwards, and kings fly along whole diagonals. Take every piece, or leave them no move, to win.",
+		"lessons": false,
+		"rules": [
+			["Move", "Men move one square diagonally forward, onto the dark squares only."],
+			["Jump to capture", "Jump diagonally over an opponent's piece onto the empty square beyond. Men may jump forwards or backwards. Capturing is your choice, but once you jump you must keep jumping while you can. Taken pieces are lifted off when the move ends."],
+			["Flying kings", "A man that ends its move on the far row is crowned. Kings move any distance along a diagonal, and can jump a piece from afar, landing on any empty square beyond it."],
+			["Winning", "Take all your opponent's pieces, or leave them with no move."],
+			["Draws", "The same position three times, or 50 moves in a row with no capture and no man moved, is a draw."],
+		],
+	},
 }
 
 
