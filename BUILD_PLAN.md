@@ -554,6 +554,16 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G7.7 Lessons (2026-11-30: `games/ludo/tutorial/ludo_tutorial.gd` and its screen; five lessons, offered once on first play; 6 tests)
 - [x] G7.8 Puzzles (2026-11-30, D88–D90: 100 from `tools/make_ludo_puzzles.gd`, 25 each of Capture, Escape, Capture safely, Two rolls; every answer proven twice; Puzzles card on the Ludo page; 7 tests)
 
+### Game 8 — Snakes and Ladders, with Paramapadham
+
+- [x] G8.0 Rules and look decided (2026-11-30: DISCUSSION.md section 35, D91–D95)
+- [ ] G8.1 Rules for both boards (classic 100, Paramapadham 132), our own layouts balanced by simulation, tests
+- [ ] G8.2 Board drawing: winding grid, snakes and ladders, hop / climb / slide, pads and die as in Ludo, pictures
+- [ ] G8.3 In the app: home card, game page with the board chip and seats, play with the roll history, result with places, records per board
+- [ ] G8.4 Online platform: Snakes and Ladders rooms on the Ludo rooms (server dice, host seats, quick match for 2 or 4)
+- [ ] G8.5 Online screens
+- [ ] G8.6 Lesson: one short walkthrough (no levels, no puzzles: the roll decides every move)
+
 ### Phases 6 and 7 — closed test and release
 
 - [ ] 6.1 Release build
@@ -577,6 +587,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-11-30 | Game 8 planned | Snakes and Ladders chosen, with Paramapadham as a board chip (D91); exact roll with bounce back (D92), a 6 rolls again (D93), Paramapadham starts on a 1 (D94) with 132 squares and virtue / vice names (D95); no levels or puzzles; G8.1–G8.6 planned | G8.1 rules next |
 | 2026-11-30 | Game 7 puzzles | 100 Ludo puzzles from 250 computer games: which token reaches the goal with the roll shown (Capture, Escape, Capture safely, Two rolls); wrong tokens explained; every answer proven again by plain play in the tests; Puzzles card; board tap now prefers the token standing on a square over another's landing dot; pictures; 8 tests, 388 pass. Ludo complete | Next game (8) |
 | 2026-11-30 | Game 7 lessons | Five Ludo lessons on the real board with the die set to each lesson's roll: come out on a 6, move by the roll, capture, stars are safe, home with the exact roll; Learn to play card, Try the tutorial on the rules card, offered once on first play, first game against Easy; pictures; 6 tests, 380 pass | G7.8 puzzles next (form to decide) |
 | 2026-11-30 | Game 7 online screens | Ludo page's online card; Ludo online page (find 2 or 4 players, invite friends with seats per colour, join by code); room screen (seats, host's chips and Start, quick match count with the computer offer or Start now with computers / empty seats); online play showing the server's rolls and moves in order, names on pads, countdown, notices, chat bubbles by the pads, computer taking over; result with Rematch; records; 3 tests, 374 pass | G7.7 lessons next |
