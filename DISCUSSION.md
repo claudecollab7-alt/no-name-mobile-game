@@ -1796,6 +1796,16 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 
 **Puzzles need their own design:** with dice there's no single proven answer to "how do I win?". The likely form is "you rolled a 5: find the only move that captures without being exposed", proven by the rules. This is decided when G7.8 starts.
 
+### In the app (2026-11-30)
+
+- **Home card** with the board a little way in (it replaces the "Ludo, coming soon" tile), and a **Ludo card on the profile**: the record against the computer and how often you came 1st, 2nd, 3rd and 4th.
+- **Game page** (`shell/screens/ludo_game_page.gd`): a row per colour with You / Player / Computer / Empty (D84). Only one seat can be You; choosing it for another colour makes the old one a Player. Play needs at least two seats filled, at least one of them a person, and says what's missing otherwise. Then the computer's level (shown only when a seat is a computer) and Classic or Quick (D87), with a rough length. The seats, length and level are remembered. The default is you (Red) against one computer (Yellow), the quickest way in.
+- **Play** (`ludo_play_screen.gd`): your colour is turned to the bottom left, and each pad carries its player's name. The first player is drawn at random and the hint says so. Tap the die (or its pad) to roll. Computers roll and move by themselves, with a short pause so their turns can be followed. When a roll leaves only one choice (one token, or tokens on the same square), it's played for you. The hint line says what happened to a roll that couldn't be used ("Green (Computer) rolled a 4: no move."). **Rolls** opens the roll history: how often each player rolled each number, 6s picked out (D83). The dice are a fresh random roll each time, nothing weighted.
+- **Who counts as what:** You with only computers is a game against the computer; any Player seat makes it pass and play. Once every person has finished, the computers' race is played out at once, so nobody waits for places nobody is watching.
+- **Result card:** the headline ("You win!", "You came 2nd", or the winning colour in pass and play), every player's place with a medal, numbers, and Play again with the same seats.
+- **Records:** against the computer only 1st place counts as a win (and keeps the win streak); every place is kept for the profile.
+- **Tests (9):** the home card and saved seats, the seat rules, your colour at the bottom and the die, the computer rolling and moving by itself, a move played for you, winning with the computers' race played out and the place recorded, pass and play, the roll history, the rules card and profile. Checked in the web build at phone size.
+
 ### Computer built (2026-11-30)
 
 - **Ludo computer** (`games/ludo/ai/ludo_opponent.gd`). It only chooses which token to move; the game rolls. The levels differ in how well they choose:
@@ -1869,6 +1879,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Ludo in the app (seat setup, Classic / Quick, roll history, places; 9 tests).
 - **2026-11-30** — Section 34: Ludo computer built (Easy, Medium, Hard; ladder in 2- and 4-player games; 6 tests).
 - **2026-11-30** — Section 34: Ludo board drawn (pads, tumbling die, hopping tokens, board turned for any colour; 10 tests).
 - **2026-11-30** — Section 34: Ludo rules built on the track-and-dice engine (12 tests).

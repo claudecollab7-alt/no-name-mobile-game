@@ -21,7 +21,8 @@ func defaults() -> Dictionary:
 		"version": VERSION,
 		"profile": {"name": "", "avatar": "goat", "colour": 1, "since": "%04d-%02d" % [now["year"], now["month"]]},
 		"settings": {"sound": true, "vibration": true, "hints": true, "reduce_motion": false, "theme": "meadow"},
-		"last": {"mode": "computer", "level": "medium", "side": "goats", "seat": "first", "checkers": "checkers"},
+		"last": {"mode": "computer", "level": "medium", "side": "goats", "seat": "first", "checkers": "checkers",
+			"ludo_seats": "you,empty,computer,empty", "ludo_length": "classic"},
 		"seen_rules": false,
 		"tutorial_done": false,
 		"stats": {"played": 0, "wins": 0, "losses": 0, "streak": 0, "best_streak": 0,
@@ -49,6 +50,9 @@ func defaults() -> Dictionary:
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			"checkers_intl": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
 				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
+			# Ludo: places counts how often you came 1st, 2nd, 3rd and 4th against the computer.
+			"ludo": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0, "places": [0, 0, 0, 0],
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 		},
 		"online": {"token": "", "server": "", "muted": false, "search_side": "any", "room_side": "random",
@@ -215,6 +219,15 @@ func record_seat_game(game: String, mode: String, moved_first: bool, level: Stri
 		var key := ("first_" if moved_first else "second_") + ("wins" if outcome == "win" else "losses")
 		data["games"][game][key] += 1
 	record_result(game, mode, level, outcome)
+
+
+## Ludo: `place` is where you finished (0 = 1st). Against the computer only 1st counts
+## as a win; every place is kept for the profile.
+func record_ludo_game(mode: String, level: String, place: int) -> void:
+	if mode == "computer" and place >= 0:
+		var places: Array = data["games"]["ludo"]["places"]
+		places[clampi(place, 0, 3)] = int(places[clampi(place, 0, 3)]) + 1
+	record_result("ludo", mode, level, "win" if place == 0 else "loss")
 
 
 func game_stat(game: String, key: String) -> int:

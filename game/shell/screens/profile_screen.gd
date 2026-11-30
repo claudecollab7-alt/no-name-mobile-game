@@ -84,6 +84,20 @@ func on_show() -> void:
 	ck.add_child(ckv)
 	_col.add_child(ck)
 
+	var ludo := Ui.card(Ui.PANEL, Ui.LINE, 28)
+	var lv := Ui.vbox(14)
+	lv.add_child(Ui.heading("Ludo", 36))
+	lv.add_child(_line("Against the computer", "%d – %d" % [Store.game_stat("ludo", "wins"), Store.game_stat("ludo", "losses")]))
+	var places: Array = Store.data["games"]["ludo"]["places"]
+	var spread := []
+	for i in 4:
+		spread.append("%s %d" % [tr(["1st", "2nd", "3rd", "4th"][i]), int(places[i])])
+	lv.add_child(_line("Places", "  ·  ".join(spread)))
+	if Store.game_stat("ludo", "pass_games") > 0:
+		lv.add_child(_line("Pass and play games", str(Store.game_stat("ludo", "pass_games"))))
+	ludo.add_child(lv)
+	_col.add_child(ludo)
+
 	var seeds := Ui.card(Ui.PANEL, Ui.LINE, 28)
 	var sv := Ui.vbox(14)
 	sv.add_child(Ui.heading("Seed games", 36))

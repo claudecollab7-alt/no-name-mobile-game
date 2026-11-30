@@ -18,7 +18,7 @@ signal played(kind: String)  ## "roll", "pass", "three", "out", "step", "capture
 signal changed  ## The position on screen has settled.
 signal before_move(state_before)  ## A human move is about to be played; used for undo.
 signal roll_tapped  ## The player to move tapped the die: roll it with roll_die().
-signal rolled(result: String)  ## The die settled and the roll was played: L.roll()'s result.
+signal rolled(result: String)  ## The die settled and the roll was played: L.roll()'s result (just before `changed`).
 signal human_moved(token: int)  ## A token the player moved by tapping.
 
 const L := preload("res://games/ludo/ludo_rules.gd")
@@ -80,6 +80,7 @@ var only_tokens := PackedInt32Array()  ## When set, only these tokens may be mov
 var focus_points: Array = []  ## Grid cells (Vector2i, unturned) ringed in orange.
 var busy := false  ## The die is tumbling, a roll is being shown, or a move plays out.
 var compact := false  ## Small previews: just the board, no meadow, pads or die.
+var names: Array = []  ## Per colour, the name written on its pad ("You", "Computer"…), or [].
 var cell := 60.0  ## Width of one square in pixels; everything is sized from it.
 var frame := Rect2()  ## The board, border included.
 
@@ -214,12 +215,24 @@ func token_pos(colour: int, t: int, pos: int) -> Vector2:
 	return grid_pos(token_grid(colour, t, pos))
 
 
-## Where the die sits for `colour`: on its pad above or below its corner of the board.
-func die_pos(colour: int) -> Vector2:
+## The middle of `colour`'s pad, above or below its corner of the board.
+func pad_pos(colour: int) -> Vector2:
 	var c := grid_pos(rot(Vector2(3, 3), corner(colour)))
 	var top := c.y < frame.get_center().y
 	var y := frame.position.y - DIE_ROOM * cell * 0.5 if top else frame.end.y + DIE_ROOM * cell * 0.5
 	return Vector2(c.x, y)
+
+
+func pad_size() -> Vector2:
+	return Vector2(4.6 if not names.is_empty() else 3.4, 1.6) * cell
+
+
+## Where the die sits for `colour`: on its pad, at the left end when the pad has a name.
+func die_pos(colour: int) -> Vector2:
+	var size := pad_size()
+	if names.is_empty():
+		return pad_pos(colour)
+	return pad_pos(colour) - Vector2(size.x * 0.5 - size.y * 0.5, 0)
 
 
 # ---------- Choosing ----------
@@ -229,8 +242,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT or state == null:
 		return
 	var local := (make_input_local(event) as InputEventMouseButton).position
-	var on_die := not compact and local.distance_to(die_pos(_die_colour)) < cell * DIE_SIZE
-	if not frame.has_point(local) and not on_die:
+	if not frame.has_point(local) and not _on_die(local):
 		return
 	get_viewport().set_input_as_handled()
 	if busy:
@@ -247,7 +259,7 @@ func _tap(at: Vector2) -> void:
 	if state == null or L.is_over(state):
 		return
 	if state.phase == L.ROLL:
-		if not compact and at.distance_to(die_pos(_die_colour)) < cell * DIE_SIZE:
+		if _on_die(at):
 			roll_tapped.emit()
 		else:
 			played.emit("nope")
@@ -259,6 +271,14 @@ func _tap(at: Vector2) -> void:
 	before_move.emit(state)
 	_play(t)
 	human_moved.emit(t)
+
+
+## A tap on the die, or anywhere on the pad it sits on.
+func _on_die(at: Vector2) -> bool:
+	if compact or state == null:
+		return false
+	var pad := Rect2(pad_pos(_die_colour) - pad_size() * 0.5, pad_size())
+	return pad.has_point(at) or at.distance_to(die_pos(_die_colour)) < cell * DIE_SIZE
 
 
 ## The tokens the player to move may move now (all legal ones, or a lesson's).
@@ -336,8 +356,8 @@ func _settle_roll() -> void:
 		return
 	busy = false
 	queue_redraw()
+	rolled.emit(result)  # First, so the screen knows the roll when it looks at the position.
 	changed.emit()
-	rolled.emit(result)
 
 
 func _end_hold() -> void:
@@ -345,8 +365,8 @@ func _end_hold() -> void:
 	busy = false
 	_die_colour = state.turn
 	queue_redraw()
-	changed.emit()
 	rolled.emit(_pending)
+	changed.emit()
 
 
 func _play(t: int) -> void:
@@ -613,7 +633,7 @@ func _draw_board() -> void:
 		var r := Rect2(c - Vector2(cell, cell) * 0.5, Vector2(cell, cell))
 		var own := -1
 		if sq % 13 == 0:
-			own = sq / 13
+			own = floori(sq / 13.0)
 		if own >= 0:
 			draw_rect(r, TONES[own][0])
 			_draw_arrow_mark(c, own)
@@ -726,10 +746,10 @@ func _draw_pads(pulse: float) -> void:
 	for colour in L.COLOURS:
 		if not state.seats[colour]:
 			continue
-		var c := die_pos(colour)
+		var c := pad_pos(colour)
 		var here := colour == _die_colour and not L.is_over(state)
-		var w := cell * 3.4
-		var h := cell * 1.6
+		var w := pad_size().x
+		var h := pad_size().y
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(TONES[colour][0], 0.9 if here else 0.35)
 		sb.set_corner_radius_all(int(h * 0.5))
@@ -741,7 +761,9 @@ func _draw_pads(pulse: float) -> void:
 		sb.anti_aliasing = true
 		draw_style_box(sb, Rect2(c - Vector2(w, h) * 0.5, Vector2(w, h)))
 		if not here:
-			_draw_token(c, colour, 0.8, 0.5)
+			_draw_token(die_pos(colour), colour, 0.8, 0.5)
+		if colour < names.size() and str(names[colour]) != "":
+			_draw_name(Rect2(c.x - w * 0.5 + h * 1.15, c.y - h * 0.5, w - h * 1.15 - h * 0.25, h), str(names[colour]), colour, here)
 	if L.is_over(state):
 		return
 	var at := die_pos(_die_colour)
@@ -756,6 +778,21 @@ func _draw_pads(pulse: float) -> void:
 	else:
 		var bob := sin(_time * 3.4) * cell * 0.05 if waiting else 0.0
 		_draw_die(at - Vector2(0, maxf(bob, 0.0)), _die_value, 0.0, 1.0)
+
+
+## A player's name on their pad, shrunk to fit: white on the bright pad of the player
+## to move, dark on the others.
+func _draw_name(box: Rect2, text: String, colour: int, here: bool) -> void:
+	var font := Ui.font("display")
+	var size := int(cell * 0.46)
+	while size > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > box.size.x:
+		size -= 1
+	var at := Vector2(box.position.x, box.get_center().y + size * 0.36)
+	if here:
+		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(2, int(cell * 0.06)), TONES[colour][1])
+		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color.WHITE)
+	else:
+		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(INK, 0.75))
 
 
 ## The die: a cream cube with rounded corners and dark pips, turned by `angle`.
@@ -808,8 +845,7 @@ func _draw_meadow() -> void:
 	var pads := []
 	for colour in L.COLOURS:
 		if state.seats[colour]:
-			var c := die_pos(colour)
-			pads.append(Rect2(c - Vector2(cell * 2.0, cell * 1.0), Vector2(cell * 4.0, cell * 2.0)))
+			pads.append(Rect2(pad_pos(colour) - pad_size() * 0.5, pad_size()).grow(cell * 0.3))
 	for i in spots:
 		var p := Vector2(rng.randf() * _area.x, rng.randf() * _area.y)
 		var daisy := rng.randf() < 0.22

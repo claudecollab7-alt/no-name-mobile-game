@@ -1,0 +1,115 @@
+extends "res://shell/screens/result_popup.gd"
+## End of a Ludo game: who won, every player's place, a few numbers, and what next.
+## Play again keeps the same seats and length; the first player is drawn again.
+
+const L := preload("res://games/ludo/ludo_rules.gd")
+const Board := preload("res://games/ludo/board/ludo_board_view.gd")
+
+const PLACES := ["1st", "2nd", "3rd", "4th"]
+const MEDALS := [Color("#F2C14E"), Color("#C9D0D6"), Color("#D08B4E"), Color("#B9A58A")]
+
+var final_state: L.State
+var seats: Array = []
+var length := "classic"
+var level := "medium"
+
+
+static func create(s: L.State, p_seats: Array, p_length: String, p_level: String) -> AppScreen:
+	var r: AppScreen = load("res://shell/screens/ludo_result_screen.gd").new()
+	r.final_state = s
+	r.seats = p_seats.duplicate()
+	r.length = p_length
+	r.level = p_level
+	return r
+
+
+func _ready() -> void:
+	var play: Script = load("res://shell/screens/ludo_play_screen.gd")
+	var mode: String = play.mode_of(seats)
+	var names: Array = play.names_of(seats)
+	var me := seats.find("you")
+	var place := final_state.places.find(me) if me >= 0 else -1
+	var col := _popup()
+
+	var game := tr("LUDO  ·  %s") % tr("QUICK" if length == "quick" else "CLASSIC")
+	var context := tr("%s  ·  PASS AND PLAY") % game if mode == "pass" else tr("%s  ·  %s") % [game, tr(level.capitalize()).to_upper()]
+	var top := Ui.label(context, 24, Ui.MUTED, "bold")
+	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(top)
+
+	var badge := Ui.icon("trophy", 96, Ui.ACCENT)
+	badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(badge)
+	var winner := L.winner(final_state)
+	var headline: String
+	if mode == "computer":
+		headline = "You win!" if place == 0 else tr("You came %s") % tr(PLACES[clampi(place, 0, 3)])
+	elif seats[winner] == "you":
+		headline = "You win!"
+	else:
+		headline = tr("%s wins!") % tr(L.COLOUR_NAMES[winner])
+	var h := Ui.heading(headline, 70)
+	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(h)
+
+	# Every player's place, in finishing order.
+	var list := Ui.vbox(10)
+	for i in final_state.places.size():
+		var c: int = final_state.places[i]
+		list.add_child(_place_row(i, c, names[c]))
+	col.add_child(list)
+
+	var happy := mode == "pass" or place == 0
+	if place == 0:
+		Sfx.vibrate(40)
+	_play_sound.call_deferred("win" if happy else "lose")
+	if happy:
+		_confetti()
+
+	var pairs: Array
+	if mode == "pass":
+		pairs = [["Rolls", final_state.rolls.size()], ["Sixes", _sixes()], ["Games", Store.game_stat("ludo", "pass_games")]]
+	else:
+		pairs = [["Wins", Store.game_stat("ludo", "wins")], ["Games", Store.game_stat("ludo", "played")], ["Win streak", Store.stat("streak")]]
+	col.add_child(number_cards(pairs))
+
+	var row := Ui.hbox(18)
+	row.add_child(Ui.button("Home", func() -> void: app.home()))
+	row.add_child(Ui.button("Rules", func() -> void: Games.how_to_play(app, "ludo")))
+	col.add_child(row)
+	col.add_child(Ui.button("Play again", _again, true, 124))
+
+
+func _sixes() -> int:
+	var n := 0
+	for r: Array in final_state.rolls:
+		if int(r[1]) == 6:
+			n += 1
+	return n
+
+
+func _place_row(place: int, colour: int, who: String) -> Control:
+	var row := Ui.hbox(18)
+	var medal := PanelContainer.new()
+	medal.custom_minimum_size = Vector2(92, 56)
+	medal.add_theme_stylebox_override("panel", Ui.box(MEDALS[mini(place, 3)], Color(0, 0, 0, 0), 28, 0, 0))
+	var ml := Ui.label(PLACES[mini(place, 3)], 26, Ui.INK, "bold")
+	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	medal.add_child(ml)
+	row.add_child(medal)
+	var disc := PanelContainer.new()
+	disc.custom_minimum_size = Vector2(48, 48)
+	disc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	disc.add_theme_stylebox_override("panel", Ui.box(Board.TONES[colour][0], Board.TONES[colour][1], 24, 3, 0))
+	row.add_child(disc)
+	var text := Ui.label(tr("%s  ·  %s") % [who, tr(L.COLOUR_NAMES[colour])], 32, Ui.INK, "bold" if seats[colour] == "you" else "body")
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+	return row
+
+
+## A new game with the same seats and length.
+func _again() -> void:
+	var play: Script = load("res://shell/screens/ludo_play_screen.gd")
+	app.pop()  # This popup...
+	app.replace(play.create(seats, length, level))  # ...then the finished game beneath it.

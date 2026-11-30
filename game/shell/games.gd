@@ -100,6 +100,26 @@ const GRID := {
 }
 
 
+## Track-and-dice games (D82). Rules rows are [heading, text].
+const TRACK := {
+	"ludo": {
+		"title": "Ludo",
+		"line": "Roll, race and capture  ·  2 to 4 players  ·  about 15 min",
+		"short": "Roll, race and capture",
+		"about": "Race your tokens round the board and home to the middle before everyone else. Roll a 6 to come out, land on rivals to send them back, and shelter on the stars.",
+		"lessons": false,
+		"rules": [
+			["Roll and move", "Roll the die and move one of your tokens that many squares, clockwise round the board."],
+			["Come out on a 6", "Tokens start in your yard. Roll a 6 to bring one out onto your start square."],
+			["Roll again", "A 6, a capture or bringing a token home earns another roll. Three 6s in a row lose the turn."],
+			["Capture", "Land on a rival's token to send it back to its yard. Tokens on the start squares and the stars are safe."],
+			["Home", "After going round, a token turns up your own coloured column to home in the middle. You need the exact roll to get there."],
+			["Winning", "The first player with every token home wins; the others play on for the places. Quick games use two tokens each."],
+		],
+	},
+}
+
+
 ## Rules rows are [is_tiger, heading, text]: the token beside each row shows whose rule it is.
 const TIGER := {
 	"aadupuli": {
@@ -143,6 +163,8 @@ static func rules_for(id: String) -> Dictionary:
 static func info(id: String) -> Dictionary:
 	if GRID.has(id):
 		return GRID[id]
+	if TRACK.has(id):
+		return TRACK[id]
 	return SOWING.get(id, SOWING["kalah"])
 
 
