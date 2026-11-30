@@ -7,6 +7,11 @@ extends AppScreen
 ## taps the die and a computer rolls by itself after a short pause. The first player is
 ## drawn at random; once only computers are left in the race, their places are played out
 ## at once.
+##
+## Online (`create_online`, D83, D91) the server rolls every die: a tap on the die asks it
+## to roll, and every roll comes back as "rolled", shown in the order they happened (the
+## board plays the same move from the number, then is checked against the server's
+## position). Other people's seats show their names; a computer plays for anyone who leaves.
 
 const S := preload("res://games/snakes/snakes_rules.gd")
 const Board := preload("res://games/snakes/board/snakes_board_view.gd")
@@ -28,6 +33,17 @@ var _waiting := false  ## A computer's roll is on its way.
 var _game_id := 0  ## Bumps on restart so a roll on its way is dropped.
 var _note := ""  ## Said before the next hint: what the last roll did.
 
+var online := false
+var people: Array = []  ## Online: each colour's seat from the server ({kind, name, ...}).
+var start_state := {}  ## Online: the position the server started with.
+var _queue: Array = []  ## Online: server events waiting for the board to finish the last one.
+var _expect: S.State = null  ## Online: the server's position after the roll being shown.
+var _pumping := false
+var _asked := false  ## Online: a roll was asked for and hasn't come back yet.
+var _deadline := 0  ## Online: when your turn runs out (ticks msec), or 0.
+var _notice := ""
+var _notice_until := 0
+
 
 static func create(p_seats: Array, p_board := S.CLASSIC) -> AppScreen:
 	var s: AppScreen = load("res://shell/screens/snakes_play_screen.gd").new()
@@ -36,8 +52,31 @@ static func create(p_seats: Array, p_board := S.CLASSIC) -> AppScreen:
 	return s
 
 
+## An online game, from the server's "start" message.
+static func create_online(msg: Dictionary) -> AppScreen:
+	var s: AppScreen = load("res://shell/screens/snakes_play_screen.gd").new()
+	s.online = true
+	s.people = (msg.get("seats", []) as Array).duplicate(true)
+	s.seats = LudoPlay.seats_online(s.people, int(msg.get("you", 0)))
+	s.board_id = S.PARAMAPADHAM if str(msg.get("board", "")) == S.PARAMAPADHAM else S.CLASSIC
+	s.start_state = msg.get("state", {})
+	var ms := int(msg.get("turn_ms", 0))
+	s._deadline = Time.get_ticks_msec() + ms if ms > 0 else 0
+	return s
+
+
 func mode() -> String:
-	return LudoPlay.mode_of(seats)
+	return "online" if online else LudoPlay.mode_of(seats)
+
+
+## What each colour is called on its pad: online, the other people's names.
+func names() -> Array:
+	var out := LudoPlay.names_of(seats)
+	if online:
+		for c in S.COLOURS:
+			if seats[c] == "player":
+				out[c] = str((people[c] as Dictionary).get("name", "Player"))
+	return out
 
 
 func me() -> int:
@@ -52,8 +91,19 @@ func game() -> String:
 func _ready() -> void:
 	dice.randomize()
 	var col := page(false, 64, 40)
-	col.add_child(top_bar(Games.title(game()), Ui.icon_button("help-circle", func() -> void: Games.how_to_play(app, game()))))
-	var line := Ui.label("Pass and play" if mode() == "pass" else "Against the computer", 24, Ui.MUTED, "bold")
+	var help := Ui.icon_button("help-circle", func() -> void: Games.how_to_play(app, game()))
+	if online:
+		var bar := Ui.hbox(24)
+		bar.add_child(Ui.icon_button("arrow-left", _confirm_leave))
+		var t := Ui.heading(Games.title(game()), 48)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.clip_text = true
+		bar.add_child(t)
+		bar.add_child(help)
+		col.add_child(bar)
+	else:
+		col.add_child(top_bar(Games.title(game()), help))
+	var line := Ui.label({"pass": "Pass and play", "online": "Online"}.get(mode(), "Against the computer"), 24, Ui.MUTED, "bold")
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(line)
 
@@ -64,13 +114,17 @@ func _ready() -> void:
 	col.add_child(area)
 	board = Board.new()
 	board.reduce_motion = Store.setting("reduce_motion")
-	board.names = LudoPlay.names_of(seats)
+	board.names = names()
 	area.add_child(board)
 	area.resized.connect(func() -> void: board.layout(area.size))
 	board.changed.connect(_on_changed)
 	board.played.connect(_on_played)
 	board.rolled.connect(_on_rolled)
-	board.roll_tapped.connect(func() -> void: board.roll_die(roll()))
+	board.roll_tapped.connect(func() -> void:
+		if online:
+			_ask_roll()
+		else:
+			board.roll_die(roll()))
 
 	_hint = Ui.label("", 30, Ui.MUTED)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -78,10 +132,17 @@ func _ready() -> void:
 	_hint.custom_minimum_size.y = 80
 	col.add_child(_hint)
 	var row := Ui.hbox(18)
-	row.add_child(Ui.button("Restart", _new_game))
+	if online:
+		row.add_child(Ui.button("Chat", _open_chat))
+	else:
+		row.add_child(Ui.button("Restart", _new_game))
 	row.add_child(Ui.button("Rolls", _show_rolls))
 	col.add_child(row)
-	_new_game()
+	if online:
+		Online.message.connect(_on_online)
+		board.set_state(S.from_dict(start_state))
+	else:
+		_new_game()
 
 
 ## One roll of a fair die.
@@ -111,6 +172,8 @@ func _is_person(colour: int) -> bool:
 func _who(colour: int) -> String:
 	if seats[colour] == "you":
 		return tr("You")
+	if online and seats[colour] == "player":
+		return str((people[colour] as Dictionary).get("name", "Player"))
 	var colour_name := tr(S.COLOUR_NAMES[colour])
 	return colour_name if seats[colour] == "player" else tr("%s (Computer)") % colour_name
 
@@ -155,6 +218,9 @@ func _on_rolled(r: Dictionary) -> void:
 func _on_changed() -> void:
 	var s := board.state
 	if s == null:
+		return
+	if online:
+		_on_changed_online(s)
 		return
 	if S.is_over(s):
 		_finish()
@@ -278,3 +344,216 @@ func _cell(text: String, color: Color, kind := "body") -> Label:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.custom_minimum_size.x = 52
 	return l
+
+
+# ---------- Online ----------
+
+func _on_changed_online(s: S.State) -> void:
+	if not board.busy and _expect != null:
+		var want := _expect
+		_expect = null
+		if not _same(s, want):
+			board.set_state(want)  # Comes back here with the server's position.
+			return
+	board.interactive = not _finished and not S.is_over(s) and s.turn == me() and _queue.is_empty() and not _asked
+	_hint.text = _online_hint(s)
+	if not board.busy:
+		_pump()
+
+
+static func _same(a: S.State, b: S.State) -> bool:
+	return a.pos == b.pos and a.turn == b.turn and a.phase == b.phase and a.places == b.places and a.rolls.size() == b.rolls.size()
+
+
+func _online_hint(s: S.State) -> String:
+	if Time.get_ticks_msec() < _notice_until:
+		return _notice
+	if S.is_over(s):
+		return _hint.text
+	var lead := _note + " " if _note != "" else ""
+	if s.rolls.is_empty():
+		lead = tr("Drawn at random: you go first. ") if s.turn == me() else tr("Drawn at random: %s goes first. ") % _who(s.turn)
+	if s.turn == me():
+		var left := ""
+		if _deadline > 0:
+			var secs := ceili((_deadline - Time.get_ticks_msec()) / 1000.0)
+			if secs <= 15:
+				left = " " + tr("%d s left.") % maxi(secs, 0)
+		var tap := tr("Your turn: tap the die to roll.")
+		if s.pos[s.turn] == 0 and board_id == S.PARAMAPADHAM:
+			tap += " " + tr("A 1 brings you onto the board.")
+		return lead + tap + left
+	if seats[s.turn] == "computer":
+		return lead + tr("%s is rolling…") % _who(s.turn)
+	return lead + tr("Waiting for %s to roll…") % _who(s.turn)
+
+
+func _process(_delta: float) -> void:
+	if not online or _finished or board == null or board.state == null:
+		return
+	var text := _online_hint(board.state)  # The clock, and notices running out.
+	if text != _hint.text:
+		_hint.text = text
+
+
+func _ask_roll() -> void:
+	if _asked:
+		return
+	_asked = true
+	board.interactive = false
+	Online.send({"t": "roll"})
+
+
+func _on_online(msg: Dictionary) -> void:
+	if not is_inside_tree() or _finished:
+		return
+	var t := str(msg.get("t", ""))
+	match t:
+		"rolled", "sync", "end":
+			if t != "end":
+				var ms := int(msg.get("turn_ms", 0))
+				_deadline = Time.get_ticks_msec() + ms if ms > 0 else 0
+			_queue.append(msg)
+			_pump()
+		"timeout":
+			var c := int(msg.get("colour", -1))
+			if c == me():
+				var next := "Next time the game is lost." if S.players(board.state).size() == 2 else "Next time a computer takes over."
+				_show_notice(tr("Time ran out, so the die was rolled for you. %s") % tr(next))
+			else:
+				_show_notice(tr("%s ran out of time. The die was rolled for them.") % _who(c))
+		"chat":
+			if not bool(Store.data["online"]["muted"]):
+				_bubble(int(msg.get("colour", -1)), int(msg.get("id", -1)))
+		"opponent_away":
+			_show_notice(tr("%s lost connection. Waiting up to a minute for them…") % _who(int(msg.get("colour", -1))), 60.0)
+		"opponent_back":
+			_show_notice(tr("%s is back.") % _who(int(msg.get("colour", -1))))
+		"opponent_left":
+			_show_notice(tr("%s has left.") % _who(int(msg.get("colour", -1))))
+		"taken_over":
+			var c := int(msg.get("colour", -1))
+			if c < 0 or c >= S.COLOURS:
+				return
+			var who := _who(c)
+			seats[c] = "computer"
+			people[c] = {"kind": "computer", "took_over": true}
+			board.names = names()
+			board.queue_redraw()
+			var why := "%s ran out of time twice. A computer plays %s now." if str(msg.get("reason", "")) == "timeout" else "%s left. A computer plays %s now."
+			_show_notice(tr(why) % [who, tr(S.COLOUR_NAMES[c])])
+		"out":
+			_finished = true
+			board.interactive = false
+			Store.record_result(game(), "online", "", "loss")
+			Modal.show(app, "Out of time", [Modal.text("Time ran out twice, so a computer took over your seat. This game counts as a loss.")],
+				[["OK", func() -> void: app.pop(), true]])
+
+
+func _show_notice(text: String, seconds := 3.5) -> void:
+	_notice = text
+	_notice_until = Time.get_ticks_msec() + int(seconds * 1000)
+	_hint.text = text
+
+
+## Shows the server's rolls one at a time, each once the board has finished the last.
+## If they pile up (a slow phone, a tab in the background), the animations are skipped.
+func _pump() -> void:
+	if _pumping:
+		return
+	_pumping = true
+	while not _queue.is_empty() and not board.busy and not _finished:
+		_apply(_queue.pop_front())
+	_pumping = false
+	if _queue.size() > 3 and board.busy:
+		board.skip()
+
+
+func _apply(msg: Dictionary) -> void:
+	board.interactive = false
+	var server := S.from_dict(msg.get("state", {}))
+	var s := board.state
+	match str(msg.get("t", "")):
+		"rolled":
+			_asked = false
+			if s.phase == S.ROLL and s.turn == int(msg.get("colour", -1)) and s.rolls.size() == server.rolls.size() - 1:
+				_expect = server
+				board.roll_die(int(msg.get("value", 1)))  # The same move, played from the number.
+			else:
+				board.set_state(server)
+		"sync":
+			_asked = false
+			board.set_state(server)
+		"end":
+			_finish_online(msg)
+
+
+func _finish_online(msg: Dictionary) -> void:
+	_finished = true
+	board.interactive = false
+	var final_state := S.from_dict(msg.get("state", {}))
+	var place := final_state.places.find(me())
+	Store.record_race_game(game(), "online", "", place)
+	if not _same(board.state, final_state):
+		board.set_state(final_state)
+	var winner := S.winner(final_state)
+	_hint.text = tr("%s win!") % tr("You") if winner == me() else tr("%s wins!") % _who(winner)
+	await get_tree().create_timer(END_PAUSE).timeout
+	if not is_inside_tree():
+		return
+	app.push(ResultScreen.create_online(final_state, seats, names(), str(msg.get("reason", ""))))
+
+
+func _confirm_leave() -> void:
+	if _finished:
+		app.pop()
+		return
+	var two := S.players(board.state).size() == 2
+	var text := "Leaving counts as a loss, and the other player wins." if two else "Leaving counts as a loss. A computer plays on for you, so the others can finish."
+	Modal.show(app, "Leave this game?", [Modal.text(text)], [
+		["Stay", func() -> void: pass, true],
+		["Leave", func() -> void:
+			Online.send({"t": "leave"})
+			_finished = true
+			Store.record_result(game(), "online", "", "loss")
+			app.pop()],
+	])
+
+
+func _open_chat() -> void:
+	OnlineChat.open_picker(app, tr("the others"), func(id: int) -> void:
+		Online.send({"t": "chat", "id": id})
+		_bubble(me(), id))
+
+
+## A speech bubble by a player's pad for a few seconds.
+func _bubble(colour: int, id: int) -> void:
+	if colour < 0 or colour >= S.COLOURS or id < 0 or id >= OnlineChat.ITEMS.size():
+		return
+	var b := PanelContainer.new()
+	b.add_theme_stylebox_override("panel", Ui.box(Ui.WHITE, LudoBoard.TONES[colour][0], 30, 4, 16))
+	if OnlineChat.is_emote(id):
+		b.add_child(Ui.icon(OnlineChat.value(id), 64, Ui.ACCENT))
+	else:
+		b.add_child(Ui.label(OnlineChat.value(id), 30, Ui.INK, "bold"))
+	b.z_index = 60
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(b)
+	await get_tree().process_frame
+	if not is_instance_valid(b) or board == null:
+		return
+	var pad := board.get_global_transform() * board.pad_pos(colour)
+	var above := pad.y > (board.get_global_transform() * board.frame.get_center()).y
+	var x := clampf(pad.x - b.size.x * 0.5, 20.0, size.x - b.size.x - 20.0)
+	b.global_position = Vector2(x, pad.y - b.size.y - board.unit() if above else pad.y + board.unit())
+	if colour != me():
+		Sfx.tap()
+	var tw := b.create_tween()
+	tw.tween_interval(2.6)
+	tw.tween_property(b, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(b.queue_free)
+
+
+func _exit_tree() -> void:
+	if online and not _finished:
+		Online.send({"t": "leave"})

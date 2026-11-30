@@ -1,16 +1,20 @@
 extends AppScreen
-## A Ludo room filling up (D85): the code to share in a private room, every colour's seat
+## A race-game room filling up, Ludo or Snakes and Ladders (D85, D91): the code to share
+## in a private room, every colour's seat
 ## (who sits there, open, a computer or empty), and what happens next.
 ## - The host of a private room can change any seat nobody sits in (Friend, Computer or
 ##   Empty) and starts once no seat is open. Friends wait for the host.
 ## - Quick match: "Found 2 of 4". A 2-player search offers the computer after 20 seconds,
 ##   as every game does (D5); a 4-player room that hasn't filled after 30 seconds can start
 ##   now, with computers in the open seats or with them empty.
-## The game itself is ludo_play_screen.gd, opened when the server sends "start".
+## The game itself (ludo_play_screen.gd or snakes_play_screen.gd) opens when the server
+## sends "start".
 
 const L := preload("res://games/ludo/ludo_rules.gd")
 const Board := preload("res://games/ludo/board/ludo_board_view.gd")
 const PlayScreen := preload("res://shell/screens/ludo_play_screen.gd")
+const SnakesPlay := preload("res://shell/screens/snakes_play_screen.gd")
+const GAMES := ["ludo", "snakes"]
 
 const OFFER_AFTER := 20.0  ## 2-player quick match: offer the computer (D5).
 const FILL_AFTER := 30.0  ## 4-player quick match: offer to start with the seats filled.
@@ -47,6 +51,11 @@ static func create_room(msg: Dictionary) -> AppScreen:
 	return s
 
 
+## "ludo" or "snakes": the game asked for, or the room's own.
+func game() -> String:
+	return str(room.get("game", request.get("game", "ludo")))
+
+
 func is_search() -> bool:
 	return str(request.get("t", "")) == "search" or (not room.is_empty() and not bool(room.get("private", true)))
 
@@ -61,7 +70,7 @@ func size_wanted() -> int:
 
 func _ready() -> void:
 	var col := page(true, 64, 40)
-	var heading := "Find players" if is_search() else ("Invite friends" if str(request.get("t", "")) == "create" else "Ludo room")
+	var heading := "Find players" if is_search() else ("Invite friends" if str(request.get("t", "")) == "create" else tr("%s room") % tr(Games.title(game())))
 	col.add_child(top_bar(heading))
 
 	_title = Ui.heading("", 46)
@@ -252,13 +261,13 @@ func _on_message(msg: Dictionary) -> void:
 		return
 	match str(msg.get("t", "")):
 		"room":
-			if str(msg.get("game", "")) == "ludo":
+			if str(msg.get("game", "")) in GAMES:
 				room = msg
 				_refresh()
 		"start":
-			if str(msg.get("game", "")) == "ludo":
+			if str(msg.get("game", "")) in GAMES:
 				_started = true
-				app.replace(PlayScreen.create_online(msg))
+				app.replace((SnakesPlay if msg["game"] == "snakes" else PlayScreen).create_online(msg))
 		"room_closed":
 			_started = true  # Nothing to leave any more.
 			Modal.show(app, "Room closed", [Modal.text("The host closed the room.")], [["OK", func() -> void: app.pop(), true]])
@@ -269,7 +278,8 @@ func _on_message(msg: Dictionary) -> void:
 
 
 func _copy_invite() -> void:
-	DisplayServer.clipboard_set(tr("Play Ludo with me! Open the app, tap Ludo, then Play online, Join a friend, and enter code %s") % _code_label.text)
+	var title := tr(Games.title(game()))
+	DisplayServer.clipboard_set(tr("Play %s with me! Open the app, tap %s, then Play online, Join a friend, and enter code %s") % [title, title, _code_label.text])
 	Modal.show(app, "Copied", [Modal.text("The invite is copied. Paste it into WhatsApp or any message to your friends.")], [["OK", func() -> void: pass, true]])
 
 
@@ -288,6 +298,9 @@ func _leave() -> void:
 ## While waiting for a 2-player match: a game against the computer instead.
 func _play_computer() -> void:
 	_leave()
+	if game() == "snakes":
+		app.replace(SnakesPlay.create(["you", "empty", "computer", "empty"], str(request.get("board", "classic"))))
+		return
 	var length := str(request.get("length", "classic"))
 	app.replace(PlayScreen.create(["you", "empty", "computer", "empty"], length, Store.last("level")))
 

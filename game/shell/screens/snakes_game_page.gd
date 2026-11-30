@@ -90,7 +90,24 @@ func _ready() -> void:
 	col.add_child(_problem)
 	_play = Ui.button("Play", _start, true, 124)
 	col.add_child(_play)
+	col.add_child(_online_card())
 	_refresh()
+
+
+## Play online (D85, D91): find players, or invite friends with a code.
+func _online_card() -> PanelContainer:
+	var c := Ui.card(Ui.PANEL, Ui.LINE, 26)
+	var row := Ui.hbox(24)
+	row.add_child(Ui.icon("world", 60, Ui.MUTED))
+	var words := Ui.vbox(12)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(Ui.heading("Play online", 36))
+	words.add_child(Ui.muted("Find players, or invite friends with a code", 26))
+	row.add_child(words)
+	row.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
+	c.add_child(row)
+	Ui.on_tap(c, func() -> void: app.push(load("res://shell/screens/ludo_online_screen.gd").create("snakes")))
+	return c
 
 
 func _chip(text: String) -> PanelContainer:

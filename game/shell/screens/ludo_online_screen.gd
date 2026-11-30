@@ -1,9 +1,11 @@
 extends AppScreen
-## Ludo online (DISCUSSION.md section 34, D85): find players for a 2- or 4-player game,
-## invite friends to a room whose seats you set (You, Friend, Computer or Empty for each
-## colour), or join a friend's room with its code. Classic or Quick applies to both.
-## Rooms and quick match are on the server (server/race_lobby.gd); the waiting happens on
-## the room screen (ludo_room_screen.gd).
+## Online for the race games, Ludo and Snakes and Ladders (DISCUSSION.md sections 34 and
+## 35, D85, D91): find players for a 2- or 4-player game, invite friends to a room whose
+## seats you set (You, Friend, Computer or Empty for each colour), or join a friend's room
+## with its code. The variant applies to both: Ludo's Classic or Quick, or the Snakes board
+## (Classic or Paramapadham). Only Ludo has a computer level; in Snakes and Ladders the
+## roll decides every move. Rooms and quick match are on the server (server/race_lobby.gd);
+## the waiting happens on the room screen (ludo_room_screen.gd).
 
 const L := preload("res://games/ludo/ludo_rules.gd")
 const Board := preload("res://games/ludo/board/ludo_board_view.gd")
@@ -13,9 +15,15 @@ const WaitingScreen := preload("res://shell/screens/waiting_screen.gd")
 const KINDS := ["you", "friend", "computer", "empty"]
 const KIND_NAMES := {"you": "You", "friend": "Friend", "computer": "Computer", "empty": "Empty"}
 const DEFAULT_SEATS := ["you", "friend", "empty", "empty"]
+## Per game: the variant chips, their row label, and the key the server reads it from.
+const VARIANTS := {
+	"ludo": {"label": "Game", "key": "length", "options": [["classic", "Classic"], ["quick", "Quick"]]},
+	"snakes": {"label": "Board", "key": "board", "options": [["classic", "Classic"], ["paramapadham", "Paramapadham"]]},
+}
 
+var game := "ludo"  ## "ludo" or "snakes"
 var players := 2  ## Quick match: 2 or 4.
-var length := "classic"
+var length := "classic"  ## The variant: Ludo's length or the Snakes board.
 var seats: Array = DEFAULT_SEATS.duplicate()  ## The room you would create.
 var level := "medium"
 
@@ -33,8 +41,10 @@ var _seat_chips := []
 var _level_chips := {}
 
 
-static func create() -> AppScreen:
-	return load("res://shell/screens/ludo_online_screen.gd").new()
+static func create(p_game := "ludo") -> AppScreen:
+	var s: AppScreen = load("res://shell/screens/ludo_online_screen.gd").new()
+	s.game = p_game if VARIANTS.has(p_game) else "ludo"
+	return s
 
 
 static func seats_from(text: String) -> Array:
@@ -45,23 +55,38 @@ static func seats_from(text: String) -> Array:
 
 
 ## Why a room with these seats can't be made, or "".
-static func problem(p_seats: Array) -> String:
+static func problem(p_seats: Array, p_game := "ludo") -> String:
 	if not p_seats.has("friend"):
-		return "Add at least one Friend seat. To play only computers, use Play on the Ludo page."
+		return TranslationServer.translate("Add at least one Friend seat. To play only computers, use Play on the %s page.") % TranslationServer.translate(Games.title(p_game))
 	return ""
+
+
+## The saved choices are kept per game: "ludo_players", "snakes_players"…
+func _key(name: String) -> String:
+	return "%s_%s" % [game, name]
+
+
+## The rules card for this game (and, for Snakes and Ladders, the board chosen).
+func _rules_id() -> String:
+	if game == "snakes":
+		return "paramapadham" if length == "paramapadham" else "snakes"
+	return "ludo"
 
 
 func _ready() -> void:
 	var saved: Dictionary = Store.data["online"]
-	players = 4 if int(saved.get("ludo_players", 2)) == 4 else 2
-	length = "quick" if str(saved.get("ludo_length", "")) == "quick" else "classic"
-	seats = seats_from(str(saved.get("ludo_seats", "")))
-	level = str(saved.get("ludo_level", "medium"))
+	players = 4 if int(saved.get(_key("players"), 2)) == 4 else 2
+	var ids: Array = VARIANTS[game]["options"].map(func(o: Array) -> String: return o[0])
+	length = str(saved.get(_key("variant") if game != "ludo" else "ludo_length", "classic"))
+	if length not in ids:
+		length = "classic"
+	seats = seats_from(str(saved.get(_key("seats"), "")))
+	level = str(saved.get(_key("level"), "medium"))
 	if level not in ["easy", "medium", "hard"]:
 		level = "medium"
 
 	var col := page(true, 64, 40)
-	col.add_child(top_bar("Ludo online", Ui.icon_button("help-circle", func() -> void: Games.how_to_play(app, "ludo"))))
+	col.add_child(top_bar(tr("%s online") % tr(Games.title(game)), Ui.icon_button("help-circle", func() -> void: Games.how_to_play(app, _rules_id()))))
 
 	var status_row := Ui.hbox(14)
 	_status_icon = Ui.icon("wifi-off", 44, Ui.MUTED)
@@ -77,10 +102,10 @@ func _ready() -> void:
 	col.add_child(status_row)
 
 	var len_row := Ui.hbox(14)
-	var gl := Ui.label("Game", 28, Ui.MUTED)
+	var gl := Ui.label(VARIANTS[game]["label"], 28, Ui.MUTED)
 	gl.custom_minimum_size.x = 120
 	len_row.add_child(gl)
-	len_row.add_child(_chips([["classic", "Classic"], ["quick", "Quick"]], _length_chips, _set_length))
+	len_row.add_child(_chips(VARIANTS[game]["options"], _length_chips, _set_length))
 	col.add_child(len_row)
 
 	# Find players.
@@ -220,8 +245,8 @@ func _refresh() -> void:
 	_style_all(_level_chips, level)
 	for c in L.COLOURS:
 		_style_all(_seat_chips[c], seats[c])
-	_level_row.visible = seats.has("computer")
-	var why := problem(seats)
+	_level_row.visible = seats.has("computer") and game == "ludo"
+	var why := problem(seats, game)
 	_problem.text = why
 	_problem.visible = why != ""
 	_create_button.disabled = why != ""
@@ -263,10 +288,10 @@ func _ready_to_send() -> bool:
 
 func _save() -> void:
 	var o: Dictionary = Store.data["online"]
-	o["ludo_players"] = players
-	o["ludo_length"] = length
-	o["ludo_seats"] = ",".join(seats)
-	o["ludo_level"] = level
+	o[_key("players")] = players
+	o["ludo_length" if game == "ludo" else _key("variant")] = length
+	o[_key("seats")] = ",".join(seats)
+	o[_key("level")] = level
 	Store.save_data()
 
 
@@ -274,14 +299,14 @@ func _find() -> void:
 	if not _ready_to_send():
 		return
 	_save()
-	app.push(RoomScreen.create_request({"t": "search", "game": "ludo", "players": players, "length": length}))
+	app.push(RoomScreen.create_request({"t": "search", "game": game, "players": players, VARIANTS[game]["key"]: length}))
 
 
 func _create() -> void:
-	if problem(seats) != "" or not _ready_to_send():
+	if problem(seats, game) != "" or not _ready_to_send():
 		return
 	_save()
-	app.push(RoomScreen.create_request({"t": "create", "game": "ludo", "seats": seats.duplicate(), "length": length, "level": level}))
+	app.push(RoomScreen.create_request({"t": "create", "game": game, "seats": seats.duplicate(), VARIANTS[game]["key"]: length, "level": level}))
 
 
 func _join() -> void:
@@ -293,4 +318,4 @@ func _join() -> void:
 	if not _ready_to_send():
 		return
 	_error.visible = false
-	app.push(WaitingScreen.create("join", code, "ludo"))
+	app.push(WaitingScreen.create("join", code, game))
