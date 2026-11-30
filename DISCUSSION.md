@@ -1796,6 +1796,15 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 
 **Puzzles need their own design:** with dice there's no single proven answer to "how do I win?". The likely form is "you rolled a 5: find the only move that captures without being exposed", proven by the rules. This is decided when G7.8 starts.
 
+### Board built (2026-11-30)
+
+- **Ludo board** (`games/ludo/board/ludo_board_view.gd`, preview `LudoPreview`): a wooden board in the meadow painted with the classic 15-square cross. Red sits bottom left, then Green, Yellow and Blue clockwise; the board can be turned so any colour sits bottom left (for online seats), and play still goes clockwise. Start squares are painted in their colour with an arrow, the stars are marked, and an arrow shows where each colour turns off into its home column.
+- **Pads and the die:** each playing colour has a pad above or below its corner. The die sits on the pad of the player to move and glows while it waits for a tap; tapping asks the screen for a roll, since dice stay outside the board and the rules (D83). The die tumbles for 0.7 seconds, then the roll is played. A roll that passes the turn stays on view for a moment before the die moves on.
+- **Moving:** tokens that can move glow, with a dot where each would land (drawn on top, so a capture shows). Tap the token or its dot. Tokens hop square by square; a captured token waits for the mover to land, then slides back to its yard. Tokens sharing a square are drawn smaller, side by side.
+- **Places:** a finished colour's yard shows its medal (1st, 2nd, 3rd); an empty seat's yard is faded and marked Empty.
+- **Pictures** in `docs/game7/`: the start, the die mid-tumble, a move to choose (with a capture on offer), the hop, the capture sliding home, and Quick mode with three players and Green at the bottom.
+- **Tests (10):** the track's 52 squares and the classic start and star squares, home columns, turning the board, the die and a roll that passes, coming out on a 6, tapping a landing dot, a capture's animation, tokens sharing a square, lesson limits and three 6s, and the preview.
+
 ### Rules built (2026-11-30)
 
 - **Ludo rules** (`games/ludo/ludo_rules.gd`), the first game on the track-and-dice engine. A token's position counts from its own start: −1 in the yard, 0–50 on the shared 52-square track, 51–55 in its home column, 56 home. Colour c starts on track square 13 × c; the safe squares are the four starts and the four stars, 8 squares after each start.
@@ -1843,6 +1852,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Ludo board drawn (pads, tumbling die, hopping tokens, board turned for any colour; 10 tests).
 - **2026-11-30** — Section 34: Ludo rules built on the track-and-dice engine (12 tests).
 - **2026-11-30** — Section 34: Game 7 is Ludo (D82–D87): classic rules, truly random dice with a roll history, each seat chosen (You, Player, Computer or Empty), host-set seats online, classic four colours, Classic or Quick.
 - **2026-11-30** — Section 33: Checkers puzzles (80 proven per rule set: win pieces within 1 or 2 moves, win the game within 2 or 3). Checkers is complete.
