@@ -293,18 +293,22 @@ func movable() -> PackedInt32Array:
 
 
 ## The movable token under a tap (on the token, or on the dot where it would land), or -1.
+## A token you can see wins over a landing dot on the same square: when one token would
+## land where another stands, tapping that token means that token.
 func token_at(at: Vector2) -> int:
-	var best := -1
-	var best_d := cell * 0.75
 	var drawn := _placed()
-	for t in movable():
-		var d := at.distance_to(_drawn_at(drawn, state.turn, t))
-		var land := at.distance_to(token_pos(state.turn, t, L.target(state, state.turn, t, state.dice)))
-		for dist: float in [d, land]:
-			if dist < best_d:
-				best_d = dist
+	for on_token: bool in [true, false]:
+		var best := -1
+		var best_d := cell * 0.75
+		for t in movable():
+			var spot := _drawn_at(drawn, state.turn, t) if on_token else token_pos(state.turn, t, L.target(state, state.turn, t, state.dice))
+			var d := at.distance_to(spot)
+			if d < best_d:
+				best_d = d
 				best = t
-	return best
+		if best >= 0:
+			return best
+	return -1
 
 
 # ---------- Playing ----------

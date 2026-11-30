@@ -187,6 +187,8 @@ static func puzzles(id: String) -> Array:
 		return CheckersPuzzleData.ENGLISH
 	if id == "checkers_intl":
 		return CheckersPuzzleData.INTERNATIONAL
+	if id == "ludo":
+		return LudoPuzzleData.PUZZLES
 	return SowingPuzzleData.PUZZLES.get(id, [])
 
 

@@ -144,6 +144,14 @@ func test_tapping_where_a_token_would_land_moves_it() -> void:
 	assert_bool(board.busy).is_false()
 
 
+func test_a_tap_on_a_token_means_that_token_even_where_another_would_land() -> void:
+	board.set_state(_pos([[9, 10]]))  # A 1 takes the first token onto the second's square.
+	board.roll_die(1)
+	board.skip()
+	board._tap(board.token_pos(0, 1, 10))
+	assert_array(moved).is_equal([1])
+
+
 func test_a_capture_hops_square_by_square_and_slides_the_rival_home() -> void:
 	var green_at_5 := 5 - 13 + 52
 	board.set_state(_pos([[1], [green_at_5]]))

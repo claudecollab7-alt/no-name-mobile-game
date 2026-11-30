@@ -552,7 +552,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G7.5 Online platform (2026-11-30: `server/ludo_lobby.gd`; rooms for up to four with host-set seats, quick match for 2 or 4 with fill, server-rolled dice, computers on the server, a computer taking over when someone leaves; 15 tests)
 - [x] G7.6 Online screens (2026-11-30: `ludo_online_screen.gd`, `ludo_room_screen.gd`, online play and result; 3 tests with the real server)
 - [x] G7.7 Lessons (2026-11-30: `games/ludo/tutorial/ludo_tutorial.gd` and its screen; five lessons, offered once on first play; 6 tests)
-- [ ] G7.8 Puzzles (D88–D90): about 100, "which token?" with the roll shown; Capture, Escape, Capture safely, Two rolls; made from computer games, every answer checked again in the tests; Puzzles card on the Ludo page
+- [x] G7.8 Puzzles (2026-11-30, D88–D90: 100 from `tools/make_ludo_puzzles.gd`, 25 each of Capture, Escape, Capture safely, Two rolls; every answer proven twice; Puzzles card on the Ludo page; 7 tests)
 
 ### Phases 6 and 7 — closed test and release
 
@@ -577,6 +577,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-11-30 | Game 7 puzzles | 100 Ludo puzzles from 250 computer games: which token reaches the goal with the roll shown (Capture, Escape, Capture safely, Two rolls); wrong tokens explained; every answer proven again by plain play in the tests; Puzzles card; board tap now prefers the token standing on a square over another's landing dot; pictures; 8 tests, 388 pass. Ludo complete | Next game (8) |
 | 2026-11-30 | Game 7 lessons | Five Ludo lessons on the real board with the die set to each lesson's roll: come out on a 6, move by the roll, capture, stars are safe, home with the exact roll; Learn to play card, Try the tutorial on the rules card, offered once on first play, first game against Easy; pictures; 6 tests, 380 pass | G7.8 puzzles next (form to decide) |
 | 2026-11-30 | Game 7 online screens | Ludo page's online card; Ludo online page (find 2 or 4 players, invite friends with seats per colour, join by code); room screen (seats, host's chips and Start, quick match count with the computer offer or Start now with computers / empty seats); online play showing the server's rolls and moves in order, names on pads, countdown, notices, chat bubbles by the pads, computer taking over; result with Rematch; records; 3 tests, 374 pass | G7.7 lessons next |
 | 2026-11-30 | Game 7 online platform | Ludo rooms in the lobby: host sets each seat (Friend / Computer / Empty) and starts, friends join by code; quick match for 2 or 4, Classic and Quick apart, fill with computers or empty seats; server rolls the dice and checks moves; computers step every 1.2 s; leaving hands your tokens to a computer (2-player: the other wins); time-outs, reconnects, computers' race played out, rematch, chat; 15 tests, 371 pass | G7.6 online screens next |

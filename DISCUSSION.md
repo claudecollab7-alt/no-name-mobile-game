@@ -1791,13 +1791,25 @@ Decided 2026-11-30. Ludo is the first game on the fourth engine, **track and dic
 | D87 | **Classic or Quick**, a chip on the game page: Classic needs all four tokens home; Quick plays two tokens each, about 10 minutes | 2026-11-30 |
 | D88 | **Ludo puzzles: "you rolled a 4: which token?"** A position, a roll already shown, a goal in words, and exactly one token that reaches it, proven by the rules. Four levels: Capture, Escape, Capture safely, and Two rolls (a 6 and the next roll both shown) | 2026-11-30 |
 | D89 | **"Out of reach" in puzzles** means on a star or a start square, or no rival token 1 to 6 squares behind: one roll's reach, easy to check by eye, as the lessons teach | 2026-11-30 |
-| D90 | **About 100 Ludo puzzles** (about 25 per level) on a Puzzles card on the Ludo page, counted on the profile like the other games; not in the daily puzzle | 2026-11-30 |
+| D90 | **About 100 Ludo puzzles** (about 25 per level) on a Puzzles card on the Ludo page, solved ones counted on the card like the other games; not in the daily puzzle | 2026-11-30 |
 
 The computer stays **strong but beatable** (D71); with dice, luck decides more than in the other games, so the levels differ in how well they choose among the moves a roll allows.
 
 **Settled in the plan, open to change:** turns go clockwise, and the first player is chosen at random for each game (shown with the dice). Online, when a player leaves a 3- or 4-player game, a computer takes over their tokens so the others can finish; in a 2-player game, leaving still counts as a loss.
 
 **Puzzles need their own design:** with dice there's no single proven answer to "how do I win?", so a Ludo puzzle asks which token reaches a stated goal with the roll shown (D88–D90, decided 2026-11-30). A wrong token says why ("That lands 3 in front of Green, who could capture it") and you try again, on the same puzzle screen as the other games (tries, Start over, Show answer). Puzzles come from computer games, kept where exactly one token meets the goal, and the tests check every answer again.
+
+### Puzzles built (2026-11-30)
+
+**100 puzzles**, 25 for each goal, made by `tools/make_ludo_puzzles.gd` from 250 computer games (2, 3 or 4 players, mixed levels, random dice; 88,562 positions, every roll tried at each; about 3 minutes). Goals and checks in `games/ludo/puzzles/ludo_puzzles.gd`, screen `shell/screens/ludo_puzzle_screen.gd`.
+
+- **A puzzle:** your colour turned to the bottom left, the die already showing the roll, the goal in words, and the D89 rule for out of reach under it. Tap a token. Easiest first: **Capture** (1–25), **Escape** (26–50: every token out of reach after your move), **Capture safely** (51–75: two or more captures on offer, one lands out of reach), **Two rolls** (76–100: a 6, then the second roll is shown after your first move, and you choose again).
+- **Kept only when** exactly one token reaches the goal, at least three tokens can move, and they all stand on different squares (so there's no doubt which was meant). Each game gives at most one puzzle per goal, so they come from many different games. Escape puzzles start with a token really in danger; Capture safely needs at least two captures to choose between.
+- **A wrong token says why**, from the position: "That lands on an empty square: nothing to capture.", "That Green token is on a safe square, so it can't be captured.", "That captures, but Green is 4 behind, so it could be captured straight back.", "Then Blue, 2 behind one of your tokens, could capture it." The move plays out, then the position resets for another try. Start over and Show answer (rings the right token) as in the other games.
+- **Puzzles card** on the Ludo page: "100 puzzles, easiest first · N solved", opening the next unsolved one.
+- **Fixed on the board:** when one token would land where another of yours stands, a tap on that square now means the token standing there (it used to be a tie, and the first token found won). This mattered in real games too.
+- **Pictures:** `docs/game7/ludo_puzzle.png` (a Capture safely puzzle), `ludo_puzzle_wrong.png` (a wrong token and its reason), `ludo_puzzle_two.png` (a two-roll puzzle on its second roll).
+- **Tests (7, plus 1 on the board):** the set (100, 25 per goal, easiest first, at least three choices on different squares), **every answer proven a second time** by a plain check that tries every rival token with every roll through the game rules (rather than counting squares), every wrong token having a reason, and the screen: solving and moving on, a wrong token's reason and the reset, a two-roll puzzle through its second roll, Show answer, and the page's card.
 
 ### Lessons (2026-11-30)
 
@@ -1927,6 +1939,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Ludo puzzles built (100, four goals, every answer proven twice). Ludo is complete.
 - **2026-11-30** — Section 34: Ludo puzzles decided (D88–D90): which token reaches the goal with the roll shown; four levels; out of reach means 1 to 6 behind; about 100 on the Ludo page.
 - **2026-11-30** — Section 34: Ludo lessons (five on the real board, offered once on first play; 6 tests).
 - **2026-11-30** — Section 34: Ludo online screens (online page, room with seats, play with the server's dice, result and rematch; 3 tests).
