@@ -63,7 +63,7 @@ func _process(_delta: float) -> void:
 				_open.erase(id)
 				_deliver(lobby.disconnected(id, now))
 	if now >= _tick_at:
-		_tick_at = now + 1000
+		_tick_at = now + 250  # Often enough for the Ludo computers' steps.
 		_deliver(lobby.tick(now))
 
 

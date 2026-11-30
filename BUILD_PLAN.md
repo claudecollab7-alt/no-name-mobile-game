@@ -549,7 +549,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G7.2 Board drawing (2026-11-30: `games/ludo/board/ludo_board_view.gd` and a preview; pads with a tumbling die, hopping tokens, captures sliding home, board turned for any colour; pictures in `docs/game7/`; 10 board tests)
 - [x] G7.3 Computer opponent (2026-11-30: `games/ludo/ai/ludo_opponent.gd`, beginner / scored position / one roll ahead; `tools/ludo_ladder.gd`; 6 tests)
 - [x] G7.4 In the app (2026-11-30: home and profile cards, game page with the seat setup and Classic / Quick, play with the roll history and automatic single moves, result with places, records; 9 tests)
-- [ ] G7.5 Online platform: rooms for up to four, server-rolled dice, host-set seats, quick match for 2 or 4, a computer taking over when someone leaves
+- [x] G7.5 Online platform (2026-11-30: `server/ludo_lobby.gd`; rooms for up to four with host-set seats, quick match for 2 or 4 with fill, server-rolled dice, computers on the server, a computer taking over when someone leaves; 15 tests)
 - [ ] G7.6 Online screens
 - [ ] G7.7 Lessons
 - [ ] G7.8 Puzzles (form decided when this starts)
@@ -577,6 +577,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-11-30 | Game 7 online platform | Ludo rooms in the lobby: host sets each seat (Friend / Computer / Empty) and starts, friends join by code; quick match for 2 or 4, Classic and Quick apart, fill with computers or empty seats; server rolls the dice and checks moves; computers step every 1.2 s; leaving hands your tokens to a computer (2-player: the other wins); time-outs, reconnects, computers' race played out, rematch, chat; 15 tests, 371 pass | G7.6 online screens next |
 | 2026-11-30 | Game 7 in the app | Ludo home card, game page with You / Player / Computer / Empty per colour (one You, two seats and a person needed), level, Classic / Quick; play with names on the pads, random first player, computers rolling by themselves, single choices played for you, roll history, computers' race played out once the people finish; result with places; records with places on the profile; 9 tests, 356 pass; checked in the web build | G7.5 online platform next |
 | 2026-11-30 | Game 7 computer | Ludo computer chooses the token, the game rolls: Easy a beginner, Medium scores progress, safety and danger (slips 30%), Hard looks a roll ahead (about 25 ms a move); ladder 2 players: Easy 62% vs random, Medium 80% vs Easy, Hard 77% vs Medium; 4 players (one vs three, fair 25%): 33%, 61%, 52%; scoring tweaks all within noise; 6 tests, 347 pass | G7.4 in the app next |
 | 2026-11-30 | Game 7 board | Ludo board in the meadow: classic cross in four colours, start squares and stars, pads with a die that tumbles and glows for a tap, glowing tokens with landing dots, hops square by square, captured tokens sliding home, shared squares side by side, medals for places, board turned so any colour sits bottom left; preview; 6 pictures; 10 board tests, 341 pass | G7.3 computer next |

@@ -1796,6 +1796,20 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 
 **Puzzles need their own design:** with dice there's no single proven answer to "how do I win?". The likely form is "you rolled a 5: find the only move that captures without being exposed", proven by the rules. This is decided when G7.8 starts.
 
+### Online platform (2026-11-30)
+
+- **Ludo rooms on the server** (`server/ludo_lobby.gd`, handed Ludo rooms by the lobby so the two-player games keep their own code). A room has a seat per colour: a person, a computer or empty.
+- **Private rooms (D85):** the host picks the seats when making the room (You, Friend, Computer or Empty per colour) and can change any seat nobody sits in. Friends join with the code and take the open seats in colour order. The game starts when the last friend arrives, or when the host taps Start with no seat left open (changing a seat never starts it by surprise). If the host leaves before the start, the room closes; a friend leaving frees their seat.
+- **Quick match (D85):** 2 players (red and yellow) or 4 (seated as they arrive), Classic and Quick matched apart. If a 4-player room doesn't fill, anyone waiting can start it with computers in the open seats, or with them empty when there are at least two people. Cancel takes you out of the room still filling.
+- **Dice rolled by the server (D83):** the player to move sends "roll", the server rolls and tells everyone the number; then "move" with a token, checked against the rules. A roll or move out of turn gets the true position back. A roll that leaves one choice is played at once, as in the app.
+- **Computers play on the server**, one step (roll, then move) every 1.2 seconds so everyone can follow, at the level the host chose (Medium in quick match). The server now checks four times a second instead of once.
+- **Leaving:** in a 3- or 4-player game a computer takes over your tokens and the game goes on (the seat is marked as taken over); in a 2-player game the other player wins. Someone who has already finished can leave without changing anything. If no person is left, the room closes.
+- **Time-outs** (45 seconds, D51): the first plays the turn for you (the roll, then a random token) and warns everyone; the second counts as leaving.
+- **Disconnects:** your seat waits a minute for you to come back with your token; after that, the same as leaving.
+- **The end:** once every person still in the room has finished, the computers' race is played out at once and everyone gets the places. **Rematch** starts when every person still there asks, with a computer for anyone who left and a new first player drawn.
+- **Chat** goes to everyone else in the room, with the colour of who sent it.
+- **Tests (15):** a room starting when the last friend joins and refusing others, the host setting seats and starting, the host closing a waiting room, quick match for 2 with lengths apart, quick match for 4 filled with computers or empty seats, the server's dice and turn checks, a single choice played at once, the computers' pace, time-outs, leaving a 2-player and a 4-player game, reconnecting and never returning, the computers' race played out, rematch, and a whole Quick game over the lobby.
+
 ### In the app (2026-11-30)
 
 - **Home card** with the board a little way in (it replaces the "Ludo, coming soon" tile), and a **Ludo card on the profile**: the record against the computer and how often you came 1st, 2nd, 3rd and 4th.
@@ -1879,6 +1893,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Ludo online platform (rooms with host-set seats, quick match for 2 or 4, server dice, computers taking over; 15 tests).
 - **2026-11-30** — Section 34: Ludo in the app (seat setup, Classic / Quick, roll history, places; 9 tests).
 - **2026-11-30** — Section 34: Ludo computer built (Easy, Medium, Hard; ladder in 2- and 4-player games; 6 tests).
 - **2026-11-30** — Section 34: Ludo board drawn (pads, tumbling die, hopping tokens, board turned for any colour; 10 tests).

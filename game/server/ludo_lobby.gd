@@ -1,0 +1,535 @@
+extends RefCounted
+## Ludo rooms in the online lobby (DISCUSSION.md section 34, D83, D85; BUILD_PLAN.md G7.5).
+## Stateless: every function takes the lobby (OnlineLobby) and works on its players, rooms
+## and outgoing messages, so the two-player games keep their own simpler code.
+##
+## A Ludo room has a seat per colour (0 red, 1 green, 2 yellow, 3 blue): "person" (a peer,
+## or open while waiting), "computer" or "empty".
+## - Private rooms: the host sets the seats when creating ({"seats": ["you", "friend",
+##   "computer", "empty"]}) and may change any seat nobody sits in ("seat"). Friends join
+##   with the code and take the open seats in colour order. The game starts when the last
+##   open seat is taken, or when the host sends "begin" with no seat open.
+## - Quick match ("search" with "players" 2 or 4, and the length) gathers people in a public
+##   room: two players sit red and yellow, four sit in the order they come. If a 4-player
+##   room doesn't fill, anyone in it may "fill" the open seats with computers or leave
+##   them empty (D85).
+##
+## The server rolls every die (D83): "roll" from the player to move, then "move" with a
+## token. A roll that leaves one choice (one token, or all of them on one square) is played
+## at once. Computers act on the server, one step every BOT_MS, so everyone can follow.
+## Once every person still here has finished, the computers' race is played out at once.
+## Leaving a 3- or 4-player game hands your tokens to a computer; in a 2-player game the
+## other player wins. Time-outs: the first plays the turn for you and warns, the second
+## counts as leaving. A rematch starts when every person still in the room asks.
+
+const L := preload("res://games/ludo/ludo_rules.gd")
+
+const BOT_MS := 1200  ## Between a computer's steps (roll, move), so the dice can be followed.
+const KINDS := ["you", "friend", "computer", "empty"]
+const DEFAULT_SEATS := ["you", "empty", "friend", "empty"]
+
+
+static func is_ludo(room: Dictionary) -> bool:
+	return str(room.get("game", "")) == "ludo"
+
+
+# ---------- Rooms ----------
+
+static func create(lb: Object, peer: int, msg: Dictionary, now: int) -> void:
+	lb._leave(peer, now)
+	lb._cancel_search(peer)
+	var wanted: Array = msg.get("seats") if msg.get("seats") is Array else []
+	if wanted.size() != L.COLOURS or wanted.count("you") != 1 or wanted.any(func(k: Variant) -> bool: return str(k) not in KINDS):
+		wanted = DEFAULT_SEATS
+	var room := _new_room(lb, true, msg)
+	for c in L.COLOURS:
+		var k := str(wanted[c])
+		room["seats"][c] = "person" if k == "you" or k == "friend" else k
+	_sit(lb, room, peer, wanted.find("you"))
+	room["host"] = peer
+	_send_room(lb, room)
+
+
+static func join(lb: Object, peer: int, room: Dictionary, now: int) -> void:
+	if lb.players[peer]["room"] == room["code"]:
+		_send_room(lb, room)
+		return
+	if not room["private"] or room["status"] != "waiting" or _open_seat(room) < 0:
+		lb._send(peer, {"t": "error", "code": "room_full"})
+		return
+	lb._leave(peer, now)
+	lb._cancel_search(peer)
+	_sit(lb, room, peer, _open_seat(room))
+	if _open_seat(room) < 0 and _filled(room) >= 2:
+		_begin(lb, room, now)
+	else:
+		_send_room(lb, room)
+
+
+## The host changes a seat nobody sits in: "friend", "computer" or "empty".
+static func set_seat(lb: Object, peer: int, msg: Dictionary) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	var c := int(msg.get("colour", -1))
+	var kind := str(msg.get("kind", ""))
+	if not is_ludo(room) or room["host"] != peer or room["status"] != "waiting" or c < 0 or c >= L.COLOURS \
+			or kind not in ["friend", "computer", "empty"] or room["peers"][c] != 0:
+		lb._send(peer, {"t": "error", "code": "no_seat"})
+		return
+	room["seats"][c] = "person" if kind == "friend" else kind
+	_send_room(lb, room)
+
+
+## The host starts once no seat is open.
+static func begin(lb: Object, peer: int, now: int) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	if not is_ludo(room) or room["host"] != peer or room["status"] != "waiting" or _open_seat(room) >= 0 or _filled(room) < 2:
+		lb._send(peer, {"t": "error", "code": "cannot_begin"})
+		return
+	_begin(lb, room, now)
+
+
+static func search(lb: Object, peer: int, msg: Dictionary, now: int) -> void:
+	lb._leave(peer, now)
+	lb._cancel_search(peer)
+	var size := 4 if int(msg.get("players", 2)) == 4 else 2
+	var key := "%d:%s" % [size, _length_of(msg)]
+	for code: String in lb.rooms:
+		var room: Dictionary = lb.rooms[code]
+		if is_ludo(room) and not room["private"] and room["status"] == "waiting" and room["match"] == key and _open_seat(room) >= 0:
+			_sit(lb, room, peer, _open_seat(room))
+			if _open_seat(room) < 0:
+				_begin(lb, room, now)
+			else:
+				_send_room(lb, room)
+			return
+	var room := _new_room(lb, false, msg)
+	room["match"] = key
+	for c: int in ([0, 2] if size == 2 else [0, 1, 2, 3]):
+		room["seats"][c] = "person"
+	_sit(lb, room, peer, 0)
+	_send_room(lb, room)
+
+
+## A quick-match room that didn't fill: start now, the open seats given to computers or left empty.
+static func fill(lb: Object, peer: int, with: String, now: int) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	if not is_ludo(room) or room["private"] or room["status"] != "waiting" or with not in ["computer", "empty"]:
+		lb._send(peer, {"t": "error", "code": "cannot_fill"})
+		return
+	if with == "empty" and room["players"].size() < 2:
+		lb._send(peer, {"t": "error", "code": "too_few"})
+		return
+	for c in L.COLOURS:
+		if room["seats"][c] == "person" and room["peers"][c] == 0:
+			room["seats"][c] = with
+	_begin(lb, room, now)
+
+
+static func leave(lb: Object, peer: int, now: int) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	if room.is_empty():
+		return
+	match str(room["status"]):
+		"waiting":
+			if room["private"] and room["host"] == peer:
+				for p: int in room["players"]:
+					lb.players[p]["room"] = ""
+					if p != peer:
+						lb._send(p, {"t": "room_closed"})
+				lb.rooms.erase(room["code"])
+				return
+			_unseat(lb, room, peer)
+			if room["players"].is_empty():
+				lb.rooms.erase(room["code"])
+			else:
+				_send_room(lb, room)
+		"playing":
+			_drop(lb, room, room["peers"].find(peer), "left", now)
+		_:
+			var c: int = room["peers"].find(peer)
+			_unseat(lb, room, peer)
+			if room["players"].is_empty():
+				lb.rooms.erase(room["code"])
+				return
+			_broadcast(lb, room, {"t": "opponent_left", "colour": c})
+			_check_rematch(lb, room, now)
+
+
+static func disconnected(lb: Object, peer: int, now: int) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	var c: int = room["peers"].find(peer)
+	if room["status"] == "playing" and c >= 0:
+		room["away"][peer] = now
+		_broadcast(lb, room, {"t": "opponent_away", "colour": c, "seconds": OnlineLobby.RECONNECT_MS / 1000}, peer)
+		return
+	leave(lb, peer, now)
+	lb._forget(peer)
+
+
+## Same player, new connection (`old` was their peer): back into their seat.
+static func reconnect(lb: Object, room: Dictionary, old: int, peer: int, now: int) -> void:
+	var i: int = room["players"].find(old)
+	if i >= 0:
+		room["players"][i] = peer
+	var c: int = room["peers"].find(old)
+	if c >= 0:
+		room["peers"][c] = peer
+	if room["host"] == old:
+		room["host"] = peer
+	room["timeouts"][peer] = room["timeouts"].get(old, 0)
+	room["timeouts"].erase(old)
+	room["away"].erase(old)
+	room["rematch"].erase(old)
+	match str(room["status"]):
+		"playing":
+			lb._send(peer, _start_msg(lb, room, peer, now))
+			_broadcast(lb, room, {"t": "opponent_back", "colour": c}, peer)
+		"waiting":
+			_send_room(lb, room)
+
+
+# ---------- Playing ----------
+
+static func roll(lb: Object, peer: int, now: int) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	if _may_act(lb, room, peer, L.ROLL, now):
+		_roll(lb, room, now)
+
+
+static func move(lb: Object, peer: int, m: Variant, now: int) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	if not _may_act(lb, room, peer, L.MOVE, now):
+		return
+	if not (m is int or m is float) or not L.legal_moves(room["state"]).has(int(m)):
+		_sync(lb, room, peer, now)
+		return
+	_move(lb, room, int(m), now)
+
+
+static func resign(lb: Object, peer: int, now: int) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	if is_ludo(room) and room["status"] == "playing" and room["peers"].has(peer):
+		_drop(lb, room, room["peers"].find(peer), "resign", now)
+
+
+static func rematch(lb: Object, peer: int, now: int) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	if not is_ludo(room) or room["status"] != "finished":
+		lb._send(peer, {"t": "error", "code": "no_rematch"})
+		return
+	if not room["rematch"].has(peer):
+		room["rematch"].append(peer)
+	_broadcast(lb, room, {"t": "rematch_offer", "colour": room["peers"].find(peer)}, peer)
+	_check_rematch(lb, room, now)
+
+
+## Called about four times a second: computers' steps, time-outs, players who never came back.
+static func tick(lb: Object, room: Dictionary, now: int) -> void:
+	if room["status"] != "playing":
+		return
+	for peer: int in room["away"].keys():
+		if now - int(room["away"][peer]) >= OnlineLobby.RECONNECT_MS:
+			room["away"].erase(peer)
+			_drop(lb, room, room["peers"].find(peer), "left", now)
+			lb._forget(peer)
+			return  # The room may be gone; the rest waits for the next tick.
+	if int(room["bot_at"]) > 0 and now >= int(room["bot_at"]):
+		_bot_step(lb, room, now)
+	elif int(room["deadline"]) > 0 and now >= int(room["deadline"]):
+		_timeout(lb, room, now)
+
+
+static func _begin(lb: Object, room: Dictionary, now: int) -> void:
+	var seats := []
+	var playing := []
+	for c in L.COLOURS:
+		seats.append(room["seats"][c] != "empty")
+		if seats[c]:
+			playing.append(c)
+	var first: int = playing[lb._rng.randi() % playing.size()]  # Drawn at random each game.
+	room["state"] = L.new_game(seats, 2 if room["length"] == "quick" else 4, first)
+	room["status"] = "playing"
+	room["timeouts"] = {}
+	for p: int in room["players"]:
+		room["timeouts"][p] = 0
+	room["away"] = {}
+	room["rematch"] = []
+	_schedule(room, now)
+	for p: int in room["players"]:
+		lb._send(p, _start_msg(lb, room, p, now))
+
+
+static func _may_act(lb: Object, room: Dictionary, peer: int, phase: String, now: int) -> bool:
+	if not is_ludo(room) or room["status"] != "playing":
+		lb._send(peer, {"t": "error", "code": "not_playing"})
+		return false
+	var s: L.State = room["state"]
+	if room["peers"][s.turn] != peer or s.phase != phase:
+		_sync(lb, room, peer, now)
+		return false
+	return true
+
+
+static func _roll(lb: Object, room: Dictionary, now: int) -> void:
+	var s: L.State = room["state"]
+	var colour := s.turn
+	var value: int = lb._rng.randi_range(1, 6)
+	var result := L.roll(s, value)
+	_after(lb, room, {"t": "rolled", "colour": colour, "value": value, "result": result}, now)
+
+
+static func _move(lb: Object, room: Dictionary, token: int, now: int) -> void:
+	var s: L.State = room["state"]
+	var colour := s.turn
+	var what := L.move(s, token)
+	_after(lb, room, {"t": "moved", "colour": colour, "m": token, "captured": what["captured"], "home": what["home"]}, now)
+
+
+## After a roll or a move: tell everyone, then end the game, play out the computers' race,
+## or play a move that is the only choice.
+static func _after(lb: Object, room: Dictionary, msg: Dictionary, now: int) -> void:
+	var s: L.State = room["state"]
+	_schedule(room, now)
+	msg["state"] = L.to_dict(s)
+	msg["turn_ms"] = _turn_ms(room, now)
+	_broadcast(lb, room, msg)
+	if L.is_over(s):
+		_end(lb, room, "finished")
+	elif _people_done(room):
+		_play_out(lb, room)
+		_end(lb, room, "finished")
+	elif s.phase == L.MOVE and room["seats"][s.turn] == "person" and _single_choice(s):
+		_move(lb, room, L.legal_moves(s)[0], now)
+
+
+static func _schedule(room: Dictionary, now: int) -> void:
+	var s: L.State = room["state"]
+	room["deadline"] = 0
+	room["bot_at"] = 0
+	if L.is_over(s):
+		return
+	if room["seats"][s.turn] == "person":
+		room["deadline"] = now + OnlineLobby.TURN_MS
+	else:
+		room["bot_at"] = now + BOT_MS
+
+
+static func _bot_step(lb: Object, room: Dictionary, now: int) -> void:
+	var s: L.State = room["state"]
+	if s.phase == L.ROLL:
+		_roll(lb, room, now)
+	else:
+		_move(lb, room, lb.ludo_ai.choose_token(s, room["level"]), now)
+
+
+## The first time-out plays the turn for them and warns; the second counts as leaving.
+static func _timeout(lb: Object, room: Dictionary, now: int) -> void:
+	var s: L.State = room["state"]
+	var colour := s.turn
+	var peer: int = room["peers"][colour]
+	room["timeouts"][peer] = int(room["timeouts"].get(peer, 0)) + 1
+	if room["timeouts"][peer] >= 2:
+		_drop(lb, room, colour, "timeout", now)
+		return
+	_broadcast(lb, room, {"t": "timeout", "colour": colour})
+	if s.phase == L.ROLL:
+		_roll(lb, room, now)
+	if room["status"] == "playing" and room["state"] == s and s.turn == colour and s.phase == L.MOVE:
+		var moves := L.legal_moves(s)
+		_move(lb, room, moves[lb._rng.randi_range(0, moves.size() - 1)], now)
+
+
+## A person stops playing (left, timed out twice, resigned). In a 2-player game the other
+## wins; otherwise a computer takes over their tokens. Someone who left is out of the room;
+## someone who timed out or resigned stays in a finished 2-player room for a rematch.
+static func _drop(lb: Object, room: Dictionary, colour: int, reason: String, now: int) -> void:
+	if colour < 0:
+		return
+	var s: L.State = room["state"]
+	var peer: int = room["peers"][colour]
+	if s.places.has(colour):  # Already finished: nothing to hand over.
+		_unseat(lb, room, peer)
+		_broadcast(lb, room, {"t": "opponent_left", "colour": colour})
+	elif L.players(s).size() == 2:
+		if reason == "left":
+			_unseat(lb, room, peer)
+		var other: int = L.players(s)[0] if L.players(s)[0] != colour else L.players(s)[1]
+		s.places = [other, colour]
+		s.phase = L.OVER
+		_end(lb, room, reason)
+		if room["players"].is_empty():
+			lb.rooms.erase(room["code"])
+		return
+	else:
+		room["seats"][colour] = "computer"
+		if not room["left"].has(colour):
+			room["left"].append(colour)
+		_unseat(lb, room, peer)
+		if reason != "left" and lb.players.has(peer):
+			lb._send(peer, {"t": "out", "colour": colour, "reason": reason})
+		_broadcast(lb, room, {"t": "taken_over", "colour": colour, "reason": reason})
+	if room["players"].is_empty():
+		lb.rooms.erase(room["code"])
+	elif _people_done(room):
+		_play_out(lb, room)
+		_end(lb, room, "finished")
+	elif s.turn == colour:
+		_schedule(room, now)  # A computer plays this turn now.
+
+
+static func _end(lb: Object, room: Dictionary, reason: String) -> void:
+	var s: L.State = room["state"]
+	room["status"] = "finished"
+	room["deadline"] = 0
+	room["bot_at"] = 0
+	room["away"] = {}
+	_broadcast(lb, room, {"t": "end", "reason": reason, "winner": L.winner(s), "places": s.places.duplicate(), "state": L.to_dict(s)})
+
+
+static func _check_rematch(lb: Object, room: Dictionary, now: int) -> void:
+	if room["rematch"].is_empty() or room["rematch"].size() < room["players"].size():
+		return
+	for c in L.COLOURS:  # A computer plays for anyone who has gone.
+		if room["seats"][c] == "person" and room["peers"][c] == 0:
+			room["seats"][c] = "computer"
+			if not room["left"].has(c):
+				room["left"].append(c)
+	_begin(lb, room, now)
+
+
+## The race is down to computers: every person still here has finished (and there is one).
+static func _people_done(room: Dictionary) -> bool:
+	var s: L.State = room["state"]
+	var any := false
+	for c in L.COLOURS:
+		if room["seats"][c] == "person" and room["peers"][c] != 0:
+			any = true
+			if not s.places.has(c):
+				return false
+	return any
+
+
+static func _play_out(lb: Object, room: Dictionary) -> void:
+	var s: L.State = room["state"]
+	var guard := 0
+	while not L.is_over(s) and guard < 20000:
+		guard += 1
+		if s.phase == L.ROLL:
+			L.roll(s, lb._rng.randi_range(1, 6))
+		else:
+			L.move(s, lb.ludo_ai.choose_token(s, "easy"))
+
+
+static func _single_choice(s: L.State) -> bool:
+	var moves := L.legal_moves(s)
+	if moves.is_empty():
+		return false
+	for t in moves:
+		if s.tokens[s.turn][t] != s.tokens[s.turn][moves[0]]:
+			return false
+	return true
+
+
+# ---------- Helpers ----------
+
+static func _new_room(lb: Object, private: bool, msg: Dictionary) -> Dictionary:
+	var code: String = lb._new_code()
+	var level := str(msg.get("level", "medium"))
+	var room := {
+		"code": code, "game": "ludo", "private": private, "status": "waiting", "host": 0,
+		"seats": ["empty", "empty", "empty", "empty"], "peers": [0, 0, 0, 0], "players": [],
+		"length": _length_of(msg), "level": level if level in ["easy", "medium", "hard"] else "medium",
+		"match": "", "state": null, "deadline": 0, "bot_at": 0,
+		"timeouts": {}, "away": {}, "rematch": [], "left": [],
+	}
+	lb.rooms[code] = room
+	return room
+
+
+static func _length_of(msg: Dictionary) -> String:
+	return "quick" if str(msg.get("length", "")) == "quick" else "classic"
+
+
+static func _sit(lb: Object, room: Dictionary, peer: int, colour: int) -> void:
+	room["seats"][colour] = "person"
+	room["peers"][colour] = peer
+	room["players"].append(peer)
+	lb.players[peer]["room"] = room["code"]
+
+
+static func _unseat(lb: Object, room: Dictionary, peer: int) -> void:
+	if peer == 0:
+		return
+	var c: int = room["peers"].find(peer)
+	if c >= 0:
+		room["peers"][c] = 0
+	room["players"].erase(peer)
+	room["rematch"].erase(peer)
+	room["away"].erase(peer)
+	room["timeouts"].erase(peer)
+	if lb.players.has(peer):
+		lb.players[peer]["room"] = ""
+
+
+static func _open_seat(room: Dictionary) -> int:
+	for c in L.COLOURS:
+		if room["seats"][c] == "person" and room["peers"][c] == 0:
+			return c
+	return -1
+
+
+static func _filled(room: Dictionary) -> int:
+	return (room["seats"] as Array).filter(func(k: String) -> bool: return k != "empty").size()
+
+
+static func _turn_ms(room: Dictionary, now: int) -> int:
+	return maxi(0, int(room["deadline"]) - now) if int(room["deadline"]) > 0 else 0
+
+
+## Each seat as the phones show it: a person (name, avatar, colour), open, a computer
+## (`took_over` when it plays for someone who left), empty, or gone (finished and left).
+static func _seat_list(lb: Object, room: Dictionary) -> Array:
+	var out := []
+	for c in L.COLOURS:
+		match str(room["seats"][c]):
+			"person":
+				var peer: int = room["peers"][c]
+				if peer != 0 and lb.players.has(peer):
+					var info: Dictionary = lb._public(peer)
+					info["kind"] = "person"
+					out.append(info)
+				else:
+					out.append({"kind": "open" if room["status"] == "waiting" else "gone"})
+			"computer":
+				out.append({"kind": "computer", "took_over": room["left"].has(c)})
+			_:
+				out.append({"kind": "empty"})
+	return out
+
+
+static func _send_room(lb: Object, room: Dictionary) -> void:
+	for p: int in room["players"]:
+		lb._send(p, {
+			"t": "room", "code": room["code"], "game": "ludo", "status": room["status"], "private": room["private"],
+			"host": room["peers"].find(room["host"]), "you": room["peers"].find(p), "seats": _seat_list(lb, room),
+			"length": room["length"], "level": room["level"], "match": room["match"],
+		})
+
+
+static func _start_msg(lb: Object, room: Dictionary, peer: int, now: int) -> Dictionary:
+	return {
+		"t": "start", "code": room["code"], "game": "ludo", "private": room["private"], "you": room["peers"].find(peer),
+		"seats": _seat_list(lb, room), "length": room["length"], "level": room["level"],
+		"state": L.to_dict(room["state"]), "turn_ms": _turn_ms(room, now),
+	}
+
+
+static func _sync(lb: Object, room: Dictionary, peer: int, now: int) -> void:
+	lb._send(peer, {"t": "sync", "state": L.to_dict(room["state"]), "turn_ms": _turn_ms(room, now)})
+
+
+## To everyone in the room (but `except`).
+static func _broadcast(lb: Object, room: Dictionary, msg: Dictionary, except := 0) -> void:
+	for p: int in room["players"]:
+		if p != except and lb.players.has(p):
+			lb._send(p, msg)

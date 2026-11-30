@@ -20,13 +20,17 @@ extends RefCounted
 ## A Checkers move is its path, a list of squares ([from, landing, landing...]); every
 ## other game's move is a number. Each Checkers rule set is its own game here, so quick
 ## match never pairs English with International.
+##
+## Ludo ("ludo") seats two to four, with dice rolled here: its rooms live in
+## server/ludo_lobby.gd, which the entry points below hand them to.
 
 const R := preload("res://games/aadupuli/rules/aadupuli_rules.gd")
 const S := preload("res://games/sowing/sowing_rules.gd")
 const F := preload("res://games/fourinrow/four_rules.gd")
 const V := preload("res://games/reversi/reversi_rules.gd")
 const K := preload("res://games/checkers/checkers_rules.gd")
-const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "fourinrow", "reversi", "checkers", "checkers_intl"]
+const Ludo := preload("res://server/ludo_lobby.gd")
+const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "fourinrow", "reversi", "checkers", "checkers_intl", "ludo"]
 const CHECKERS_GAMES := ["checkers", "checkers_intl"]
 const TIGER_GAMES := ["aadupuli", "baghchal"]  ## Played on the tiger rules, each on its own board.
 
@@ -40,6 +44,7 @@ var players := {}  ## peer -> {name, avatar, colour, token, room, chat_at}
 var rooms := {}  ## code -> room Dictionary
 var queue: Array = []  ## [{peer, side, game}] waiting for quick match
 var tokens := {}  ## token -> peer, for reconnecting
+var ludo_ai: LudoOpponent  ## Plays the computer seats in Ludo rooms.
 var _rng := RandomNumberGenerator.new()
 var _out: Array = []
 
@@ -49,6 +54,7 @@ func _init(seed_value := 0) -> void:
 		_rng.seed = seed_value
 	else:
 		_rng.randomize()
+	ludo_ai = LudoOpponent.new(seed_value)
 
 
 # ---------- Entry points ----------
@@ -61,15 +67,39 @@ func handle(peer: int, msg: Dictionary, now: int) -> Array:
 		return _out
 	match t:
 		"hello": _hello(peer, msg, now)
-		"create": _create(peer, str(msg.get("side", "random")), _game_of(msg))
+		"create":
+			if _game_of(msg) == "ludo":
+				Ludo.create(self, peer, msg, now)
+			else:
+				_create(peer, str(msg.get("side", "random")), _game_of(msg))
 		"join": _join(peer, str(msg.get("code", "")).to_upper().strip_edges(), now)
-		"search": _search(peer, str(msg.get("side", "any")), _game_of(msg), now)
-		"cancel": _cancel_search(peer)
+		"search":
+			if _game_of(msg) == "ludo":
+				Ludo.search(self, peer, msg, now)
+			else:
+				_search(peer, str(msg.get("side", "any")), _game_of(msg), now)
+		"cancel": _cancel(peer, now)
 		"leave": _leave(peer, now)
-		"move": _move(peer, msg.get("m", -1), now)
+		"move":
+			if Ludo.is_ludo(_room_of(peer)):
+				Ludo.move(self, peer, msg.get("m", -1), now)
+			else:
+				_move(peer, msg.get("m", -1), now)
+		"roll": Ludo.roll(self, peer, now)
+		"seat": Ludo.set_seat(self, peer, msg)
+		"begin": Ludo.begin(self, peer, now)
+		"fill": Ludo.fill(self, peer, str(msg.get("with", "")), now)
 		"chat": _chat(peer, int(msg.get("id", -1)), now)
-		"resign": _resign(peer)
-		"rematch": _rematch(peer, now)
+		"resign":
+			if Ludo.is_ludo(_room_of(peer)):
+				Ludo.resign(self, peer, now)
+			else:
+				_resign(peer)
+		"rematch":
+			if Ludo.is_ludo(_room_of(peer)):
+				Ludo.rematch(self, peer, now)
+			else:
+				_rematch(peer, now)
 		_: _send(peer, {"t": "error", "code": "unknown"})
 	return _out
 
@@ -81,6 +111,9 @@ func disconnected(peer: int, now: int) -> Array:
 	if room.is_empty():
 		_forget(peer)
 		return _out
+	if Ludo.is_ludo(room):
+		Ludo.disconnected(self, peer, now)
+		return _out
 	if room["status"] == "playing":
 		room["away"][peer] = now
 		_send(_opponent(room, peer), {"t": "opponent_away", "seconds": RECONNECT_MS / 1000})
@@ -90,11 +123,17 @@ func disconnected(peer: int, now: int) -> Array:
 	return _out
 
 
-## Called about once a second: turn time-outs and players who never came back.
+## Called a few times a second: turn time-outs, players who never came back, and the
+## computers in Ludo rooms.
 func tick(now: int) -> Array:
 	_out = []
 	for code: String in rooms.keys():
+		if not rooms.has(code):
+			continue  # Closed while this tick ran.
 		var room: Dictionary = rooms[code]
+		if Ludo.is_ludo(room):
+			Ludo.tick(self, room, now)
+			continue
 		if room["status"] != "playing":
 			continue
 		for peer: int in room["away"].keys():
@@ -140,6 +179,9 @@ func _reconnect(peer: int, old: int, token: String, now: int) -> void:
 	var room := _room_of(peer)
 	if room.is_empty():
 		return
+	if Ludo.is_ludo(room):
+		Ludo.reconnect(self, room, old, peer, now)
+		return
 	var i: int = room["players"].find(old)
 	room["players"][i] = peer
 	room["sides"][peer] = room["sides"][old]
@@ -183,6 +225,9 @@ func _join(peer: int, code: String, now: int) -> void:
 		_send(peer, {"t": "error", "code": "no_room"})
 		return
 	var room: Dictionary = rooms[code]
+	if Ludo.is_ludo(room):
+		Ludo.join(self, peer, room, now)
+		return
 	if room["players"].size() >= 2 or room["status"] != "waiting":
 		_send(peer, {"t": "error", "code": "room_full"})
 		return
@@ -218,15 +263,26 @@ func _search(peer: int, side: String, game: String, now: int) -> void:
 	_send(peer, {"t": "searching"})
 
 
+## Stop looking for a game: out of the queue, or out of a Ludo quick-match room still filling.
+func _cancel(peer: int, now: int) -> void:
+	_cancel_search(peer)
+	var room := _room_of(peer)
+	if Ludo.is_ludo(room) and not room["private"] and room["status"] == "waiting":
+		_leave(peer, now)
+
+
 func _cancel_search(peer: int) -> void:
 	for i in range(queue.size() - 1, -1, -1):
 		if queue[i]["peer"] == peer:
 			queue.remove_at(i)
 
 
-func _leave(peer: int, _now: int) -> void:
+func _leave(peer: int, now: int) -> void:
 	var room := _room_of(peer)
 	if room.is_empty():
+		return
+	if Ludo.is_ludo(room):
+		Ludo.leave(self, peer, now)
 		return
 	if room["status"] == "playing":
 		_end(room, _side_of(room, _opponent(room, peer)), "left")
@@ -384,6 +440,9 @@ func _chat(peer: int, id: int, now: int) -> void:
 	if now - int(players[peer]["chat_at"]) < 1500:  # At most one message every 1.5 s.
 		return
 	players[peer]["chat_at"] = now
+	if Ludo.is_ludo(room):  # To everyone else in the room, with who said it.
+		Ludo._broadcast(self, room, {"t": "chat", "id": id, "colour": room["peers"].find(peer)}, peer)
+		return
 	var other := _opponent(room, peer)
 	if other != 0:
 		_send(other, {"t": "chat", "id": id})
