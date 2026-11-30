@@ -567,7 +567,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 ### Game 9 — Dayakattam
 
 - [x] G9.0 Rules decided (2026-11-30: DISCUSSION.md section 36, D96–D100)
-- [ ] G9.1 Rules on the track-and-dice engine: the 7 by 7 route, stick dice, entering on a 1, capture before going in, throwing again; the open points settled with pictures; tests
+- [x] G9.1 Rules (2026-11-30: `games/dayakattam/dayakattam_rules.gd`; route, safe squares, finish and captures settled with a route picture; `tools/dayakattam_sim.gd`: about 8 minutes for 2, 25 for 4; 12 tests)
 - [ ] G9.2 Board drawing: the 7 by 7 board with crossed safe squares, brass stick dice that tumble, tokens, pads as in Ludo; pictures
 - [ ] G9.3 Computer opponent: Ludo's adapted (the uneven odds, capture-first); ladder
 - [ ] G9.4 In the app: home card, game page with seats, play, result, records
@@ -598,6 +598,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-11-30 | Game 9 rules | Dayakattam rules: stick throws with the real odds, the 48-step route (outer ring anticlockwise, middle and inner rings clockwise, centre), entering on a 1, circling until a capture, captures send every rival on the square home, 8 safe squares, throw again on 1, 5, 6, 12 and captures, exact finish; simulation: every game ends, about 8 min for 2, 25 for 4; 12 tests, 445 pass | G9.2 board next |
 | 2026-11-30 | Game 9 planned | Dayakattam chosen (D96): two stick dice, throws 1 to 6 and 12 with the real odds (D97), 7 by 7 board, four tokens, a 1 to enter (D98), capture before going in (D99), throw again on 1, 5, 6, 12 and captures (D100); G9.1 to G9.7 planned | G9.1 rules next |
 | 2026-11-30 | Game 8 walkthrough | Snakes and Ladders walkthrough: roll and move, a ladder, a snake, the exact finish, with the die set to each step's roll; Learn to play card, Try the tutorial on both rules cards, offered once on first play, first game against the computer; picture; 5 tests, 433 pass. Game 8 complete (8 of 17) | Choose game 9 |
 | 2026-11-30 | Game 8 online screens | Play online card on the Snakes page; Ludo's online page and room screen now serve both games (Board chip instead of Classic / Quick, no level); online play shows the server's rolls in order and checks the position, hints, countdown, notices, chat; result with Rematch; online results per board; 3 tests, Ludo's still pass, 428 pass | G8.6 lesson next |

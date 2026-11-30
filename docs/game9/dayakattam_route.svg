@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" font-family="sans-serif">
+<title>Dayakattam: Red's route and the safe squares</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#D85A30" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="480" fill="#FBF7EE"/>
+<rect x="144" y="30" width="392" height="392" rx="4" fill="#F3E7CB" stroke="#B79A6C"/>
+<path d="M200 30V422M256 30V422M312 30V422M368 30V422M424 30V422M480 30V422M144 86H536M144 142H536M144 198H536M144 254H536M144 310H536M144 366H536" stroke="#B79A6C" stroke-width="0.8" fill="none"/>
+<rect x="312" y="366" width="56" height="56" fill="#F0857A"/>
+<rect x="144" y="198" width="56" height="56" fill="#76C487"/>
+<rect x="312" y="30" width="56" height="56" fill="#F7DA78"/>
+<rect x="480" y="198" width="56" height="56" fill="#76A8DF"/>
+<rect x="312" y="198" width="56" height="56" fill="#F2C14E"/>
+<path d="M318 372L362 416M362 372L318 416M150 204L194 248M194 204L150 248M318 36L362 80M362 36L318 80M486 204L530 248M530 204L486 248M206 92L250 136M250 92L206 136M430 92L474 136M474 92L430 136M206 316L250 360M250 316L206 360M430 316L474 360M474 316L430 360" stroke="#7A4E24" stroke-width="1.2" opacity="0.6" fill="none"/>
+<path d="M340 394L508 394L508 58L172 58L172 394L284 394L284 338L228 338L228 114L452 114L452 338L340 338L340 282L284 282L284 170L396 170L396 282L340 226" fill="none" stroke="#D85A30" stroke-width="2.5" stroke-linejoin="round" marker-mid="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="150" y1="450" x2="190" y2="450" stroke="#D85A30" stroke-width="2.5"/>
+<text x="198" y="455" font-size="13" fill="#3B2A1A">Red's route</text>
+<path d="M300 442L316 458M316 442L300 458" stroke="#7A4E24" stroke-width="1.2" opacity="0.6"/>
+<text x="324" y="455" font-size="13" fill="#3B2A1A">Safe square</text>
+<rect x="436" y="442" width="16" height="16" fill="#F2C14E"/>
+<text x="460" y="455" font-size="13" fill="#3B2A1A">Centre (home)</text>
+</svg>

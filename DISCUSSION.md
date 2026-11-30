@@ -2048,13 +2048,20 @@ Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stic
 | D99 | **Capture before going in:** tokens circle the outer squares until their player has captured a rival token | 2026-11-30 |
 | D100 | **Throw again on 1, 5, 6 and 12, and after a capture** | 2026-11-30 |
 
-**Settled in the plan, open to change** (the sources disagree; settled with pictures in G9.1):
-- **The route:** round the outer squares one way, then into the inner squares from the square just before the start, the other way round, to the centre (as one 1956 record describes it).
-- **Safe squares:** eight crossed squares, including the four start squares.
-- **The finish:** the centre needs the exact throw.
+**Settled in G9.1, open to change** (the sources disagree; see the route picture, `docs/game9/dayakattam_route.svg`):
+- **The route (48 steps):** one lap anticlockwise round the outer ring (24 squares) from your start; then in from the square just before your start to the middle ring, clockwise round it (16); then the inner ring, clockwise (8); then the centre. Every ring is shared, so tokens of every colour meet (and capture) on them. Ludii describes the same anticlockwise-then-clockwise route on its board.
+- **Safe squares (8):** the four start squares (the middle of each side) and the four corners of the middle ring.
+- **The finish:** the centre needs the exact throw (as Wikipedia describes).
+- **Captures:** landing on rival tokens sends every one of them on that square off the board (as Ludii describes).
 - **One throw moves one token** (some versions split a throw between tokens; not here at first).
 - **No limit on throwing again** (an extra throw comes about 3 times in 8).
 - **Seats as in Ludo** (You / Player / Computer / Empty, 2 to 4), online on the race-game rooms, computer levels adapted from Ludo's, lessons, and puzzles in Ludo's "which token?" form.
+
+### Rules built (2026-11-30)
+
+- **Rules** (`games/dayakattam/dayakattam_rules.gd`) on the same pattern as Ludo's (no dice inside: the screen or server throws the two sticks and passes the value in; `throw_value(a, b)` turns two sticks into a throw). Each colour's route is Red's turned round the board. Until a player has captured, a token on the outer ring wraps round it instead of going in (D99); one capture opens the way for all that player's tokens. The roll history counts each of the seven throws.
+- **Simulated** with `tools/dayakattam_sim.gd` (1,000 games each, real stick odds, simple players that capture when they can): the odds come out as decided (3 about a quarter of throws, 6 and 12 about 1 in 16); every game ends; **2 players about 200 throws (about 8 minutes), 4 players about 620 (about 25 minutes, like Ludo Classic)**; the first capture comes after a median of 49 throws in 2-player games (74 in 4-player).
+- **Tests (12):** seats, the stick odds (every one of the 16 ways), the route (all 49 squares once, one step at a time, each colour's start, the turn inward), entering on a 1 and each token needing its own, circling until a capture, a capture sending every rival on the square home and opening the way in, safe squares, throwing again on 1, 5, 6, 12 and captures, the exact throw home, a throw that earns another with no move, saving, and 60 random games that end.
 
 Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](https://en.wikipedia.org/wiki/Dayakattai), [playonlinedicegames: Thayam](https://www.playonlinedicegames.com/thayam), [Instructables: Dayakattai](https://www.instructables.com/Dayakattai/), [Thaayam guide](https://amal-david.github.io/thaayam-guide/), [A bilingual guide to Thaayam](https://browse.games/game/a-bilingual-guide-to-thaayam-a-tamil-board-game), [Ludii](https://ludii.games/data.php?gameId=964), [SpyderSrini/thayam](https://github.com/SpyderSrini/thayam).
 
@@ -2079,6 +2086,7 @@ Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](ht
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 36: Dayakattam rules built; route, safe squares, finish and captures settled (route picture); about 8 minutes for 2, 25 for 4; 12 tests.
 - **2026-11-30** — Section 36: Game 9 is Dayakattam (D96–D100): two stick dice with throws 1 to 6 and 12, a 7 by 7 board, four tokens, a 1 to enter, capture before going in, throw again on 1, 5, 6, 12 and captures.
 - **2026-11-30** — Section 35: Snakes and Ladders walkthrough (four steps, offered once on first play; 5 tests). Game 8 is complete.
 - **2026-11-30** — Section 35: Snakes and Ladders online screens (Ludo's online and room screens serve both games; online play shows the server's rolls in order; result with Rematch; 3 tests).
