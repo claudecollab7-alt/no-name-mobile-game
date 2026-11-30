@@ -2057,6 +2057,25 @@ Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stic
 - **No limit on throwing again** (an extra throw comes about 3 times in 8).
 - **Seats as in Ludo** (You / Player / Computer / Empty, 2 to 4), online on the race-game rooms, computer levels adapted from Ludo's, lessons, and puzzles in Ludo's "which token?" form.
 
+### Computer built (2026-12-01)
+
+- **Dayakattam computer** (`games/dayakattam/ai/dayakattam_opponent.gd`), adapted from Ludo's. It only chooses which token to move; the game throws.
+  - **Easy** plays like a beginner: a capture, else bringing a token in, else reaching home, else any token; 30% of the time any token at all.
+  - **Medium** scores the position after each move: how far each token has come, reaching the middle and inner rings, home, safe squares, the chance of being captured before its next turn, **having captured** (until then nothing can go in, D99), and the rivals' tokens; an extra throw counts.
+  - **Hard** never slips and looks a throw ahead, weighting every throw by the real stick odds (3 four times as likely as 6): the next player's best answer to each, or its own extra throw.
+  - **The danger guess** follows each rival token along its own route (round the outside again while that rival has no capture), with the odds of each distance in one throw or after an extra throw (1, 5, 6, 12), walked once per position.
+- **Ladder** (`tools/dayakattam_ladder.gd`, 200 games a pairing, as Ludo's):
+
+| Pairing | 2 players (fair 50%) | 4 players (fair 25%) |
+|---|---|---|
+| Easy vs random moves | 65.5% | 45.5% |
+| Medium vs Easy | 64.5% | 43.0% |
+| Hard vs Medium | 65.0% | 42.5% |
+
+  Each level clearly beats the one below, more so than in Ludo: capture-first and the uneven odds reward good choices.
+- **Speed:** Hard takes about 60 ms a move on the development computer (Ludo's about 25); a computer's turn already pauses 0.4 s, but it's on the list for the phone check.
+- **Tests (5):** a legal token at every level in random games, a free capture taken, Easy usually (not always) capturing, the danger guess along a rival's route (a rival still circling can't reach the middle ring), the odds, and Hard's speed with a long game's history.
+
 ### Board built (2026-11-30)
 
 - **Dayakattam board** (`games/dayakattam/board/dayakattam_board_view.gd`, preview `DayakattamPreview`): the same wooden board in the meadow as Ludo, a 7 by 7 grid whose rings shade a little deeper towards the centre. Each start square is painted in its colour with a white arrow the way its tokens set off; the eight safe squares carry crosses (white on the start squares); a small arrow in each colour marks where its tokens turn in; the centre is gold with an eight-petal rosette. The board turns so your colour starts at the bottom.
@@ -2095,6 +2114,7 @@ Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](ht
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 36: Dayakattam computer built (Easy, Medium, Hard adapted from Ludo's; ladder clean, each level about 65% against the one below in 2-player games; 5 tests).
 - **2026-11-30** — Section 36: Dayakattam board built (7 by 7 rings, crossed safe squares, brass stick dice, pads as in Ludo; 10 tests).
 - **2026-11-30** — Section 36: Dayakattam rules built; route, safe squares, finish and captures settled (route picture); about 8 minutes for 2, 25 for 4; 12 tests.
 - **2026-11-30** — Section 36: Game 9 is Dayakattam (D96–D100): two stick dice with throws 1 to 6 and 12, a 7 by 7 board, four tokens, a 1 to enter, capture before going in, throw again on 1, 5, 6, 12 and captures.
