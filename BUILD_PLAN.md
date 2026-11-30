@@ -558,7 +558,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 
 - [x] G8.0 Rules and look decided (2026-11-30: DISCUSSION.md section 35, D91–D95)
 - [x] G8.1 Rules for both boards (2026-11-30: `games/snakes/snakes_rules.gd`, our own layouts balanced by `tools/snakes_sim.gd`: about 40 turns for one token on the classic board, 52 on Paramapadham; 12 tests)
-- [ ] G8.2 Board drawing: winding grid, snakes and ladders, hop / climb / slide, pads and die as in Ludo, pictures
+- [x] G8.2 Board drawing (2026-11-30: `games/snakes/board/snakes_board_view.gd` and a preview; winding squares, wooden ladders, curling snakes, Paramapadham's names and lotus, hop / climb / slide, pads and die as in Ludo; pictures in `docs/game8/`; 9 tests)
 - [ ] G8.3 In the app: home card, game page with the board chip and seats, play with the roll history, result with places, records per board
 - [ ] G8.4 Online platform: Snakes and Ladders rooms on the Ludo rooms (server dice, host seats, quick match for 2 or 4)
 - [ ] G8.5 Online screens
@@ -587,6 +587,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-11-30 | Game 8 board | Snakes and Ladders board for both boards: winding numbered squares, wooden ladders, curling spotted snakes, gold last square (star / lotus for Vaikuntha), Paramapadham's virtue and vice labels; pads and die sized to match Ludo's; a roll plays the whole move (hops, bounce, climb, slide); pictures; 9 tests, 409 pass | G8.3 in the app next |
 | 2026-11-30 | Game 8 rules | Snakes and Ladders and Paramapadham rules (exact roll with bounce back, a 6 rolls again, Paramapadham starts on a 1); our own layouts tuned by simulation from 81 to 40 turns (classic) and 75 to 52 (Paramapadham), about 6 and 8 min for four; 12 tests, 400 pass | G8.2 board drawing next |
 | 2026-11-30 | Game 8 planned | Snakes and Ladders chosen, with Paramapadham as a board chip (D91); exact roll with bounce back (D92), a 6 rolls again (D93), Paramapadham starts on a 1 (D94) with 132 squares and virtue / vice names (D95); no levels or puzzles; G8.1–G8.6 planned | G8.1 rules next |
 | 2026-11-30 | Game 7 puzzles | 100 Ludo puzzles from 250 computer games: which token reaches the goal with the roll shown (Capture, Escape, Capture safely, Two rolls); wrong tokens explained; every answer proven again by plain play in the tests; Puzzles card; board tap now prefers the token standing on a square over another's landing dot; pictures; 8 tests, 388 pass. Ludo complete | Next game (8) |

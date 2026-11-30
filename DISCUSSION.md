@@ -1950,6 +1950,14 @@ Decided 2026-11-30. Snakes and Ladders is the second game on the track-and-dice 
 - **Records:** against the computer only 1st place counts as a win, every place is kept (as in Ludo), per board.
 - **Virtue and vice names** on Paramapadham are short English words (Kindness, Truth, Patience… and Anger, Greed, Pride…), chosen with care when the board is drawn.
 
+### Board built (2026-11-30)
+
+- **Snakes and Ladders board** (`games/snakes/board/snakes_board_view.gd`, preview `SnakesPreview`): the same wooden board in the meadow as Ludo, painted with numbered squares winding back and forth from the bottom left (cream and sand on the classic board, ivory and saffron on Paramapadham). Ladders are wooden; snakes curl down the board in five colours, with spots, a tapering tail, eyes and a forked tongue, the head on the square where they bite. The last square is gold: a star on the classic board, a lotus marked "Vaikuntha" on Paramapadham, whose ladders and snakes carry their virtue and vice names on small green and red labels.
+- **Pads and die as in Ludo**, sized to match Ludo's on a board of the same width (this board's squares are bigger, so pads sized from them came out huge in the first pictures). The die sits on the pad of the player to move; a token not yet on the board waits at the other end of its pad (on Paramapadham until it rolls a 1).
+- **A roll plays the whole move:** the die tumbles, then the token hops square by square (to the end and back on a bounce), climbs its ladder or slides down the snake's curving body. There's nothing to choose, so the die is the only thing to tap; a tap while something plays out skips to its end.
+- **Pictures** in `docs/game8/`: the classic board, Paramapadham, a climb and a slide caught half-way.
+- **Tests (9):** squares winding on both boards, the die as the only tap, a whole move hop by hop, a climb and a slide along the snake, a bounce to the end and back onto a snake, Paramapadham's wait on the pad and the entry on a 1, the finish, pads the size of Ludo's, and the preview.
+
 ### Rules built (2026-11-30)
 
 - **Rules** (`games/snakes/snakes_rules.gd`) for both boards, on the same pattern as Ludo's: no dice inside (a roll comes in as a number, for the server and the tests), one token per colour, every roll recorded for the roll history. A roll returns what happened (the square the count stopped on, then any ladder or snake, a bounce, another roll, a finish), which the board drawing will animate.
@@ -1996,6 +2004,7 @@ Sources looked at (no single authoritative rulebook; blogs and listings disagree
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 35: Snakes and Ladders board built for both boards (winding squares, ladders, curling snakes, Paramapadham's names, pads and die as in Ludo; 9 tests).
 - **2026-11-30** — Section 35: Snakes and Ladders rules built for both boards, our own layouts balanced by simulation (about 40 and 52 turns for one token); 12 tests.
 - **2026-11-30** — Section 35: Game 8 is Snakes and Ladders with Paramapadham (D91–D95): one card with a board chip, exact roll with bounce back, a 6 rolls again, Paramapadham starts on a 1 and has 132 squares; no levels or puzzles.
 - **2026-11-30** — Section 34: Ludo puzzles built (100, four goals, every answer proven twice). Ludo is complete.
