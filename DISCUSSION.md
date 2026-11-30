@@ -1796,6 +1796,23 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 
 **Puzzles need their own design:** with dice there's no single proven answer to "how do I win?". The likely form is "you rolled a 5: find the only move that captures without being exposed", proven by the rules. This is decided when G7.8 starts.
 
+### Rules built (2026-11-30)
+
+- **Ludo rules** (`games/ludo/ludo_rules.gd`), the first game on the track-and-dice engine. A token's position counts from its own start: −1 in the yard, 0–50 on the shared 52-square track, 51–55 in its home column, 56 home. Colour c starts on track square 13 × c; the safe squares are the four starts and the four stars, 8 squares after each start.
+- **No dice inside the rules:** a roll comes in as a number, so the server can roll online (D83) and the tests can pick rolls. Every roll is recorded with who rolled it, for the roll history.
+- **Edge cases settled in code:** landing on a square sends every rival token on it back to its yard, and your own tokens may share a square (no blocking pairs). After a 6 you roll again even when no token could move. A player who finishes doesn't roll again; the others play on for the places, and the last player left takes last place.
+- **Tests (12):** seats and turn order, coming out on a 6, extra rolls and three 6s, the track and safe squares, captures (several tokens at once), the exact roll home, places for 2, 3 and 4 players, Quick mode, the roll history, save and load, and 120 random games with mixed seats that all end with every place filled.
+- **Random play** (500 games each, moves chosen at random):
+
+| Game | First player wins | Rolls a game | Captures a game |
+|---|---|---|---|
+| 2 players, Classic | 52.6% | 173 | 2.7 |
+| 4 players, Classic | 25.4% (any seat 23–26%) | 484 | 18.7 |
+| 2 players, Quick | 53.2% | 86 | 0.7 |
+| 4 players, Quick | 25.0% | 224 | 4.7 |
+
+  Moving first barely matters, and Quick roughly halves a game, as D87 intended.
+
 ### How it will be built
 
 - **Rules** on a new track engine: the 52-square loop, home columns, safe squares and turn order, with the dice kept apart from the rules so the server can roll online. Tests for every rule above, for 2, 3 and 4 players and Quick mode.
@@ -1826,6 +1843,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Ludo rules built on the track-and-dice engine (12 tests).
 - **2026-11-30** — Section 34: Game 7 is Ludo (D82–D87): classic rules, truly random dice with a roll history, each seat chosen (You, Player, Computer or Empty), host-set seats online, classic four colours, Classic or Quick.
 - **2026-11-30** — Section 33: Checkers puzzles (80 proven per rule set: win pieces within 1 or 2 moves, win the game within 2 or 3). Checkers is complete.
 - **2026-11-29** — Section 33: Checkers lessons (five per rule set, offered once each on first play).

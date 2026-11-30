@@ -545,7 +545,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 ### Game 7 — Ludo
 
 - [x] G7.0 Rules and look decided (2026-11-30: DISCUSSION.md section 34, D82–D87)
-- [ ] G7.1 Ludo rules on a new track engine, with tests (coming out on a 6, extra rolls, three 6s, captures, safe squares, exact roll home, places, 2–4 players, Quick mode, save and load)
+- [x] G7.1 Ludo rules (2026-11-30: `games/ludo/ludo_rules.gd`, dice kept outside the rules; 12 tests incl. 120 random games with mixed seats)
 - [ ] G7.2 Board drawing: wooden board, four colours, hopping tokens, tumbling die, glowing tokens (pictures for approval first)
 - [ ] G7.3 Computer opponent: Easy, Medium, Hard (strong but beatable), checked with a ladder
 - [ ] G7.4 In the app: home card, game page with the seat setup and Classic / Quick, play with the roll history, result with places, records
@@ -577,6 +577,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-11-30 | Game 7 rules | Ludo rules on the track engine: yard, shared track, home columns, safe squares, extra rolls, three 6s, captures, exact roll home, places, empty seats, Quick mode, roll history; 12 tests, 331 pass; random play: first player 52.6% (2 players), Quick about half as long | G7.2 board drawing next (pictures first) |
 | 2026-11-30 | Game 7 planned | Ludo chosen (biggest audience, first track-and-dice game); classic rules, truly random dice with a roll history, each seat You / Player / Computer / Empty, host-set seats online, classic four colours, Classic or Quick (D82–D87); G7.1–G7.8 planned | G7.1 rules next |
 | 2026-11-30 | Game 6 puzzles | Proofs of short goals against every defence; generator per rule set (about 50 games and 3.5 minutes each); 80 + 80 puzzles: win a piece in 1 (20) or 2 (20), two pieces in 2 (15), win the game in 2 (15) or 3 (10); puzzle screen with toughest defence; 6 tests, 319 pass | Checkers complete; game 7 next |
 | 2026-11-29 | Game 6 lessons | Five Checkers lessons per rule set (move, capture or backward capture, chains, crowning, kings or flying kings), lesson screen, Learn card, first-play offer per rule set, rules-card buttons; 6 tests, 313 pass | G6.7 puzzles next |
