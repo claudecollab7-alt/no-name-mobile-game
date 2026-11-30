@@ -56,7 +56,7 @@ func is_host() -> bool:
 
 
 func size_wanted() -> int:
-	return int(request.get("players", str(room.get("match", "2:")).get_slice(":", 0)))
+	return int(request.get("players", str(room.get("match", "ludo:2:")).get_slice(":", 1)))  # match is "game:players:variant".
 
 
 func _ready() -> void:

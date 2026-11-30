@@ -2,7 +2,7 @@ extends AppScreen
 ## Ludo online (DISCUSSION.md section 34, D85): find players for a 2- or 4-player game,
 ## invite friends to a room whose seats you set (You, Friend, Computer or Empty for each
 ## colour), or join a friend's room with its code. Classic or Quick applies to both.
-## Rooms and quick match are on the server (server/ludo_lobby.gd); the waiting happens on
+## Rooms and quick match are on the server (server/race_lobby.gd); the waiting happens on
 ## the room screen (ludo_room_screen.gd).
 
 const L := preload("res://games/ludo/ludo_rules.gd")

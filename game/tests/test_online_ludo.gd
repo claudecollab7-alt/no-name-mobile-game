@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ## reconnecting, the computers' race played out, rematch and chat. No networking.
 
 const L := preload("res://games/ludo/ludo_rules.gd")
-const Ludo := preload("res://server/ludo_lobby.gd")
+const Ludo := preload("res://server/race_lobby.gd")
 
 var lobby: OnlineLobby
 var now := 1000

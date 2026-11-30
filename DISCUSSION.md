@@ -1950,6 +1950,13 @@ Decided 2026-11-30. Snakes and Ladders is the second game on the track-and-dice 
 - **Records:** against the computer only 1st place counts as a win, every place is kept (as in Ludo), per board.
 - **Virtue and vice names** on Paramapadham are short English words (Kindness, Truth, Patience… and Anger, Greed, Pride…), chosen with care when the board is drawn.
 
+### Online platform (2026-11-30)
+
+- **Snakes and Ladders rooms on Ludo's** (`server/race_lobby.gd`, renamed from `ludo_lobby.gd`): the race-game rooms now serve both games, so everything Ludo online has works the same way: rooms for up to four with the host setting each seat (Friend / Computer / Empty) and starting, friends joining by code, quick match for 2 or 4 with the choice to fill, the server rolling every die, computers rolling on the server every 1.2 seconds, a computer taking over for anyone who leaves a 3- or 4-player game (the other player wins a 2-player one), time-outs, reconnecting, the computers' race played out once the people have finished, rematch and chat.
+- **What differs:** a room plays "snakes" with a board ("classic" or "paramapadham", sent as `board`) instead of Ludo's length; the server's roll is the whole move (the "rolled" message carries the move: where the count stopped, any climb or slide, a bounce, a finish), so there is no "move" message (one gets the true position back); a time-out just rolls for you.
+- **Quick match** pairs the same game, board and number of players only: Snakes never meets Ludo, and the classic board never meets Paramapadham. The match key is now "game:players:variant" (the Ludo room screen reads the player count from it).
+- **Tests (8):** a Paramapadham room starting on its board, the server's roll being the whole move, quick match kept apart by board and from Ludo, computers rolling at a steady pace, a time-out rolling for you and the second losing a 2-player game, a computer taking over a seat, the computers' race played out, and a whole game over the lobby with a rematch. Ludo's 15 room tests and the other games' 37 still pass.
+
 ### In the app (2026-11-30)
 
 - **Home card** after Ludo ("Classic or Paramapadham"), and a **Snakes and Ladders card on the profile**: the record against the computer and the places, for each board.
@@ -2014,6 +2021,7 @@ Sources looked at (no single authoritative rulebook; blogs and listings disagree
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 35: Snakes and Ladders online platform on Ludo's rooms (now race-game rooms; quick match by board; the roll is the whole move; 8 tests).
 - **2026-11-30** — Section 35: Snakes and Ladders in the app (home and profile cards, board chip and seats, hints that name each climb and slide, records per board; 8 tests).
 - **2026-11-30** — Section 35: Snakes and Ladders board built for both boards (winding squares, ladders, curling snakes, Paramapadham's names, pads and die as in Ludo; 9 tests).
 - **2026-11-30** — Section 35: Snakes and Ladders rules built for both boards, our own layouts balanced by simulation (about 40 and 52 turns for one token); 12 tests.

@@ -560,7 +560,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G8.1 Rules for both boards (2026-11-30: `games/snakes/snakes_rules.gd`, our own layouts balanced by `tools/snakes_sim.gd`: about 40 turns for one token on the classic board, 52 on Paramapadham; 12 tests)
 - [x] G8.2 Board drawing (2026-11-30: `games/snakes/board/snakes_board_view.gd` and a preview; winding squares, wooden ladders, curling snakes, Paramapadham's names and lotus, hop / climb / slide, pads and die as in Ludo; pictures in `docs/game8/`; 9 tests)
 - [x] G8.3 In the app (2026-11-30: home and profile cards, game page with the board chip and seats, play with hints for every climb and slide and the roll history, result with places, records per board; 8 tests)
-- [ ] G8.4 Online platform: Snakes and Ladders rooms on the Ludo rooms (server dice, host seats, quick match for 2 or 4)
+- [x] G8.4 Online platform (2026-11-30: `server/race_lobby.gd`, Ludo's rooms generalised for both race games; Snakes rooms per board, the roll is the whole move, quick match by game, board and size; 8 tests)
 - [ ] G8.5 Online screens
 - [ ] G8.6 Lesson: one short walkthrough (no levels, no puzzles: the roll decides every move)
 
@@ -587,6 +587,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-11-30 | Game 8 online platform | Ludo's rooms became race-game rooms (`server/race_lobby.gd`) serving Ludo and Snakes and Ladders: host seats, quick match for 2 or 4 kept apart by game and board, server dice with the whole move in "rolled", computers on the server, take-over on leaving, time-outs, rematch; 8 tests, Ludo's and the other games' room tests unchanged, 425 pass | G8.5 online screens next |
 | 2026-11-30 | Game 8 in the app | Snakes and Ladders home card; game page with Classic / Paramapadham chip and seats (no levels); play with computers rolling by themselves, hints naming each climb, slide, bounce and Paramapadham's virtues and vices, roll history, computers' race played out; result with places; records per board, profile card; checked at phone size; 8 tests, 417 pass | G8.4 online platform next |
 | 2026-11-30 | Game 8 board | Snakes and Ladders board for both boards: winding numbered squares, wooden ladders, curling spotted snakes, gold last square (star / lotus for Vaikuntha), Paramapadham's virtue and vice labels; pads and die sized to match Ludo's; a roll plays the whole move (hops, bounce, climb, slide); pictures; 9 tests, 409 pass | G8.3 in the app next |
 | 2026-11-30 | Game 8 rules | Snakes and Ladders and Paramapadham rules (exact roll with bounce back, a 6 rolls again, Paramapadham starts on a 1); our own layouts tuned by simulation from 81 to 40 turns (classic) and 75 to 52 (Paramapadham), about 6 and 8 min for four; 12 tests, 400 pass | G8.2 board drawing next |

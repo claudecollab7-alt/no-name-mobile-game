@@ -1,36 +1,47 @@
 extends RefCounted
-## Ludo rooms in the online lobby (DISCUSSION.md section 34, D83, D85; BUILD_PLAN.md G7.5).
-## Stateless: every function takes the lobby (OnlineLobby) and works on its players, rooms
-## and outgoing messages, so the two-player games keep their own simpler code.
+## Race-game rooms in the online lobby: Ludo (DISCUSSION.md section 34, D83, D85) and Snakes
+## and Ladders with Paramapadham (section 35, D91). Stateless: every function takes the
+## lobby (OnlineLobby) and works on its players, rooms and outgoing messages, so the
+## two-player games keep their own simpler code.
 ##
-## A Ludo room has a seat per colour (0 red, 1 green, 2 yellow, 3 blue): "person" (a peer,
+## A room plays one game ("ludo" or "snakes") and one variant: Ludo's length ("classic" or
+## "quick", sent as "length") or the Snakes board ("classic" or "paramapadham", sent as
+## "board"). It has a seat per colour (0 red, 1 green, 2 yellow, 3 blue): "person" (a peer,
 ## or open while waiting), "computer" or "empty".
 ## - Private rooms: the host sets the seats when creating ({"seats": ["you", "friend",
 ##   "computer", "empty"]}) and may change any seat nobody sits in ("seat"). Friends join
 ##   with the code and take the open seats in colour order. The game starts when the last
 ##   open seat is taken, or when the host sends "begin" with no seat open.
-## - Quick match ("search" with "players" 2 or 4, and the length) gathers people in a public
-##   room: two players sit red and yellow, four sit in the order they come. If a 4-player
-##   room doesn't fill, anyone in it may "fill" the open seats with computers or leave
-##   them empty (D85).
+## - Quick match ("search" with "players" 2 or 4, and the variant) gathers people in a
+##   public room of the same game and variant: two players sit red and yellow, four sit in
+##   the order they come. If a 4-player room doesn't fill, anyone in it may "fill" the open
+##   seats with computers or leave them empty (D85).
 ##
-## The server rolls every die (D83): "roll" from the player to move, then "move" with a
-## token. A roll that leaves one choice (one token, or all of them on one square) is played
-## at once. Computers act on the server, one step every BOT_MS, so everyone can follow.
-## Once every person still here has finished, the computers' race is played out at once.
-## Leaving a 3- or 4-player game hands your tokens to a computer; in a 2-player game the
-## other player wins. Time-outs: the first plays the turn for you and warns, the second
-## counts as leaving. A rematch starts when every person still in the room asks.
+## The server rolls every die (D83): "roll" from the player to move. In Ludo a "move" with a
+## token follows, and a roll that leaves one choice (one token, or all of them on one
+## square) is played at once; in Snakes and Ladders the roll is the whole move. Computers
+## act on the server, one step every BOT_MS, so everyone can follow. Once every person still
+## here has finished, the computers' race is played out at once. Leaving a 3- or 4-player
+## game hands your seat to a computer; in a 2-player game the other player wins. Time-outs:
+## the first plays the turn for you and warns, the second counts as leaving. A rematch
+## starts when every person still in the room asks.
 
 const L := preload("res://games/ludo/ludo_rules.gd")
+const S := preload("res://games/snakes/snakes_rules.gd")
 
+const GAMES := ["ludo", "snakes"]
 const BOT_MS := 1200  ## Between a computer's steps (roll, move), so the dice can be followed.
 const KINDS := ["you", "friend", "computer", "empty"]
 const DEFAULT_SEATS := ["you", "empty", "friend", "empty"]
+const OVER := "over"  ## The finished phase, the same in both games' rules.
 
 
-static func is_ludo(room: Dictionary) -> bool:
-	return str(room.get("game", "")) == "ludo"
+static func is_race(room: Dictionary) -> bool:
+	return str(room.get("game", "")) in GAMES
+
+
+static func _snakes(room: Dictionary) -> bool:
+	return str(room.get("game", "")) == "snakes"
 
 
 # ---------- Rooms ----------
@@ -71,7 +82,7 @@ static func set_seat(lb: Object, peer: int, msg: Dictionary) -> void:
 	var room: Dictionary = lb._room_of(peer)
 	var c := int(msg.get("colour", -1))
 	var kind := str(msg.get("kind", ""))
-	if not is_ludo(room) or room["host"] != peer or room["status"] != "waiting" or c < 0 or c >= L.COLOURS \
+	if not is_race(room) or room["host"] != peer or room["status"] != "waiting" or c < 0 or c >= L.COLOURS \
 			or kind not in ["friend", "computer", "empty"] or room["peers"][c] != 0:
 		lb._send(peer, {"t": "error", "code": "no_seat"})
 		return
@@ -82,7 +93,7 @@ static func set_seat(lb: Object, peer: int, msg: Dictionary) -> void:
 ## The host starts once no seat is open.
 static func begin(lb: Object, peer: int, now: int) -> void:
 	var room: Dictionary = lb._room_of(peer)
-	if not is_ludo(room) or room["host"] != peer or room["status"] != "waiting" or _open_seat(room) >= 0 or _filled(room) < 2:
+	if not is_race(room) or room["host"] != peer or room["status"] != "waiting" or _open_seat(room) >= 0 or _filled(room) < 2:
 		lb._send(peer, {"t": "error", "code": "cannot_begin"})
 		return
 	_begin(lb, room, now)
@@ -92,10 +103,11 @@ static func search(lb: Object, peer: int, msg: Dictionary, now: int) -> void:
 	lb._leave(peer, now)
 	lb._cancel_search(peer)
 	var size := 4 if int(msg.get("players", 2)) == 4 else 2
-	var key := "%d:%s" % [size, _length_of(msg)]
+	var game := _game_of(msg)
+	var key := "%s:%d:%s" % [game, size, _variant_of(game, msg)]
 	for code: String in lb.rooms:
 		var room: Dictionary = lb.rooms[code]
-		if is_ludo(room) and not room["private"] and room["status"] == "waiting" and room["match"] == key and _open_seat(room) >= 0:
+		if is_race(room) and not room["private"] and room["status"] == "waiting" and room["match"] == key and _open_seat(room) >= 0:
 			_sit(lb, room, peer, _open_seat(room))
 			if _open_seat(room) < 0:
 				_begin(lb, room, now)
@@ -113,7 +125,7 @@ static func search(lb: Object, peer: int, msg: Dictionary, now: int) -> void:
 ## A quick-match room that didn't fill: start now, the open seats given to computers or left empty.
 static func fill(lb: Object, peer: int, with: String, now: int) -> void:
 	var room: Dictionary = lb._room_of(peer)
-	if not is_ludo(room) or room["private"] or room["status"] != "waiting" or with not in ["computer", "empty"]:
+	if not is_race(room) or room["private"] or room["status"] != "waiting" or with not in ["computer", "empty"]:
 		lb._send(peer, {"t": "error", "code": "cannot_fill"})
 		return
 	if with == "empty" and room["players"].size() < 2:
@@ -196,8 +208,12 @@ static func roll(lb: Object, peer: int, now: int) -> void:
 		_roll(lb, room, now)
 
 
+## Ludo only: the token to move with the roll.
 static func move(lb: Object, peer: int, m: Variant, now: int) -> void:
 	var room: Dictionary = lb._room_of(peer)
+	if _snakes(room):
+		_sync(lb, room, peer, now)  # Nothing to choose: the roll was the move.
+		return
 	if not _may_act(lb, room, peer, L.MOVE, now):
 		return
 	if not (m is int or m is float) or not L.legal_moves(room["state"]).has(int(m)):
@@ -208,13 +224,13 @@ static func move(lb: Object, peer: int, m: Variant, now: int) -> void:
 
 static func resign(lb: Object, peer: int, now: int) -> void:
 	var room: Dictionary = lb._room_of(peer)
-	if is_ludo(room) and room["status"] == "playing" and room["peers"].has(peer):
+	if is_race(room) and room["status"] == "playing" and room["peers"].has(peer):
 		_drop(lb, room, room["peers"].find(peer), "resign", now)
 
 
 static func rematch(lb: Object, peer: int, now: int) -> void:
 	var room: Dictionary = lb._room_of(peer)
-	if not is_ludo(room) or room["status"] != "finished":
+	if not is_race(room) or room["status"] != "finished":
 		lb._send(peer, {"t": "error", "code": "no_rematch"})
 		return
 	if not room["rematch"].has(peer):
@@ -247,7 +263,10 @@ static func _begin(lb: Object, room: Dictionary, now: int) -> void:
 		if seats[c]:
 			playing.append(c)
 	var first: int = playing[lb._rng.randi() % playing.size()]  # Drawn at random each game.
-	room["state"] = L.new_game(seats, 2 if room["length"] == "quick" else 4, first)
+	if _snakes(room):
+		room["state"] = S.new_game(room["variant"], seats, first)
+	else:
+		room["state"] = L.new_game(seats, 2 if room["variant"] == "quick" else 4, first)
 	room["status"] = "playing"
 	room["timeouts"] = {}
 	for p: int in room["players"]:
@@ -260,10 +279,10 @@ static func _begin(lb: Object, room: Dictionary, now: int) -> void:
 
 
 static func _may_act(lb: Object, room: Dictionary, peer: int, phase: String, now: int) -> bool:
-	if not is_ludo(room) or room["status"] != "playing":
+	if not is_race(room) or room["status"] != "playing":
 		lb._send(peer, {"t": "error", "code": "not_playing"})
 		return false
-	var s: L.State = room["state"]
+	var s: Variant = room["state"]
 	if room["peers"][s.turn] != peer or s.phase != phase:
 		_sync(lb, room, peer, now)
 		return false
@@ -271,11 +290,14 @@ static func _may_act(lb: Object, room: Dictionary, peer: int, phase: String, now
 
 
 static func _roll(lb: Object, room: Dictionary, now: int) -> void:
-	var s: L.State = room["state"]
-	var colour := s.turn
+	var s: Variant = room["state"]
+	var colour: int = s.turn
 	var value: int = lb._rng.randi_range(1, 6)
-	var result := L.roll(s, value)
-	_after(lb, room, {"t": "rolled", "colour": colour, "value": value, "result": result}, now)
+	if _snakes(room):
+		var what := S.roll(s, value)
+		_after(lb, room, {"t": "rolled", "colour": colour, "value": value, "result": what["result"], "move": what}, now)
+	else:
+		_after(lb, room, {"t": "rolled", "colour": colour, "value": value, "result": L.roll(s, value)}, now)
 
 
 static func _move(lb: Object, room: Dictionary, token: int, now: int) -> void:
@@ -286,27 +308,27 @@ static func _move(lb: Object, room: Dictionary, token: int, now: int) -> void:
 
 
 ## After a roll or a move: tell everyone, then end the game, play out the computers' race,
-## or play a move that is the only choice.
+## or (Ludo) play a move that is the only choice.
 static func _after(lb: Object, room: Dictionary, msg: Dictionary, now: int) -> void:
-	var s: L.State = room["state"]
+	var s: Variant = room["state"]
 	_schedule(room, now)
-	msg["state"] = L.to_dict(s)
+	msg["state"] = _dict(room)
 	msg["turn_ms"] = _turn_ms(room, now)
 	_broadcast(lb, room, msg)
-	if L.is_over(s):
+	if s.phase == OVER:
 		_end(lb, room, "finished")
 	elif _people_done(room):
 		_play_out(lb, room)
 		_end(lb, room, "finished")
-	elif s.phase == L.MOVE and room["seats"][s.turn] == "person" and _single_choice(s):
+	elif not _snakes(room) and s.phase == L.MOVE and room["seats"][s.turn] == "person" and _single_choice(s):
 		_move(lb, room, L.legal_moves(s)[0], now)
 
 
 static func _schedule(room: Dictionary, now: int) -> void:
-	var s: L.State = room["state"]
+	var s: Variant = room["state"]
 	room["deadline"] = 0
 	room["bot_at"] = 0
-	if L.is_over(s):
+	if s.phase == OVER:
 		return
 	if room["seats"][s.turn] == "person":
 		room["deadline"] = now + OnlineLobby.TURN_MS
@@ -315,7 +337,7 @@ static func _schedule(room: Dictionary, now: int) -> void:
 
 
 static func _bot_step(lb: Object, room: Dictionary, now: int) -> void:
-	var s: L.State = room["state"]
+	var s: Variant = room["state"]
 	if s.phase == L.ROLL:
 		_roll(lb, room, now)
 	else:
@@ -324,8 +346,8 @@ static func _bot_step(lb: Object, room: Dictionary, now: int) -> void:
 
 ## The first time-out plays the turn for them and warns; the second counts as leaving.
 static func _timeout(lb: Object, room: Dictionary, now: int) -> void:
-	var s: L.State = room["state"]
-	var colour := s.turn
+	var s: Variant = room["state"]
+	var colour: int = s.turn
 	var peer: int = room["peers"][colour]
 	room["timeouts"][peer] = int(room["timeouts"].get(peer, 0)) + 1
 	if room["timeouts"][peer] >= 2:
@@ -334,28 +356,29 @@ static func _timeout(lb: Object, room: Dictionary, now: int) -> void:
 	_broadcast(lb, room, {"t": "timeout", "colour": colour})
 	if s.phase == L.ROLL:
 		_roll(lb, room, now)
-	if room["status"] == "playing" and room["state"] == s and s.turn == colour and s.phase == L.MOVE:
+	if not _snakes(room) and room["status"] == "playing" and room["state"] == s and s.turn == colour and s.phase == L.MOVE:
 		var moves := L.legal_moves(s)
 		_move(lb, room, moves[lb._rng.randi_range(0, moves.size() - 1)], now)
 
 
 ## A person stops playing (left, timed out twice, resigned). In a 2-player game the other
-## wins; otherwise a computer takes over their tokens. Someone who left is out of the room;
+## wins; otherwise a computer takes over their seat. Someone who left is out of the room;
 ## someone who timed out or resigned stays in a finished 2-player room for a rematch.
 static func _drop(lb: Object, room: Dictionary, colour: int, reason: String, now: int) -> void:
 	if colour < 0:
 		return
-	var s: L.State = room["state"]
+	var s: Variant = room["state"]
 	var peer: int = room["peers"][colour]
+	var players := _players(room)
 	if s.places.has(colour):  # Already finished: nothing to hand over.
 		_unseat(lb, room, peer)
 		_broadcast(lb, room, {"t": "opponent_left", "colour": colour})
-	elif L.players(s).size() == 2:
+	elif players.size() == 2:
 		if reason == "left":
 			_unseat(lb, room, peer)
-		var other: int = L.players(s)[0] if L.players(s)[0] != colour else L.players(s)[1]
+		var other: int = players[0] if players[0] != colour else players[1]
 		s.places = [other, colour]
-		s.phase = L.OVER
+		s.phase = OVER
 		_end(lb, room, reason)
 		if room["players"].is_empty():
 			lb.rooms.erase(room["code"])
@@ -378,12 +401,13 @@ static func _drop(lb: Object, room: Dictionary, colour: int, reason: String, now
 
 
 static func _end(lb: Object, room: Dictionary, reason: String) -> void:
-	var s: L.State = room["state"]
+	var s: Variant = room["state"]
 	room["status"] = "finished"
 	room["deadline"] = 0
 	room["bot_at"] = 0
 	room["away"] = {}
-	_broadcast(lb, room, {"t": "end", "reason": reason, "winner": L.winner(s), "places": s.places.duplicate(), "state": L.to_dict(s)})
+	var winner: int = s.places[0] if not s.places.is_empty() else -1
+	_broadcast(lb, room, {"t": "end", "reason": reason, "winner": winner, "places": s.places.duplicate(), "state": _dict(room)})
 
 
 static func _check_rematch(lb: Object, room: Dictionary, now: int) -> void:
@@ -399,7 +423,7 @@ static func _check_rematch(lb: Object, room: Dictionary, now: int) -> void:
 
 ## The race is down to computers: every person still here has finished (and there is one).
 static func _people_done(room: Dictionary) -> bool:
-	var s: L.State = room["state"]
+	var s: Variant = room["state"]
 	var any := false
 	for c in L.COLOURS:
 		if room["seats"][c] == "person" and room["peers"][c] != 0:
@@ -410,11 +434,13 @@ static func _people_done(room: Dictionary) -> bool:
 
 
 static func _play_out(lb: Object, room: Dictionary) -> void:
-	var s: L.State = room["state"]
+	var s: Variant = room["state"]
 	var guard := 0
-	while not L.is_over(s) and guard < 20000:
+	while s.phase != OVER and guard < 20000:
 		guard += 1
-		if s.phase == L.ROLL:
+		if _snakes(room):
+			S.roll(s, lb._rng.randi_range(1, 6))
+		elif s.phase == L.ROLL:
 			L.roll(s, lb._rng.randi_range(1, 6))
 		else:
 			L.move(s, lb.ludo_ai.choose_token(s, "easy"))
@@ -430,24 +456,52 @@ static func _single_choice(s: L.State) -> bool:
 	return true
 
 
+# ---------- Per game ----------
+
+static func _game_of(msg: Dictionary) -> String:
+	var g := str(msg.get("game", "ludo"))
+	return g if g in GAMES else "ludo"
+
+
+## Ludo's length ("classic" or "quick") or the Snakes board ("classic" or "paramapadham").
+static func _variant_of(game: String, msg: Dictionary) -> String:
+	if game == "snakes":
+		return S.PARAMAPADHAM if str(msg.get("board", "")) == S.PARAMAPADHAM else S.CLASSIC
+	return "quick" if str(msg.get("length", "")) == "quick" else "classic"
+
+
+## The variant as the phones read it: {"length": …} for Ludo, {"board": …} for Snakes.
+static func _variant_fields(room: Dictionary) -> Dictionary:
+	return {"board": room["variant"]} if _snakes(room) else {"length": room["variant"]}
+
+
+static func _players(room: Dictionary) -> Array:
+	var out := []
+	for c in L.COLOURS:
+		if room["state"].seats[c]:
+			out.append(c)
+	return out
+
+
+static func _dict(room: Dictionary) -> Dictionary:
+	return S.to_dict(room["state"]) if _snakes(room) else L.to_dict(room["state"])
+
+
 # ---------- Helpers ----------
 
 static func _new_room(lb: Object, private: bool, msg: Dictionary) -> Dictionary:
 	var code: String = lb._new_code()
 	var level := str(msg.get("level", "medium"))
+	var game := _game_of(msg)
 	var room := {
-		"code": code, "game": "ludo", "private": private, "status": "waiting", "host": 0,
+		"code": code, "game": game, "private": private, "status": "waiting", "host": 0,
 		"seats": ["empty", "empty", "empty", "empty"], "peers": [0, 0, 0, 0], "players": [],
-		"length": _length_of(msg), "level": level if level in ["easy", "medium", "hard"] else "medium",
+		"variant": _variant_of(game, msg), "level": level if level in ["easy", "medium", "hard"] else "medium",
 		"match": "", "state": null, "deadline": 0, "bot_at": 0,
 		"timeouts": {}, "away": {}, "rematch": [], "left": [],
 	}
 	lb.rooms[code] = room
 	return room
-
-
-static func _length_of(msg: Dictionary) -> String:
-	return "quick" if str(msg.get("length", "")) == "quick" else "classic"
 
 
 static func _sit(lb: Object, room: Dictionary, peer: int, colour: int) -> void:
@@ -509,23 +563,26 @@ static func _seat_list(lb: Object, room: Dictionary) -> Array:
 
 static func _send_room(lb: Object, room: Dictionary) -> void:
 	for p: int in room["players"]:
-		lb._send(p, {
-			"t": "room", "code": room["code"], "game": "ludo", "status": room["status"], "private": room["private"],
+		var msg := {
+			"t": "room", "code": room["code"], "game": room["game"], "status": room["status"], "private": room["private"],
 			"host": room["peers"].find(room["host"]), "you": room["peers"].find(p), "seats": _seat_list(lb, room),
-			"length": room["length"], "level": room["level"], "match": room["match"],
-		})
+			"level": room["level"], "match": room["match"],
+		}
+		msg.merge(_variant_fields(room))
+		lb._send(p, msg)
 
 
 static func _start_msg(lb: Object, room: Dictionary, peer: int, now: int) -> Dictionary:
-	return {
-		"t": "start", "code": room["code"], "game": "ludo", "private": room["private"], "you": room["peers"].find(peer),
-		"seats": _seat_list(lb, room), "length": room["length"], "level": room["level"],
-		"state": L.to_dict(room["state"]), "turn_ms": _turn_ms(room, now),
+	var msg := {
+		"t": "start", "code": room["code"], "game": room["game"], "private": room["private"], "you": room["peers"].find(peer),
+		"seats": _seat_list(lb, room), "level": room["level"], "state": _dict(room), "turn_ms": _turn_ms(room, now),
 	}
+	msg.merge(_variant_fields(room))
+	return msg
 
 
 static func _sync(lb: Object, room: Dictionary, peer: int, now: int) -> void:
-	lb._send(peer, {"t": "sync", "state": L.to_dict(room["state"]), "turn_ms": _turn_ms(room, now)})
+	lb._send(peer, {"t": "sync", "state": _dict(room), "turn_ms": _turn_ms(room, now)})
 
 
 ## To everyone in the room (but `except`).

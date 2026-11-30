@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## started with computers; and joining a friend's room as a guest.
 
 const L := preload("res://games/ludo/ludo_rules.gd")
-const Ludo := preload("res://server/ludo_lobby.gd")
+const Ludo := preload("res://server/race_lobby.gd")
 const GamePage := preload("res://shell/screens/ludo_game_page.gd")
 const OnlinePage := preload("res://shell/screens/ludo_online_screen.gd")
 const PORT := 9198
