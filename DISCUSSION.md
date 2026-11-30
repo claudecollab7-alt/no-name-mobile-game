@@ -1789,12 +1789,15 @@ Decided 2026-11-30. Ludo is the first game on the fourth engine, **track and dic
 | D85 | **Online, the host sets each seat** to Friend, Computer or Empty, so 2, 3 or 4 people can play together. Quick match offers 2-player and 4-player games; if a 4-player match doesn't fill in time, you're asked whether to start with computers or empty seats | 2026-11-30 |
 | D86 | **Classic red, green, yellow and blue** quarters on a wooden board in the meadow, rounded tokens, and a real-looking die that tumbles | 2026-11-30 |
 | D87 | **Classic or Quick**, a chip on the game page: Classic needs all four tokens home; Quick plays two tokens each, about 10 minutes | 2026-11-30 |
+| D88 | **Ludo puzzles: "you rolled a 4: which token?"** A position, a roll already shown, a goal in words, and exactly one token that reaches it, proven by the rules. Four levels: Capture, Escape, Capture safely, and Two rolls (a 6 and the next roll both shown) | 2026-11-30 |
+| D89 | **"Out of reach" in puzzles** means on a star or a start square, or no rival token 1 to 6 squares behind: one roll's reach, easy to check by eye, as the lessons teach | 2026-11-30 |
+| D90 | **About 100 Ludo puzzles** (about 25 per level) on a Puzzles card on the Ludo page, counted on the profile like the other games; not in the daily puzzle | 2026-11-30 |
 
 The computer stays **strong but beatable** (D71); with dice, luck decides more than in the other games, so the levels differ in how well they choose among the moves a roll allows.
 
 **Settled in the plan, open to change:** turns go clockwise, and the first player is chosen at random for each game (shown with the dice). Online, when a player leaves a 3- or 4-player game, a computer takes over their tokens so the others can finish; in a 2-player game, leaving still counts as a loss.
 
-**Puzzles need their own design:** with dice there's no single proven answer to "how do I win?". The likely form is "you rolled a 5: find the only move that captures without being exposed", proven by the rules. This is decided when G7.8 starts.
+**Puzzles need their own design:** with dice there's no single proven answer to "how do I win?", so a Ludo puzzle asks which token reaches a stated goal with the roll shown (D88–D90, decided 2026-11-30). A wrong token says why ("That lands 3 in front of Green, who could capture it") and you try again, on the same puzzle screen as the other games (tries, Start over, Show answer). Puzzles come from computer games, kept where exactly one token meets the goal, and the tests check every answer again.
 
 ### Lessons (2026-11-30)
 
@@ -1924,6 +1927,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Ludo puzzles decided (D88–D90): which token reaches the goal with the roll shown; four levels; out of reach means 1 to 6 behind; about 100 on the Ludo page.
 - **2026-11-30** — Section 34: Ludo lessons (five on the real board, offered once on first play; 6 tests).
 - **2026-11-30** — Section 34: Ludo online screens (online page, room with seats, play with the server's dice, result and rematch; 3 tests).
 - **2026-11-30** — Section 34: Ludo online platform (rooms with host-set seats, quick match for 2 or 4, server dice, computers taking over; 15 tests).

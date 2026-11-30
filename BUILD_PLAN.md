@@ -552,7 +552,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G7.5 Online platform (2026-11-30: `server/ludo_lobby.gd`; rooms for up to four with host-set seats, quick match for 2 or 4 with fill, server-rolled dice, computers on the server, a computer taking over when someone leaves; 15 tests)
 - [x] G7.6 Online screens (2026-11-30: `ludo_online_screen.gd`, `ludo_room_screen.gd`, online play and result; 3 tests with the real server)
 - [x] G7.7 Lessons (2026-11-30: `games/ludo/tutorial/ludo_tutorial.gd` and its screen; five lessons, offered once on first play; 6 tests)
-- [ ] G7.8 Puzzles (form decided when this starts)
+- [ ] G7.8 Puzzles (D88–D90): about 100, "which token?" with the roll shown; Capture, Escape, Capture safely, Two rolls; made from computer games, every answer checked again in the tests; Puzzles card on the Ludo page
 
 ### Phases 6 and 7 — closed test and release
 
