@@ -106,6 +106,7 @@ func test_the_board_chip_and_seats_start_the_right_game() -> void:
 	page._set_seat(3, "player")
 	page._set_board(S.PARAMAPADHAM)
 	assert_bool(page._play.disabled).is_false()
+	Store.data["games"]["snakes"]["tutorial_offered"] = true  # No lesson offer in the way.
 	page._start()
 	await _frames(3)
 	var play: Node = _top()

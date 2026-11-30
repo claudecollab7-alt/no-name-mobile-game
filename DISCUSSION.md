@@ -1950,6 +1950,20 @@ Decided 2026-11-30. Snakes and Ladders is the second game on the track-and-dice 
 - **Records:** against the computer only 1st place counts as a win, every place is kept (as in Ludo), per board.
 - **Virtue and vice names** on Paramapadham are short English words (Kindness, Truth, Patience… and Anger, Greed, Pride…), chosen with care when the board is drawn.
 
+### Walkthrough (2026-11-30)
+
+- **One short walkthrough on the real board** (`games/snakes/tutorial/snakes_tutorial.gd`, screen `shell/screens/snakes_tutorial_screen.gd`), under a minute, as planned (no choices in the game, so no five lessons). You're Red against Yellow on the classic board; tap the die and it shows the number the step needs (the only place the die isn't random), then a card says what happened.
+  1. **Roll and move:** a 5 from off the board to square 5; the squares wind back and forth.
+  2. **Ladders lift you up:** a 2 from square 1 lands on the ladder at 3, up to 22.
+  3. **Snakes pull you down:** a 3 from 14 lands on the snake at 17, down to 6 ("it's all luck, so roll on").
+  4. **Finish on the exact number:** a 3 from 97 reaches 100 and wins; the card adds that a 6 rolls again and Paramapadham begins with a 1.
+- It leads into a first game against one computer on the classic board, and marks both boards' walkthrough done.
+- **Ways in:** a **Learn to play** card on the page, **Try the tutorial** on both rules cards (Classic and Paramapadham), and the walkthrough offered once the first time someone taps Play (if neither board has been played).
+- **Picture:** `docs/game8/snakes_lesson.png` (step 2 after the climb).
+- **Tests (5):** each step's roll doing what it teaches, playing it through by tapping into the first game, a second tap not rolling for Yellow, the first-play offer once, and both rules cards' way in.
+
+**Game 8 is complete:** Snakes and Ladders with Paramapadham, rules, board, app, online and walkthrough (no levels or puzzles, as decided). Eight of the 17 launch games are built.
+
 ### Online screens (2026-11-30)
 
 - **Ludo's online screens now serve both race games**, so Snakes and Ladders online looks and works the same: a **Play online** card on the Snakes and Ladders page opens **Snakes and Ladders online** (`ludo_online_screen.gd` with the game set), where the **Board** chip (Classic / Paramapadham) takes the place of Ludo's Classic / Quick and there is no computer level. Find players (2 or 4), invite friends with a seat per colour, or join with a code; the choices are remembered per game.
@@ -2029,6 +2043,7 @@ Sources looked at (no single authoritative rulebook; blogs and listings disagree
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 35: Snakes and Ladders walkthrough (four steps, offered once on first play; 5 tests). Game 8 is complete.
 - **2026-11-30** — Section 35: Snakes and Ladders online screens (Ludo's online and room screens serve both games; online play shows the server's rolls in order; result with Rematch; 3 tests).
 - **2026-11-30** — Section 35: Snakes and Ladders online platform on Ludo's rooms (now race-game rooms; quick match by board; the roll is the whole move; 8 tests).
 - **2026-11-30** — Section 35: Snakes and Ladders in the app (home and profile cards, board chip and seats, hints that name each climb and slide, records per board; 8 tests).

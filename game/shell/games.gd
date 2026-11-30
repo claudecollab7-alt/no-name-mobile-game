@@ -126,7 +126,8 @@ const TRACK := {
 		"line": "Climb, slide and race  ·  2 to 4 players  ·  about 6 min",
 		"short": "Climb and slide to 100",
 		"about": "Race to the top of the board. Ladders lift you up, snakes take you down, and every roll is luck: a game for everyone, young and old.",
-		"lessons": false,
+		"lessons": true,
+		"tutorial": "res://shell/screens/snakes_tutorial_screen.gd",
 		"rules": [
 			["Roll and move", "Roll the die and move your token that many squares, winding up the board from square 1."],
 			["Ladders and snakes", "Stop at the foot of a ladder and climb it. Stop on a snake's head and slide down to its tail."],
@@ -141,7 +142,8 @@ const TRACK := {
 		"line": "132 squares to Vaikuntha  ·  2 to 4 players  ·  about 8 min",
 		"short": "The road to Vaikuntha",
 		"about": "The traditional Snakes and Ladders of Tamil Nadu, often played on Vaikunta Ekadasi. Virtues lift you up the ladders, vices pull you down the snakes, on the way to Vaikuntha.",
-		"lessons": false,
+		"lessons": true,
+		"tutorial": "res://shell/screens/snakes_tutorial_screen.gd",
 		"rules": [
 			["Begin with a 1", "Every token waits off the board until it rolls a 1, then enters on square 1."],
 			["Roll and move", "Roll the die and move your token that many squares, winding up the 132 squares."],

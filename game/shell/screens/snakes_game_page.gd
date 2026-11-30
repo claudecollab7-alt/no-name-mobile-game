@@ -3,7 +3,8 @@ extends AppScreen
 ## and the game to set up. A board chip chooses Classic or Paramapadham (D91); each
 ## colour's seat is You, a Player (pass and play), the Computer or Empty, as in Ludo (one
 ## You, at least two seats filled, at least one person). There are no computer levels:
-## the roll decides every move. The first player is drawn at random each game.
+## the roll decides every move. The first player is drawn at random each game. A short
+## walkthrough teaches the game (Learn to play), offered once the first time someone plays.
 
 const S := preload("res://games/snakes/snakes_rules.gd")
 const LudoBoard := preload("res://games/ludo/board/ludo_board_view.gd")
@@ -50,6 +51,18 @@ func _ready() -> void:
 	_art = Ui.card(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 0, 34)
 	col.add_child(_art)
 	col.add_child(Ui.muted(str(Games.info("snakes")["about"]), 28))
+	var learn := Ui.card(Ui.WARM, Ui.ACCENT_LINE, 24)
+	var lrow := Ui.hbox(20)
+	lrow.add_child(Ui.icon("bulb", 56, Ui.ACCENT))
+	var lw := Ui.vbox(0)
+	lw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lw.add_child(Ui.heading("Learn to play", 34))
+	lw.add_child(Ui.muted("A quick walkthrough on the real board, under a minute.", 26))
+	lrow.add_child(lw)
+	lrow.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
+	learn.add_child(lrow)
+	Ui.on_tap(learn, _learn)
+	col.add_child(learn)
 
 	var brow := Ui.hbox(14)
 	var bl := Ui.label("Board", 28, Ui.MUTED)
@@ -155,9 +168,27 @@ func _style_chip(chip: PanelContainer, on: bool) -> void:
 	(chip.get_child(0) as Label).add_theme_color_override("font_color", Color("#B5501A") if on else Ui.INK)
 
 
+func _learn() -> void:
+	app.push(load("res://shell/screens/snakes_tutorial_screen.gd").create())
+
+
 func _start() -> void:
 	if LudoPage.problem(seats) != "":
 		return
 	Store.set_last("snakes_seats", ",".join(seats))
 	Store.set_last("snakes_board", board)
+	var g: Dictionary = Store.data["games"]["snakes"]
+	# The first time someone plays, offer the walkthrough once.
+	if not bool(g["tutorial_done"]) and not bool(g["tutorial_offered"]) and int(g["played"]) == 0 and Store.game_stat("paramapadham", "played") == 0:
+		g["tutorial_offered"] = true
+		Store.save_data()
+		Modal.show(app, "New to Snakes and Ladders?", [Modal.text("A quick walkthrough on the real board shows how it works in under a minute.")], [
+			["Just play", _play_game],
+			["Learn first", _learn, true],
+		])
+		return
+	_play_game()
+
+
+func _play_game() -> void:
 	app.push(PlayScreen.create(seats, board))

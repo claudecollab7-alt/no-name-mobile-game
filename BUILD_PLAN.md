@@ -562,7 +562,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G8.3 In the app (2026-11-30: home and profile cards, game page with the board chip and seats, play with hints for every climb and slide and the roll history, result with places, records per board; 8 tests)
 - [x] G8.4 Online platform (2026-11-30: `server/race_lobby.gd`, Ludo's rooms generalised for both race games; Snakes rooms per board, the roll is the whole move, quick match by game, board and size; 8 tests)
 - [x] G8.5 Online screens (2026-11-30: Ludo's online and room screens serve both race games; Snakes online play and result with Rematch; Play online card; 3 tests with the real server)
-- [ ] G8.6 Lesson: one short walkthrough (no levels, no puzzles: the roll decides every move)
+- [x] G8.6 Lesson (2026-11-30: one walkthrough in four steps, `games/snakes/tutorial/snakes_tutorial.gd` and its screen; offered once on first play; 5 tests. No levels or puzzles: the roll decides every move)
 
 ### Phases 6 and 7 — closed test and release
 
@@ -587,6 +587,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-11-30 | Game 8 walkthrough | Snakes and Ladders walkthrough: roll and move, a ladder, a snake, the exact finish, with the die set to each step's roll; Learn to play card, Try the tutorial on both rules cards, offered once on first play, first game against the computer; picture; 5 tests, 433 pass. Game 8 complete (8 of 17) | Choose game 9 |
 | 2026-11-30 | Game 8 online screens | Play online card on the Snakes page; Ludo's online page and room screen now serve both games (Board chip instead of Classic / Quick, no level); online play shows the server's rolls in order and checks the position, hints, countdown, notices, chat; result with Rematch; online results per board; 3 tests, Ludo's still pass, 428 pass | G8.6 lesson next |
 | 2026-11-30 | Game 8 online platform | Ludo's rooms became race-game rooms (`server/race_lobby.gd`) serving Ludo and Snakes and Ladders: host seats, quick match for 2 or 4 kept apart by game and board, server dice with the whole move in "rolled", computers on the server, take-over on leaving, time-outs, rematch; 8 tests, Ludo's and the other games' room tests unchanged, 425 pass | G8.5 online screens next |
 | 2026-11-30 | Game 8 in the app | Snakes and Ladders home card; game page with Classic / Paramapadham chip and seats (no levels); play with computers rolling by themselves, hints naming each climb, slide, bounce and Paramapadham's virtues and vices, roll history, computers' race played out; result with places; records per board, profile card; checked at phone size; 8 tests, 417 pass | G8.4 online platform next |
