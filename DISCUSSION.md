@@ -2057,6 +2057,18 @@ Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stic
 - **No limit on throwing again** (an extra throw comes about 3 times in 8).
 - **Seats as in Ludo** (You / Player / Computer / Empty, 2 to 4), online on the race-game rooms, computer levels adapted from Ludo's, lessons, and puzzles in Ludo's "which token?" form.
 
+### Lessons (2026-12-01)
+
+- **Five lessons on the real board** (`games/dayakattam/tutorial/dayakattam_tutorial.gd`, screen `shell/screens/dayakattam_tutorial_screen.gd`, on Ludo's pattern), about two minutes. You're Red against Yellow; tap the sticks and they show the throw the lesson needs (the only place the throw isn't random), then only the tokens that teach the point can move, with the square to land on ringed.
+  1. **Throw a 1 to begin:** a 1 brings a token onto your start square, and earns another throw; each token needs its own 1.
+  2. **Capture:** land on the Yellow token 3 squares ahead and it goes back to its pad (the token on square 2 can't be chosen); crossed squares are safe.
+  3. **No capture, no way in:** a token nearly round goes round the outside again, because you haven't captured yet.
+  4. **A capture opens the way in:** with a capture made, the same throw takes it into the middle ring.
+  5. **Home with the exact throw:** the last token goes into the centre with the exact number, and you finish 1st.
+- The last lesson leads into a first game against one computer on Easy. **Ways in:** a Learn to play card on the page, Try the tutorial on the rules card, and the lessons offered once on first play.
+- **Picture:** `docs/game9/dayakattam_lesson.png` (lesson 3 after the throw).
+- **Tests (6):** every lesson a live position with Red to throw, the ringed squares where the accepted tokens land, each accepted move doing what its lesson teaches (and the capture square not safe), playing all five through by tapping into the first game, a lesson refusing the token that doesn't teach it, the first-play offer once, and the rules card's way in.
+
 ### Online (2026-12-01)
 
 - **On the race-game rooms** (`server/race_lobby.gd`, now serving Ludo, Snakes and Ladders and Dayakattam): Dayakattam plays like Ludo there (a throw, then a token, checked by the server; a throw with one choice played at once; computers on the server at the room's level), with the server throwing the two sticks (the "rolled" message carries the sticks' faces and the throw). No variant: quick match pairs Dayakattam with Dayakattam, by number of players. Everything else is as in Ludo: host seats, quick match for 2 or 4 with the choice to fill, a computer taking over for anyone who leaves a 3- or 4-player game, time-outs, reconnecting, rematch, chat.
@@ -2130,6 +2142,7 @@ Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](ht
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 36: Dayakattam lessons (five on the real board, including circling until a capture; offered once on first play; 6 tests).
 - **2026-12-01** — Section 36: Dayakattam online on the race-game rooms and screens (server sticks, checked moves, Rematch; 8 tests).
 - **2026-12-01** — Section 36: Dayakattam in the app (home and profile cards, seats and level, hints for the first capture and the reminder, throw history, places; 9 tests).
 - **2026-12-01** — Section 36: Dayakattam computer built (Easy, Medium, Hard adapted from Ludo's; ladder clean, each level about 65% against the one below in 2-player games; 5 tests).

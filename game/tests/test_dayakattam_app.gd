@@ -104,6 +104,7 @@ func test_the_seat_setup_starts_the_game_and_is_remembered() -> void:
 	page._set_seat(3, "player")
 	assert_bool(page._play.disabled).is_false()
 	assert_bool(page._level_row.visible).is_false()
+	Store.data["games"]["dayakattam"]["tutorial_offered"] = true  # No lesson offer in the way.
 	page._start()
 	await _frames(3)
 	var play: Node = _top()

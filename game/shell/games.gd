@@ -124,7 +124,8 @@ const TRACK := {
 		"line": "Throw the sticks, race and capture  ·  2 to 4 players  ·  8 to 25 min",
 		"short": "Throw the sticks",
 		"about": "Tamil Nadu's own race game. Throw the two brass sticks, bring your tokens in with a 1, go round the board and in to the centre. But first you must capture: until you do, you keep circling the outside.",
-		"lessons": false,
+		"lessons": true,
+		"tutorial": "res://shell/screens/dayakattam_tutorial_screen.gd",
 		"rules": [
 			["Throw the sticks", "Throw the two sticks: their dots add up, and two blanks make 12. A 3 comes up most; 6 and 12 are rare."],
 			["Begin with a 1", "A 1 (the dayam) brings a token onto your start square. Each token needs its own 1."],
