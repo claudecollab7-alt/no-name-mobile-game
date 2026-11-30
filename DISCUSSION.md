@@ -1765,6 +1765,48 @@ Checkers is complete: rules, board, computer, app, online, lessons and puzzles, 
 
 ---
 
+## 34. Game 7: Ludo
+
+Decided 2026-11-30. Ludo is the first game on the fourth engine, **track and dice** (section 27). It has the biggest audience of any game on the list, and the biggest risk still left: dice people trust, 2 to 4 players, and online rooms for more than two. Facing that now, with three engines built, is better than leaving it to last. Dayakattam, Pachisi, Snakes and Ladders and Paramapadham will reuse its dice engine and rooms. Seven of the 17 launch games are built.
+
+### The rules (classic, as played in India)
+
+- **Board:** a cross-shaped track of 52 squares round four coloured yards, with a home column of 5 squares and a home in the centre for each colour. Each player has four tokens in their yard.
+- **Coming out:** roll a 6 to move a token from the yard onto your start square.
+- **Moving:** move one token forward by the number rolled. If no token can move, the turn passes.
+- **Extra rolls:** rolling a 6, capturing, or bringing a token home earns another roll. Three 6s in a row lose the turn, and the third 6 isn't played.
+- **Capturing:** land exactly on a rival token and it goes back to its yard. Starred squares and every start square are safe: tokens there can't be captured.
+- **Home:** a token goes round the track, up its own home column and into home, needing the exact roll to finish.
+- **Winning:** the first player with every token home wins; the others play on for 2nd and 3rd place.
+
+### Decisions
+
+| # | Decision | Date |
+|---|---|---|
+| D82 | **Game 7 is Ludo, with the classic rules above** | 2026-11-30 |
+| D83 | **Dice are truly random**: every roll is independent, and online the server rolls. A tap shows the roll history and how many 6s each player has had, so anyone can see it's fair | 2026-11-30 |
+| D84 | **2 to 4 players; each seat is chosen**: You, a Player (pass and play), a Computer, or Empty. At least two seats must be filled | 2026-11-30 |
+| D85 | **Online, the host sets each seat** to Friend, Computer or Empty, so 2, 3 or 4 people can play together. Quick match offers 2-player and 4-player games; if a 4-player match doesn't fill in time, you're asked whether to start with computers or empty seats | 2026-11-30 |
+| D86 | **Classic red, green, yellow and blue** quarters on a wooden board in the meadow, rounded tokens, and a real-looking die that tumbles | 2026-11-30 |
+| D87 | **Classic or Quick**, a chip on the game page: Classic needs all four tokens home; Quick plays two tokens each, about 10 minutes | 2026-11-30 |
+
+The computer stays **strong but beatable** (D71); with dice, luck decides more than in the other games, so the levels differ in how well they choose among the moves a roll allows.
+
+**Settled in the plan, open to change:** turns go clockwise, and the first player is chosen at random for each game (shown with the dice). Online, when a player leaves a 3- or 4-player game, a computer takes over their tokens so the others can finish; in a 2-player game, leaving still counts as a loss.
+
+**Puzzles need their own design:** with dice there's no single proven answer to "how do I win?". The likely form is "you rolled a 5: find the only move that captures without being exposed", proven by the rules. This is decided when G7.8 starts.
+
+### How it will be built
+
+- **Rules** on a new track engine: the 52-square loop, home columns, safe squares and turn order, with the dice kept apart from the rules so the server can roll online. Tests for every rule above, for 2, 3 and 4 players and Quick mode.
+- **Board:** the wooden board, four quarters, tokens that hop square by square, captured tokens sliding back to their yard, the tumbling die, glowing tokens that can move.
+- **Computer:** chooses among the moves a roll allows (capture, escape danger, reach safety, come out, race home), looking ahead at the other players' likely rolls on Medium and Hard; tuned by a ladder.
+- **In the app:** the seat setup (You / Player / Computer / Empty for each colour), Classic / Quick, play, and a result with 1st to 4th places.
+- **Online:** rooms for up to four in the lobby, the server rolling the dice, seats set by the host, quick match for 2 or 4 with the choice to fill.
+- **Lessons and puzzles** as for the other games.
+
+---
+
 ## Change log
 
 - **2026-11-14** — Document created from the first discussion.
@@ -1784,6 +1826,7 @@ Checkers is complete: rules, board, computer, app, online, lessons and puzzles, 
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Game 7 is Ludo (D82–D87): classic rules, truly random dice with a roll history, each seat chosen (You, Player, Computer or Empty), host-set seats online, classic four colours, Classic or Quick.
 - **2026-11-30** — Section 33: Checkers puzzles (80 proven per rule set: win pieces within 1 or 2 moves, win the game within 2 or 3). Checkers is complete.
 - **2026-11-29** — Section 33: Checkers lessons (five per rule set, offered once each on first play).
 - **2026-11-29** — Section 33: Checkers online (each rule set matched apart, moves sent as paths and checked by the server, rematch swaps who starts).
