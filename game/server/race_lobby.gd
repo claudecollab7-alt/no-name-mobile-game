@@ -1,12 +1,14 @@
 extends RefCounted
-## Race-game rooms in the online lobby: Ludo (DISCUSSION.md section 34, D83, D85) and Snakes
-## and Ladders with Paramapadham (section 35, D91). Stateless: every function takes the
+## Race-game rooms in the online lobby: Ludo (DISCUSSION.md section 34, D83, D85), Snakes
+## and Ladders with Paramapadham (section 35, D91) and Dayakattam (section 36, D96–D100).
+## Stateless: every function takes the
 ## lobby (OnlineLobby) and works on its players, rooms and outgoing messages, so the
 ## two-player games keep their own simpler code.
 ##
-## A room plays one game ("ludo" or "snakes") and one variant: Ludo's length ("classic" or
-## "quick", sent as "length") or the Snakes board ("classic" or "paramapadham", sent as
-## "board"). It has a seat per colour (0 red, 1 green, 2 yellow, 3 blue): "person" (a peer,
+## A room plays one game ("ludo", "snakes" or "dayakattam") and one variant: Ludo's length
+## ("classic" or "quick", sent as "length"), the Snakes board ("classic" or "paramapadham",
+## sent as "board"); Dayakattam has none. Ludo and Dayakattam play alike (a throw, then a
+## token to move); Dayakattam's throw is two stick dice, sent with the sticks' faces. It has a seat per colour (0 red, 1 green, 2 yellow, 3 blue): "person" (a peer,
 ## or open while waiting), "computer" or "empty".
 ## - Private rooms: the host sets the seats when creating ({"seats": ["you", "friend",
 ##   "computer", "empty"]}) and may change any seat nobody sits in ("seat"). Friends join
@@ -28,8 +30,9 @@ extends RefCounted
 
 const L := preload("res://games/ludo/ludo_rules.gd")
 const S := preload("res://games/snakes/snakes_rules.gd")
+const D := preload("res://games/dayakattam/dayakattam_rules.gd")
 
-const GAMES := ["ludo", "snakes"]
+const GAMES := ["ludo", "snakes", "dayakattam"]
 const BOT_MS := 1200  ## Between a computer's steps (roll, move), so the dice can be followed.
 const KINDS := ["you", "friend", "computer", "empty"]
 const DEFAULT_SEATS := ["you", "empty", "friend", "empty"]
@@ -42,6 +45,20 @@ static func is_race(room: Dictionary) -> bool:
 
 static func _snakes(room: Dictionary) -> bool:
 	return str(room.get("game", "")) == "snakes"
+
+
+static func _dayakattam(room: Dictionary) -> bool:
+	return str(room.get("game", "")) == "dayakattam"
+
+
+## The rules of a token game (Ludo or Dayakattam): both have roll, legal_moves and move.
+static func _rules(room: Dictionary) -> Script:
+	return D if _dayakattam(room) else L
+
+
+## The computer for a token game.
+static func _ai(lb: Object, room: Dictionary) -> Object:
+	return lb.dayakattam_ai if _dayakattam(room) else lb.ludo_ai
 
 
 # ---------- Rooms ----------
@@ -208,7 +225,7 @@ static func roll(lb: Object, peer: int, now: int) -> void:
 		_roll(lb, room, now)
 
 
-## Ludo only: the token to move with the roll.
+## Ludo and Dayakattam: the token to move with the throw.
 static func move(lb: Object, peer: int, m: Variant, now: int) -> void:
 	var room: Dictionary = lb._room_of(peer)
 	if _snakes(room):
@@ -216,7 +233,7 @@ static func move(lb: Object, peer: int, m: Variant, now: int) -> void:
 		return
 	if not _may_act(lb, room, peer, L.MOVE, now):
 		return
-	if not (m is int or m is float) or not L.legal_moves(room["state"]).has(int(m)):
+	if not (m is int or m is float) or not _rules(room).legal_moves(room["state"]).has(int(m)):
 		_sync(lb, room, peer, now)
 		return
 	_move(lb, room, int(m), now)
@@ -265,6 +282,8 @@ static func _begin(lb: Object, room: Dictionary, now: int) -> void:
 	var first: int = playing[lb._rng.randi() % playing.size()]  # Drawn at random each game.
 	if _snakes(room):
 		room["state"] = S.new_game(room["variant"], seats, first)
+	elif _dayakattam(room):
+		room["state"] = D.new_game(seats, first)
 	else:
 		room["state"] = L.new_game(seats, 2 if room["variant"] == "quick" else 4, first)
 	room["status"] = "playing"
@@ -292,6 +311,12 @@ static func _may_act(lb: Object, room: Dictionary, peer: int, phase: String, now
 static func _roll(lb: Object, room: Dictionary, now: int) -> void:
 	var s: Variant = room["state"]
 	var colour: int = s.turn
+	if _dayakattam(room):
+		var a: int = lb._rng.randi_range(0, 3)
+		var b: int = lb._rng.randi_range(0, 3)
+		var throw := D.throw_value(a, b)
+		_after(lb, room, {"t": "rolled", "colour": colour, "value": throw, "sticks": [a, b], "result": D.roll(s, throw)}, now)
+		return
 	var value: int = lb._rng.randi_range(1, 6)
 	if _snakes(room):
 		var what := S.roll(s, value)
@@ -301,9 +326,9 @@ static func _roll(lb: Object, room: Dictionary, now: int) -> void:
 
 
 static func _move(lb: Object, room: Dictionary, token: int, now: int) -> void:
-	var s: L.State = room["state"]
-	var colour := s.turn
-	var what := L.move(s, token)
+	var s: Variant = room["state"]
+	var colour: int = s.turn
+	var what: Dictionary = _rules(room).move(s, token)
 	_after(lb, room, {"t": "moved", "colour": colour, "m": token, "captured": what["captured"], "home": what["home"]}, now)
 
 
@@ -320,8 +345,8 @@ static func _after(lb: Object, room: Dictionary, msg: Dictionary, now: int) -> v
 	elif _people_done(room):
 		_play_out(lb, room)
 		_end(lb, room, "finished")
-	elif not _snakes(room) and s.phase == L.MOVE and room["seats"][s.turn] == "person" and _single_choice(s):
-		_move(lb, room, L.legal_moves(s)[0], now)
+	elif not _snakes(room) and s.phase == L.MOVE and room["seats"][s.turn] == "person" and _single_choice(room):
+		_move(lb, room, _rules(room).legal_moves(s)[0], now)
 
 
 static func _schedule(room: Dictionary, now: int) -> void:
@@ -341,7 +366,7 @@ static func _bot_step(lb: Object, room: Dictionary, now: int) -> void:
 	if s.phase == L.ROLL:
 		_roll(lb, room, now)
 	else:
-		_move(lb, room, lb.ludo_ai.choose_token(s, room["level"]), now)
+		_move(lb, room, _ai(lb, room).choose_token(s, room["level"]), now)
 
 
 ## The first time-out plays the turn for them and warns; the second counts as leaving.
@@ -357,7 +382,7 @@ static func _timeout(lb: Object, room: Dictionary, now: int) -> void:
 	if s.phase == L.ROLL:
 		_roll(lb, room, now)
 	if not _snakes(room) and room["status"] == "playing" and room["state"] == s and s.turn == colour and s.phase == L.MOVE:
-		var moves := L.legal_moves(s)
+		var moves: PackedInt32Array = _rules(room).legal_moves(s)
 		_move(lb, room, moves[lb._rng.randi_range(0, moves.size() - 1)], now)
 
 
@@ -441,13 +466,15 @@ static func _play_out(lb: Object, room: Dictionary) -> void:
 		if _snakes(room):
 			S.roll(s, lb._rng.randi_range(1, 6))
 		elif s.phase == L.ROLL:
-			L.roll(s, lb._rng.randi_range(1, 6))
+			var value: int = D.throw_value(lb._rng.randi_range(0, 3), lb._rng.randi_range(0, 3)) if _dayakattam(room) else lb._rng.randi_range(1, 6)
+			_rules(room).roll(s, value)
 		else:
-			L.move(s, lb.ludo_ai.choose_token(s, "easy"))
+			_rules(room).move(s, _ai(lb, room).choose_token(s, "easy"))
 
 
-static func _single_choice(s: L.State) -> bool:
-	var moves := L.legal_moves(s)
+static func _single_choice(room: Dictionary) -> bool:
+	var s: Variant = room["state"]
+	var moves: PackedInt32Array = _rules(room).legal_moves(s)
 	if moves.is_empty():
 		return false
 	for t in moves:
@@ -465,6 +492,8 @@ static func _game_of(msg: Dictionary) -> String:
 
 ## Ludo's length ("classic" or "quick") or the Snakes board ("classic" or "paramapadham").
 static func _variant_of(game: String, msg: Dictionary) -> String:
+	if game == "dayakattam":
+		return "classic"  # One way to play.
 	if game == "snakes":
 		return S.PARAMAPADHAM if str(msg.get("board", "")) == S.PARAMAPADHAM else S.CLASSIC
 	return "quick" if str(msg.get("length", "")) == "quick" else "classic"
@@ -472,6 +501,8 @@ static func _variant_of(game: String, msg: Dictionary) -> String:
 
 ## The variant as the phones read it: {"length": …} for Ludo, {"board": …} for Snakes.
 static func _variant_fields(room: Dictionary) -> Dictionary:
+	if _dayakattam(room):
+		return {}
 	return {"board": room["variant"]} if _snakes(room) else {"length": room["variant"]}
 
 
@@ -484,6 +515,8 @@ static func _players(room: Dictionary) -> Array:
 
 
 static func _dict(room: Dictionary) -> Dictionary:
+	if _dayakattam(room):
+		return D.to_dict(room["state"])
 	return S.to_dict(room["state"]) if _snakes(room) else L.to_dict(room["state"])
 
 

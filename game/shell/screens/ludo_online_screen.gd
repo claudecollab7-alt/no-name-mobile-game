@@ -1,10 +1,10 @@
 extends AppScreen
-## Online for the race games, Ludo and Snakes and Ladders (DISCUSSION.md sections 34 and
-## 35, D85, D91): find players for a 2- or 4-player game, invite friends to a room whose
+## Online for the race games, Ludo, Snakes and Ladders and Dayakattam (DISCUSSION.md
+## sections 34 to 36, D85, D91, D96): find players for a 2- or 4-player game, invite friends to a room whose
 ## seats you set (You, Friend, Computer or Empty for each colour), or join a friend's room
 ## with its code. The variant applies to both: Ludo's Classic or Quick, or the Snakes board
-## (Classic or Paramapadham). Only Ludo has a computer level; in Snakes and Ladders the
-## roll decides every move. Rooms and quick match are on the server (server/race_lobby.gd);
+## (Classic or Paramapadham); Dayakattam has one way to play. Ludo and Dayakattam have a
+## computer level; in Snakes and Ladders the roll decides every move. Rooms and quick match are on the server (server/race_lobby.gd);
 ## the waiting happens on the room screen (ludo_room_screen.gd).
 
 const L := preload("res://games/ludo/ludo_rules.gd")
@@ -19,6 +19,7 @@ const DEFAULT_SEATS := ["you", "friend", "empty", "empty"]
 const VARIANTS := {
 	"ludo": {"label": "Game", "key": "length", "options": [["classic", "Classic"], ["quick", "Quick"]]},
 	"snakes": {"label": "Board", "key": "board", "options": [["classic", "Classic"], ["paramapadham", "Paramapadham"]]},
+	"dayakattam": {"label": "", "key": "", "options": []},
 }
 
 var game := "ludo"  ## "ludo" or "snakes"
@@ -70,7 +71,7 @@ func _key(name: String) -> String:
 func _rules_id() -> String:
 	if game == "snakes":
 		return "paramapadham" if length == "paramapadham" else "snakes"
-	return "ludo"
+	return game
 
 
 func _ready() -> void:
@@ -106,7 +107,10 @@ func _ready() -> void:
 	gl.custom_minimum_size.x = 120
 	len_row.add_child(gl)
 	len_row.add_child(_chips(VARIANTS[game]["options"], _length_chips, _set_length))
-	col.add_child(len_row)
+	if not (VARIANTS[game]["options"] as Array).is_empty():  # Dayakattam has no variant.
+		col.add_child(len_row)
+	else:
+		len_row.queue_free()
 
 	# Find players.
 	var quick := _card("search", "Find players", "Play people online right now.")
@@ -245,7 +249,7 @@ func _refresh() -> void:
 	_style_all(_level_chips, level)
 	for c in L.COLOURS:
 		_style_all(_seat_chips[c], seats[c])
-	_level_row.visible = seats.has("computer") and game == "ludo"
+	_level_row.visible = seats.has("computer") and game != "snakes"
 	var why := problem(seats, game)
 	_problem.text = why
 	_problem.visible = why != ""
@@ -299,14 +303,22 @@ func _find() -> void:
 	if not _ready_to_send():
 		return
 	_save()
-	app.push(RoomScreen.create_request({"t": "search", "game": game, "players": players, VARIANTS[game]["key"]: length}))
+	app.push(RoomScreen.create_request(_with_variant({"t": "search", "game": game, "players": players})))
 
 
 func _create() -> void:
 	if problem(seats, game) != "" or not _ready_to_send():
 		return
 	_save()
-	app.push(RoomScreen.create_request({"t": "create", "game": game, "seats": seats.duplicate(), VARIANTS[game]["key"]: length, "level": level}))
+	app.push(RoomScreen.create_request(_with_variant({"t": "create", "game": game, "seats": seats.duplicate(), "level": level})))
+
+
+## A request with the variant added under the key the server reads, if the game has one.
+func _with_variant(msg: Dictionary) -> Dictionary:
+	var key := str(VARIANTS[game]["key"])
+	if key != "":
+		msg[key] = length
+	return msg
 
 
 func _join() -> void:

@@ -14,7 +14,8 @@ const L := preload("res://games/ludo/ludo_rules.gd")
 const Board := preload("res://games/ludo/board/ludo_board_view.gd")
 const PlayScreen := preload("res://shell/screens/ludo_play_screen.gd")
 const SnakesPlay := preload("res://shell/screens/snakes_play_screen.gd")
-const GAMES := ["ludo", "snakes"]
+const DayakattamPlay := preload("res://shell/screens/dayakattam_play_screen.gd")
+const GAMES := ["ludo", "snakes", "dayakattam"]
 
 const OFFER_AFTER := 20.0  ## 2-player quick match: offer the computer (D5).
 const FILL_AFTER := 30.0  ## 4-player quick match: offer to start with the seats filled.
@@ -267,7 +268,8 @@ func _on_message(msg: Dictionary) -> void:
 		"start":
 			if str(msg.get("game", "")) in GAMES:
 				_started = true
-				app.replace((SnakesPlay if msg["game"] == "snakes" else PlayScreen).create_online(msg))
+				var screens := {"snakes": SnakesPlay, "dayakattam": DayakattamPlay}
+				app.replace((screens.get(msg["game"], PlayScreen) as Script).create_online(msg))
 		"room_closed":
 			_started = true  # Nothing to leave any more.
 			Modal.show(app, "Room closed", [Modal.text("The host closed the room.")], [["OK", func() -> void: app.pop(), true]])
@@ -300,6 +302,9 @@ func _play_computer() -> void:
 	_leave()
 	if game() == "snakes":
 		app.replace(SnakesPlay.create(["you", "empty", "computer", "empty"], str(request.get("board", "classic"))))
+		return
+	if game() == "dayakattam":
+		app.replace(DayakattamPlay.create(["you", "empty", "computer", "empty"], Store.last("level")))
 		return
 	var length := str(request.get("length", "classic"))
 	app.replace(PlayScreen.create(["you", "empty", "computer", "empty"], length, Store.last("level")))

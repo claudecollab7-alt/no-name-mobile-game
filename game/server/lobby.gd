@@ -21,8 +21,8 @@ extends RefCounted
 ## other game's move is a number. Each Checkers rule set is its own game here, so quick
 ## match never pairs English with International.
 ##
-## The race games, Ludo ("ludo") and Snakes and Ladders ("snakes", with Paramapadham as its
-## second board), seat two to four with dice rolled here: their rooms live in
+## The race games, Ludo ("ludo"), Snakes and Ladders ("snakes", with Paramapadham as its
+## second board) and Dayakattam ("dayakattam"), seat two to four with dice rolled here: their rooms live in
 ## server/race_lobby.gd, which the entry points below hand them to.
 
 const R := preload("res://games/aadupuli/rules/aadupuli_rules.gd")
@@ -31,7 +31,7 @@ const F := preload("res://games/fourinrow/four_rules.gd")
 const V := preload("res://games/reversi/reversi_rules.gd")
 const K := preload("res://games/checkers/checkers_rules.gd")
 const Race := preload("res://server/race_lobby.gd")
-const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "fourinrow", "reversi", "checkers", "checkers_intl", "ludo", "snakes"]
+const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "fourinrow", "reversi", "checkers", "checkers_intl", "ludo", "snakes", "dayakattam"]
 const CHECKERS_GAMES := ["checkers", "checkers_intl"]
 const TIGER_GAMES := ["aadupuli", "baghchal"]  ## Played on the tiger rules, each on its own board.
 
@@ -46,6 +46,7 @@ var rooms := {}  ## code -> room Dictionary
 var queue: Array = []  ## [{peer, side, game}] waiting for quick match
 var tokens := {}  ## token -> peer, for reconnecting
 var ludo_ai: LudoOpponent  ## Plays the computer seats in Ludo rooms.
+var dayakattam_ai: DayakattamOpponent  ## And in Dayakattam rooms.
 var _rng := RandomNumberGenerator.new()
 var _out: Array = []
 
@@ -56,6 +57,7 @@ func _init(seed_value := 0) -> void:
 	else:
 		_rng.randomize()
 	ludo_ai = LudoOpponent.new(seed_value)
+	dayakattam_ai = DayakattamOpponent.new(seed_value)
 
 
 # ---------- Entry points ----------

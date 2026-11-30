@@ -2057,6 +2057,12 @@ Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stic
 - **No limit on throwing again** (an extra throw comes about 3 times in 8).
 - **Seats as in Ludo** (You / Player / Computer / Empty, 2 to 4), online on the race-game rooms, computer levels adapted from Ludo's, lessons, and puzzles in Ludo's "which token?" form.
 
+### Online (2026-12-01)
+
+- **On the race-game rooms** (`server/race_lobby.gd`, now serving Ludo, Snakes and Ladders and Dayakattam): Dayakattam plays like Ludo there (a throw, then a token, checked by the server; a throw with one choice played at once; computers on the server at the room's level), with the server throwing the two sticks (the "rolled" message carries the sticks' faces and the throw). No variant: quick match pairs Dayakattam with Dayakattam, by number of players. Everything else is as in Ludo: host seats, quick match for 2 or 4 with the choice to fill, a computer taking over for anyone who leaves a 3- or 4-player game, time-outs, reconnecting, rematch, chat.
+- **Screens:** a **Play online** card on the Dayakattam page opens the shared online page (no variant row; the computer level stays), the room screen and waiting screen open Dayakattam games, and the play screen's online mode shows the server's throws and moves in order (as Ludo's), with the first-capture note and the reminder online too, the countdown, notices, chat by the pads and leaving. The result card online offers Rematch. Online results go on Dayakattam's record.
+- **Tests (6 server, 2 through the real server with a second player):** a room starting with its seats and no variant, the server's sticks and a checked move, quick match apart from Ludo, computers on the server, a computer taking over, a whole game over the lobby; a room set up through the screens with your throw and move reaching the server, chat, the friend leaving and the result with the record; joining a friend's room by code with your colour at the bottom. Ludo's and Snakes' online tests still pass.
+
 ### In the app (2026-12-01)
 
 - **Home card** after Snakes and Ladders ("Throw the sticks, race and capture"), and a **Dayakattam card on the profile** (the record against the computer and the places).
@@ -2124,6 +2130,7 @@ Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](ht
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 36: Dayakattam online on the race-game rooms and screens (server sticks, checked moves, Rematch; 8 tests).
 - **2026-12-01** — Section 36: Dayakattam in the app (home and profile cards, seats and level, hints for the first capture and the reminder, throw history, places; 9 tests).
 - **2026-12-01** — Section 36: Dayakattam computer built (Easy, Medium, Hard adapted from Ludo's; ladder clean, each level about 65% against the one below in 2-player games; 5 tests).
 - **2026-11-30** — Section 36: Dayakattam board built (7 by 7 rings, crossed safe squares, brass stick dice, pads as in Ludo; 10 tests).
