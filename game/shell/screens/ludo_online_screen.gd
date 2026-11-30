@@ -1,0 +1,296 @@
+extends AppScreen
+## Ludo online (DISCUSSION.md section 34, D85): find players for a 2- or 4-player game,
+## invite friends to a room whose seats you set (You, Friend, Computer or Empty for each
+## colour), or join a friend's room with its code. Classic or Quick applies to both.
+## Rooms and quick match are on the server (server/ludo_lobby.gd); the waiting happens on
+## the room screen (ludo_room_screen.gd).
+
+const L := preload("res://games/ludo/ludo_rules.gd")
+const Board := preload("res://games/ludo/board/ludo_board_view.gd")
+const RoomScreen := preload("res://shell/screens/ludo_room_screen.gd")
+const WaitingScreen := preload("res://shell/screens/waiting_screen.gd")
+
+const KINDS := ["you", "friend", "computer", "empty"]
+const KIND_NAMES := {"you": "You", "friend": "Friend", "computer": "Computer", "empty": "Empty"}
+const DEFAULT_SEATS := ["you", "friend", "empty", "empty"]
+
+var players := 2  ## Quick match: 2 or 4.
+var length := "classic"
+var seats: Array = DEFAULT_SEATS.duplicate()  ## The room you would create.
+var level := "medium"
+
+var _status_icon: TextureRect
+var _status: Label
+var _retry: Button
+var _code: LineEdit
+var _error: Label
+var _problem: Label
+var _create_button: Button
+var _level_row: Control
+var _length_chips := {}
+var _players_chips := {}
+var _seat_chips := []
+var _level_chips := {}
+
+
+static func create() -> AppScreen:
+	return load("res://shell/screens/ludo_online_screen.gd").new()
+
+
+static func seats_from(text: String) -> Array:
+	var parts := Array(text.split(","))
+	if parts.size() != L.COLOURS or parts.count("you") != 1 or parts.any(func(k: String) -> bool: return k not in KINDS):
+		return DEFAULT_SEATS.duplicate()
+	return parts
+
+
+## Why a room with these seats can't be made, or "".
+static func problem(p_seats: Array) -> String:
+	if not p_seats.has("friend"):
+		return "Add at least one Friend seat. To play only computers, use Play on the Ludo page."
+	return ""
+
+
+func _ready() -> void:
+	var saved: Dictionary = Store.data["online"]
+	players = 4 if int(saved.get("ludo_players", 2)) == 4 else 2
+	length = "quick" if str(saved.get("ludo_length", "")) == "quick" else "classic"
+	seats = seats_from(str(saved.get("ludo_seats", "")))
+	level = str(saved.get("ludo_level", "medium"))
+	if level not in ["easy", "medium", "hard"]:
+		level = "medium"
+
+	var col := page(true, 64, 40)
+	col.add_child(top_bar("Ludo online", Ui.icon_button("help-circle", func() -> void: Games.how_to_play(app, "ludo"))))
+
+	var status_row := Ui.hbox(14)
+	_status_icon = Ui.icon("wifi-off", 44, Ui.MUTED)
+	status_row.add_child(_status_icon)
+	_status = Ui.label("", 28, Ui.MUTED)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_row.add_child(_status)
+	_retry = Ui.button("Retry", func() -> void: Online.go_online(), false, 84)
+	_retry.custom_minimum_size.x = 180
+	_retry.size_flags_horizontal = Control.SIZE_SHRINK_END
+	status_row.add_child(_retry)
+	col.add_child(status_row)
+
+	var len_row := Ui.hbox(14)
+	var gl := Ui.label("Game", 28, Ui.MUTED)
+	gl.custom_minimum_size.x = 120
+	len_row.add_child(gl)
+	len_row.add_child(_chips([["classic", "Classic"], ["quick", "Quick"]], _length_chips, _set_length))
+	col.add_child(len_row)
+
+	# Find players.
+	var quick := _card("search", "Find players", "Play people online right now.")
+	quick.get_meta("body").add_child(_chips([[2, "2 players"], [4, "4 players"]], _players_chips, _set_players))
+	quick.get_meta("body").add_child(Ui.button("Find players", _find, true, 108))
+	col.add_child(quick)
+
+	# Invite friends: a seat per colour.
+	var invite := _card("users", "Invite friends", "Set the seats, get a code, and send it to your friends.")
+	var body: VBoxContainer = invite.get_meta("body")
+	for c in L.COLOURS:
+		var row := Ui.hbox(10)
+		var disc := PanelContainer.new()
+		disc.custom_minimum_size = Vector2(48, 48)
+		disc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		disc.add_theme_stylebox_override("panel", Ui.box(Board.TONES[c][0], Board.TONES[c][1], 24, 4, 0))
+		row.add_child(disc)
+		var chips := {}
+		row.add_child(_chips(KINDS.map(func(k: String) -> Array: return [k, KIND_NAMES[k]]), chips, _set_seat.bind(c)))
+		_seat_chips.append(chips)
+		body.add_child(row)
+	_level_row = Ui.hbox(14)
+	var lv := Ui.label("Computer", 26, Ui.MUTED)
+	lv.custom_minimum_size.x = 160
+	_level_row.add_child(lv)
+	_level_row.add_child(_chips([["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]], _level_chips, _set_level))
+	body.add_child(_level_row)
+	_problem = Ui.label("", 26, Color("#B5501A"))
+	_problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(_problem)
+	_create_button = Ui.button("Create a room", _create, false, 108)
+	body.add_child(_create_button)
+	col.add_child(invite)
+
+	# Join a friend.
+	var join := _card("door-exit", "Join a friend", "Type the code your friend sent you.")
+	var jrow := Ui.hbox(16)
+	_code = LineEdit.new()
+	_code.placeholder_text = "ABCDE"
+	_code.max_length = 5
+	_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_code.custom_minimum_size.y = 108
+	_code.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_code.add_theme_font_override("font", Ui.font("display"))
+	_code.add_theme_font_size_override("font_size", 46)
+	_code.text_changed.connect(func(t: String) -> void:
+		var caret := _code.caret_column
+		_code.text = t.to_upper()
+		_code.caret_column = caret)
+	_code.text_submitted.connect(func(_t: String) -> void: _join())
+	jrow.add_child(_code)
+	var jb := Ui.button("Join", _join, false, 108)
+	jb.custom_minimum_size.x = 200
+	jb.size_flags_horizontal = Control.SIZE_SHRINK_END
+	jrow.add_child(jb)
+	join.get_meta("body").add_child(jrow)
+	_error = Ui.label("", 26, Color("#B5501A"))
+	_error.visible = false
+	join.get_meta("body").add_child(_error)
+	col.add_child(join)
+
+	col.add_child(Ui.muted("The server rolls every die, so nobody can change their luck. If someone leaves a 3- or 4-player game, a computer plays on for them.", 24))
+	Online.status_changed.connect(_on_status)
+	_refresh()
+
+
+func on_show() -> void:
+	Online.go_online()
+	_show_status()
+
+
+func _card(icon_name: String, title: String, sub: String) -> PanelContainer:
+	var c := Ui.card(Ui.PANEL, Ui.LINE, 28)
+	var v := Ui.vbox(18)
+	var head := Ui.hbox(22)
+	head.add_child(Ui.icon(icon_name, 60, Ui.ACCENT))
+	var w := Ui.vbox(0)
+	w.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	w.add_child(Ui.heading(title, 38))
+	var sub_label := Ui.muted(sub, 26)
+	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	w.add_child(sub_label)
+	head.add_child(w)
+	v.add_child(head)
+	c.add_child(v)
+	c.set_meta("body", v)
+	return c
+
+
+func _chips(options: Array, store: Dictionary, action: Callable) -> HBoxContainer:
+	var row := Ui.hbox(10)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for o: Array in options:
+		var chip := PanelContainer.new()
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var l := Ui.label(o[1], 26, Ui.INK, "bold")
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.clip_text = true
+		chip.add_child(l)
+		Ui.on_tap(chip, action.bind(o[0]))
+		store[o[0]] = chip
+		row.add_child(chip)
+	return row
+
+
+func _set_length(g: String) -> void:
+	length = g
+	_refresh()
+
+
+func _set_players(n: int) -> void:
+	players = n
+	_refresh()
+
+
+func _set_level(l: String) -> void:
+	level = l
+	_refresh()
+
+
+## Only one seat can be You: choosing it for another colour makes the old one a Friend.
+func _set_seat(kind: String, colour: int) -> void:
+	if kind == "you":
+		for c in L.COLOURS:
+			if seats[c] == "you" and c != colour:
+				seats[c] = "friend"
+	elif seats[colour] == "you":
+		return  # You have to sit somewhere: pick You on another colour instead.
+	seats[colour] = kind
+	_refresh()
+
+
+func _refresh() -> void:
+	_style_all(_length_chips, length)
+	_style_all(_players_chips, players)
+	_style_all(_level_chips, level)
+	for c in L.COLOURS:
+		_style_all(_seat_chips[c], seats[c])
+	_level_row.visible = seats.has("computer")
+	var why := problem(seats)
+	_problem.text = why
+	_problem.visible = why != ""
+	_create_button.disabled = why != ""
+
+
+func _style_all(chips: Dictionary, chosen: Variant) -> void:
+	for id: Variant in chips:
+		var on: bool = id == chosen
+		var chip: PanelContainer = chips[id]
+		chip.add_theme_stylebox_override("panel", Ui.box(Ui.ACCENT_TINT if on else Ui.WHITE, Ui.ACCENT if on else Ui.LINE, 24, 3, 12))
+		(chip.get_child(0) as Label).add_theme_color_override("font_color", Color("#B5501A") if on else Ui.INK)
+
+
+func _on_status(_s: String) -> void:
+	_show_status()
+
+
+func _show_status() -> void:
+	if not is_inside_tree():
+		return
+	var s := Online.status
+	var texts := {
+		"online": "Connected",
+		"connecting": "Connecting…",
+		"unreachable": "Can't reach the game server. Check your connection, or the server address in Settings.",
+		"offline": "Offline",
+	}
+	_status.text = texts.get(s, s)
+	_status_icon.texture = Ui.icon_texture("wifi-off" if s != "online" else "check", 44, Ui.ACCENT if s == "online" else Ui.MUTED)
+	_retry.visible = s == "unreachable"
+
+
+func _ready_to_send() -> bool:
+	if Online.status == "online":
+		return true
+	Modal.show(app, "Not connected", [Modal.text("The game server can't be reached right now. Check your internet connection and try again.")], [["OK", func() -> void: pass, true]])
+	return false
+
+
+func _save() -> void:
+	var o: Dictionary = Store.data["online"]
+	o["ludo_players"] = players
+	o["ludo_length"] = length
+	o["ludo_seats"] = ",".join(seats)
+	o["ludo_level"] = level
+	Store.save_data()
+
+
+func _find() -> void:
+	if not _ready_to_send():
+		return
+	_save()
+	app.push(RoomScreen.create_request({"t": "search", "game": "ludo", "players": players, "length": length}))
+
+
+func _create() -> void:
+	if problem(seats) != "" or not _ready_to_send():
+		return
+	_save()
+	app.push(RoomScreen.create_request({"t": "create", "game": "ludo", "seats": seats.duplicate(), "length": length, "level": level}))
+
+
+func _join() -> void:
+	var code := _code.text.strip_edges().to_upper()
+	if code.length() != 5:
+		_error.text = tr("A room code has 5 letters and numbers.")
+		_error.visible = true
+		return
+	if not _ready_to_send():
+		return
+	_error.visible = false
+	app.push(WaitingScreen.create("join", code, "ludo"))

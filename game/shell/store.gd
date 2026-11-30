@@ -56,7 +56,9 @@ func defaults() -> Dictionary:
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 		},
 		"online": {"token": "", "server": "", "muted": false, "search_side": "any", "room_side": "random",
-			"search_seat": "any", "room_seat": "random"},
+			"search_seat": "any", "room_seat": "random",
+			# Ludo online: quick-match size, Classic or Quick, and the room seats you set up.
+			"ludo_players": 2, "ludo_length": "classic", "ludo_seats": "you,friend,empty,empty", "ludo_level": "medium"},
 	}
 
 

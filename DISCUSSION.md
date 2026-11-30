@@ -1796,6 +1796,24 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 
 **Puzzles need their own design:** with dice there's no single proven answer to "how do I win?". The likely form is "you rolled a 5: find the only move that captures without being exposed", proven by the rules. This is decided when G7.8 starts.
 
+### Online screens (2026-11-30)
+
+- **Play online** card on the Ludo page opens **Ludo online** (`shell/screens/ludo_online_screen.gd`): the connection, Classic or Quick (for both ways to play), then three cards.
+  - **Find players:** 2 or 4 players.
+  - **Invite friends:** a row per colour with You / Friend / Computer / Empty (one You; you can't leave yourself out), the computer's level when a seat is a computer, and Create a room. A room needs at least one Friend; a game with only computers is Play on the Ludo page. The choices are remembered.
+  - **Join a friend:** the 5-letter code. A code typed on any game's online screen works: a Ludo room opens its own screen.
+- **The room** (`ludo_room_screen.gd`): every colour's seat (who sits there, waiting for a friend, Computer or Empty).
+  - **Private, as host:** the code with Copy invite, chips under each seat nobody sits in (Friend, Computer, Empty), and Start once no seat is open. The game also starts by itself when the last friend arrives.
+  - **Private, as a friend:** "Waiting for the host".
+  - **Quick match:** "Found 2 of 4 players". For 2 players the usual honest offer of the computer comes after 20 seconds (D5); a 4-player room still filling after 30 seconds offers **Start now** with computers in the open seats, or with them empty (only with two people or more).
+  - If the host leaves before the start, "The host closed the room."
+- **Playing online** (the Ludo play screen, `create_online`): your colour at the bottom left, the other people's names on their pads, Computer on the others. Tap the die and the server rolls; tap a token and it's sent. Everything that happens comes back from the server and is shown in order, one roll or move after another, so the computers' and the other people's turns can be followed; if they pile up (a slow phone), the animations are skipped to catch up. A roll that leaves one choice is played by the server. When it's your turn, the last 15 seconds count down in the hint line.
+- **Notices:** a time-out ("your turn was played for you; next time a computer takes over" or "the game is lost" with two players), someone losing connection and coming back, and "Ben left. A computer plays Green now." Chat (the set phrases and faces) shows in a bubble by the sender's pad.
+- **Leaving** asks first, says what happens (the other player wins, or a computer plays on for you), and counts as a loss. Running out of time twice in a bigger game says so and counts as a loss.
+- **The result card online:** "You win!" or "You came 2nd", a line when a 2-player game ended early ("Ben left the game."), rolls, sixes and online wins, Home, Rules and **Rematch** (it starts when everyone still there says yes; a computer plays for anyone who left).
+- **Records:** 1st place online is an online win; anything else is a loss.
+- **Tests (3, with the real server and a second player):** a room you set up, a friend joining, your roll and move, the friend's roll and move shown here, chat, the friend leaving and a computer taking over, winning with the race played out, the record, rematch; a 4-player quick match started with computers; joining a friend's room as a guest and the host starting it.
+
 ### Online platform (2026-11-30)
 
 - **Ludo rooms on the server** (`server/ludo_lobby.gd`, handed Ludo rooms by the lobby so the two-player games keep their own code). A room has a seat per colour: a person, a computer or empty.
@@ -1893,6 +1911,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Ludo online screens (online page, room with seats, play with the server's dice, result and rematch; 3 tests).
 - **2026-11-30** — Section 34: Ludo online platform (rooms with host-set seats, quick match for 2 or 4, server dice, computers taking over; 15 tests).
 - **2026-11-30** — Section 34: Ludo in the app (seat setup, Classic / Quick, roll history, places; 9 tests).
 - **2026-11-30** — Section 34: Ludo computer built (Easy, Medium, Hard; ladder in 2- and 4-player games; 6 tests).

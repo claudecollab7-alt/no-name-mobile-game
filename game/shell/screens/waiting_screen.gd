@@ -144,11 +144,17 @@ func _on_message(msg: Dictionary) -> void:
 		return
 	match str(msg.get("t", "")):
 		"room":
+			if str(msg.get("game", "")) == "ludo":  # A Ludo room has seats to show: its own screen.
+				_sent = false  # Nothing to cancel here; the room screen leaves if need be.
+				app.replace(load("res://shell/screens/ludo_room_screen.gd").create_room(msg))
+				return
 			_code_label.text = str(msg.get("code", ""))
 			_code_box.visible = true
 		"start":
 			var game := str(msg.get("game", "aadupuli"))
-			if Games.is_tiger(game):
+			if game == "ludo":
+				app.replace(load("res://shell/screens/ludo_play_screen.gd").create_online(msg))
+			elif Games.is_tiger(game):
 				app.replace(PlayScreen.create_online(msg))
 			elif game == "fourinrow":
 				app.replace(FourPlayScreen.create_online(msg))
@@ -159,7 +165,7 @@ func _on_message(msg: Dictionary) -> void:
 			else:
 				app.replace(SowingPlayScreen.create_online(msg))
 		"error":
-			var texts := {"no_room": "There's no room with that code. Check it with your friend.", "room_full": "That room already has two players."}
+			var texts := {"no_room": "There's no room with that code. Check it with your friend.", "room_full": "That room is already full, or its game has started."}
 			if texts.has(msg.get("code")):
 				Modal.show(app, "Can't join", [Modal.text(texts[msg.get("code")])], [["OK", func() -> void: app.pop(), true]])
 
