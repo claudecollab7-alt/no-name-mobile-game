@@ -1946,9 +1946,24 @@ Decided 2026-11-30. Snakes and Ladders is the second game on the track-and-dice 
 **Settled in the plan, open to change:**
 - **Seats as in Ludo** (D84): You, a Player, the Computer or Empty for each of up to four tokens; online, the host sets the seats and quick match offers 2 or 4 (D85); the server rolls; a roll history (D83).
 - **No choices, so no levels and no puzzles.** The roll decides every move, so the computer only rolls for its seat (no Easy / Medium / Hard), and there's nothing for a puzzle to ask. This is the first game without them; Snakes and Ladders players want a light, social game. One short walkthrough lesson instead of five.
-- **Our own layouts** on both boards: where the snakes and ladders go is designed here (not copied from any published board) and checked by simulation for a fair game length (roughly 15 to 25 minutes for four on the classic board; Paramapadham a little longer).
+- **Our own layouts** on both boards: where the snakes and ladders go is designed here (not copied from any published board) and checked by simulation for a fair game length: about 40 turns for one token on the classic board (like a classic family board) and about 50 on Paramapadham, which makes about 6 and 8 minutes for four players to the end (the first plan guessed 15 to 25 minutes; Snakes and Ladders is quicker than that).
 - **Records:** against the computer only 1st place counts as a win, every place is kept (as in Ludo), per board.
 - **Virtue and vice names** on Paramapadham are short English words (Kindness, Truth, Patience… and Anger, Greed, Pride…), chosen with care when the board is drawn.
+
+### Rules built (2026-11-30)
+
+- **Rules** (`games/snakes/snakes_rules.gd`) for both boards, on the same pattern as Ludo's: no dice inside (a roll comes in as a number, for the server and the tests), one token per colour, every roll recorded for the roll history. A roll returns what happened (the square the count stopped on, then any ladder or snake, a bounce, another roll, a finish), which the board drawing will animate.
+- **Our own layouts**, checked by `tools/snakes_sim.gd` (4,000 games a row, random dice, 2.2 seconds a roll):
+
+| Board | Ladders / snakes | One token alone: turns (median, 90%) | 4 players: to the winner / to the end |
+|---|---|---|---|
+| Classic, 100 | 9 / 9 | 40 (32, 73) | 3.5 min / 6 min |
+| Paramapadham, 132 | 12 / 13 | 52 (46, 87) | 5 min / 8 min |
+
+- **Tuning:** the first layouts were far too cruel at the top: with the bounce-back rule, snakes on 93, 95 and 98 (and a fall from 87 to 24) kept catching tokens near the end, so one token took 81 turns on average and hundreds at worst. The classic board now has a ladder from 80 to 96, gentler snakes from 87 and 93, and none on 95; Paramapadham keeps **Pride** on 131 (the famous fall at the very end, now to 108) but moved **Deceit** down to 100, shortened the falls above 100, and gained **Faith** (106 to 125).
+- **Paramapadham's names:** ladders Kindness, Truth, Patience, Generosity, Devotion, Humility, Courage, Gratitude, Honesty, Wisdom, Faith, Peace; snakes Anger, Greed, Envy, Lies, Laziness, Cruelty, Selfishness, Theft, Gossip, Vanity, Hatred, Deceit, Pride.
+- **Squares** wind back and forth from the bottom left (`cell_of`), 10 by 10 and 12 by 11.
+- **Tests (12):** seats and turns, moving, ladders and snakes, a 6 rolling again and three 6s, the exact roll with a bounce onto a snake, Paramapadham's 1 (and a 6 while waiting), places, both layouts (no ladder or snake leading onto another, all inside the board, Paramapadham all named, no names repeated), the winding squares, saving, 120 random games that end with every place, and the game length kept in range if a layout is ever changed.
 
 Sources looked at (no single authoritative rulebook; blogs and listings disagree on board size and finishing): [Wikipedia: Snakes and ladders](https://www.wikipedia.org/wiki/Shapludu), [Instructables: Paramapadham](https://www.instructables.com/id/Paramapadham-or-Pampu-thayam-or-Snakes-and-ladder/), [132 steps to Vaikuntha](https://sudhagee.com/2010/12/15/132-steps-to-vaikuntha/), [Hindu Blog: Vaikunta Ekadasi](https://www.hindu-blog.com/2025/12/playing-snakes-and-ladders-on-vaikunta.html?m=0), [gamerules.com](https://gamerules.com/rules/snakes-and-ladders/), [Yellow Mountain Imports](https://www.ymimports.com/pages/how-to-play-snakes-and-ladders).
 
@@ -1981,6 +1996,7 @@ Sources looked at (no single authoritative rulebook; blogs and listings disagree
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 35: Snakes and Ladders rules built for both boards, our own layouts balanced by simulation (about 40 and 52 turns for one token); 12 tests.
 - **2026-11-30** — Section 35: Game 8 is Snakes and Ladders with Paramapadham (D91–D95): one card with a board chip, exact roll with bounce back, a 6 rolls again, Paramapadham starts on a 1 and has 132 squares; no levels or puzzles.
 - **2026-11-30** — Section 34: Ludo puzzles built (100, four goals, every answer proven twice). Ludo is complete.
 - **2026-11-30** — Section 34: Ludo puzzles decided (D88–D90): which token reaches the goal with the roll shown; four levels; out of reach means 1 to 6 behind; about 100 on the Ludo page.
