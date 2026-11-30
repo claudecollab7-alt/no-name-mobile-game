@@ -23,7 +23,8 @@ func defaults() -> Dictionary:
 		"settings": {"sound": true, "vibration": true, "hints": true, "reduce_motion": false, "theme": "meadow"},
 		"last": {"mode": "computer", "level": "medium", "side": "goats", "seat": "first", "checkers": "checkers",
 			"ludo_seats": "you,empty,computer,empty", "ludo_length": "classic",
-			"snakes_seats": "you,empty,computer,empty", "snakes_board": "classic"},
+			"snakes_seats": "you,empty,computer,empty", "snakes_board": "classic",
+			"dayakattam_seats": "you,empty,computer,empty"},
 		"seen_rules": false,
 		"tutorial_done": false,
 		"stats": {"played": 0, "wins": 0, "losses": 0, "streak": 0, "best_streak": 0,
@@ -53,6 +54,9 @@ func defaults() -> Dictionary:
 				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			# Ludo: places counts how often you came 1st, 2nd, 3rd and 4th against the computer.
+			# Dayakattam (D96): places as for Ludo.
+			"dayakattam": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0, "places": [0, 0, 0, 0],
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			# Snakes and Ladders, per board (D91): places as for Ludo.
 			"snakes": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0, "places": [0, 0, 0, 0],
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},

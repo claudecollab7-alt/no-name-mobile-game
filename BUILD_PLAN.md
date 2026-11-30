@@ -570,7 +570,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G9.1 Rules (2026-11-30: `games/dayakattam/dayakattam_rules.gd`; route, safe squares, finish and captures settled with a route picture; `tools/dayakattam_sim.gd`: about 8 minutes for 2, 25 for 4; 12 tests)
 - [x] G9.2 Board drawing (2026-11-30: `games/dayakattam/board/dayakattam_board_view.gd` and a preview; rings, crossed safe squares, turn-in arrows, brass stick dice with the throw on a badge, pads, hops, circling, captures; pictures in `docs/game9/`; 10 tests)
 - [x] G9.3 Computer opponent (2026-12-01: `games/dayakattam/ai/dayakattam_opponent.gd`, Ludo's adapted for the stick odds, the routes and capture-first; `tools/dayakattam_ladder.gd`, each level about 65% / 43% (2 / 4 players) against the one below; 5 tests)
-- [ ] G9.4 In the app: home card, game page with seats, play, result, records
+- [x] G9.4 In the app (2026-12-01: home and profile cards, game page with seats and level, play with the capture hints and the throw history, result with places, records; 9 tests)
 - [ ] G9.5 Online: Dayakattam on the race-game rooms and screens
 - [ ] G9.6 Lessons
 - [ ] G9.7 Puzzles ("which token?", as for Ludo)
@@ -598,6 +598,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-01 | Game 9 in the app | Dayakattam home card; game page with seats and level; play on Ludo's pattern with the sticks, computers throwing by themselves, single choices played for you, hints for a first capture and a reminder to capture, throw history with 12; result with places; records and profile card; checked at phone size; 9 tests, 469 pass | G9.5 online next |
 | 2026-12-01 | Game 9 computer | Dayakattam computer adapted from Ludo's: throws weighted by the stick odds, danger along each rival's route (circling included), a score for having captured, rings reached; ladder 65.5 / 64.5 / 65.0% (2 players), 45.5 / 43.0 / 42.5% (4 players, fair 25%); Hard about 60 ms a move; 5 tests, 460 pass | G9.4 in the app next |
 | 2026-11-30 | Game 9 board | Dayakattam board: 7 by 7 rings shading to a gold centre rosette, coloured start squares with arrows, crossed safe squares, turn-in arrows; brass stick dice tumbling with the throw on a badge; waiting tokens on pads, home tokens in the centre; hops, circling, captures sliding back; Ludo's board API; pictures; 10 tests, 455 pass | G9.3 computer next |
 | 2026-11-30 | Game 9 rules | Dayakattam rules: stick throws with the real odds, the 48-step route (outer ring anticlockwise, middle and inner rings clockwise, centre), entering on a 1, circling until a capture, captures send every rival on the square home, 8 safe squares, throw again on 1, 5, 6, 12 and captures, exact finish; simulation: every game ends, about 8 min for 2, 25 for 4; 12 tests, 445 pass | G9.2 board next |

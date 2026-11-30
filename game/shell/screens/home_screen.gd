@@ -9,6 +9,7 @@ const ReversiGamePage := preload("res://shell/screens/reversi_game_page.gd")
 const CheckersGamePage := preload("res://shell/screens/checkers_game_page.gd")
 const LudoGamePage := preload("res://shell/screens/ludo_game_page.gd")
 const SnakesGamePage := preload("res://shell/screens/snakes_game_page.gd")
+const DayakattamGamePage := preload("res://shell/screens/dayakattam_game_page.gd")
 const F := preload("res://games/fourinrow/four_rules.gd")
 const S := preload("res://games/sowing/sowing_rules.gd")
 
@@ -97,6 +98,7 @@ func _ready() -> void:
 	col.add_child(_checkers_card())
 	col.add_child(_ludo_card())
 	col.add_child(_snakes_card())
+	col.add_child(_dayakattam_card())
 
 	# More games, coming soon (D48).
 	var more := Ui.hbox(18)
@@ -370,6 +372,43 @@ func _snakes_card() -> PanelContainer:
 
 func _open_snakes() -> void:
 	app.push(SnakesGamePage.create())
+
+
+## Dayakattam (D96): the board a little way in.
+func _dayakattam_card() -> PanelContainer:
+	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
+	var row := Ui.hbox(0)
+	card.add_child(row)
+	var art := PanelContainer.new()
+	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
+	box.corner_radius_top_right = 0
+	box.corner_radius_bottom_right = 0
+	art.add_theme_stylebox_override("panel", box)
+	art.mouse_filter = Control.MOUSE_FILTER_PASS
+	art.custom_minimum_size.x = 330
+	art.add_child(DayakattamPreview.create(DayakattamGamePage.sample_position(), 300, true))
+	row.add_child(art)
+	var info := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		info.add_theme_constant_override("margin_" + side, 26)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.mouse_filter = Control.MOUSE_FILTER_PASS
+	var words := Ui.vbox(6)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_child(Ui.heading("Dayakattam", 44))
+	words.add_child(Ui.muted("Throw the sticks, race and capture", 26))
+	var play := Ui.button("Play", _open_dayakattam, true, 88)
+	play.custom_minimum_size.x = 200
+	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	words.add_child(play)
+	info.add_child(words)
+	row.add_child(info)
+	Ui.on_tap(card, _open_dayakattam)
+	return card
+
+
+func _open_dayakattam() -> void:
+	app.push(DayakattamGamePage.create())
 
 
 func _open_bagh() -> void:

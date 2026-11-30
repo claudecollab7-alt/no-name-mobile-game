@@ -111,6 +111,18 @@ func on_show() -> void:
 	snakes.add_child(snv)
 	_col.add_child(snakes)
 
+	var dk := Ui.card(Ui.PANEL, Ui.LINE, 28)
+	var dkv := Ui.vbox(14)
+	dkv.add_child(Ui.heading("Dayakattam", 36))
+	dkv.add_child(_line("Against the computer", "%d – %d" % [Store.game_stat("dayakattam", "wins"), Store.game_stat("dayakattam", "losses")]))
+	var dk_places: Array = Store.data["games"]["dayakattam"]["places"]
+	var dk_counts := []
+	for i in 4:
+		dk_counts.append("%s %d" % [tr(["1st", "2nd", "3rd", "4th"][i]), int(dk_places[i])])
+	dkv.add_child(_line("Places", "  ·  ".join(dk_counts)))
+	dk.add_child(dkv)
+	_col.add_child(dk)
+
 	var seeds := Ui.card(Ui.PANEL, Ui.LINE, 28)
 	var sv := Ui.vbox(14)
 	sv.add_child(Ui.heading("Seed games", 36))

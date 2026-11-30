@@ -118,6 +118,22 @@ const TRACK := {
 			["Winning", "The first player with every token home wins; the others play on for the places. Quick games use two tokens each."],
 		],
 	},
+	# Dayakattam (D96): Tamil Nadu's race game on a 7 by 7 board with two stick dice.
+	"dayakattam": {
+		"title": "Dayakattam",
+		"line": "Throw the sticks, race and capture  ·  2 to 4 players  ·  8 to 25 min",
+		"short": "Throw the sticks",
+		"about": "Tamil Nadu's own race game. Throw the two brass sticks, bring your tokens in with a 1, go round the board and in to the centre. But first you must capture: until you do, you keep circling the outside.",
+		"lessons": false,
+		"rules": [
+			["Throw the sticks", "Throw the two sticks: their dots add up, and two blanks make 12. A 3 comes up most; 6 and 12 are rare."],
+			["Begin with a 1", "A 1 (the dayam) brings a token onto your start square. Each token needs its own 1."],
+			["Round, then in", "Go round the outside, then turn in through the middle and inner rings to the centre. Until you've captured a rival token, your tokens keep circling the outside."],
+			["Capture", "Land on rival tokens to send them back off the board. Tokens on the crossed squares are safe."],
+			["Throw again", "A 1, 5, 6 or 12, or a capture, earns another throw."],
+			["Winning", "The first to bring all four tokens to the centre wins; it takes the exact throw to get there. The others play on for the places."],
+		],
+	},
 	# Snakes and Ladders (D91): one card, with Paramapadham as its second board. Records are
 	# kept per board, so each board has its own entry.
 	"snakes": {

@@ -2057,6 +2057,16 @@ Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stic
 - **No limit on throwing again** (an extra throw comes about 3 times in 8).
 - **Seats as in Ludo** (You / Player / Computer / Empty, 2 to 4), online on the race-game rooms, computer levels adapted from Ludo's, lessons, and puzzles in Ludo's "which token?" form.
 
+### In the app (2026-12-01)
+
+- **Home card** after Snakes and Ladders ("Throw the sticks, race and capture"), and a **Dayakattam card on the profile** (the record against the computer and the places).
+- **Game page** (`shell/screens/dayakattam_game_page.gd`): seats as in Ludo (You / Player / Computer / Empty, one You, two seats and a person needed), the computer's level when a seat is a computer, and a rough length ("About 8 minutes" for two, 25 for four). The seats are remembered; the default is you (Red) against one computer (Yellow).
+- **Play** (`dayakattam_play_screen.gd`), on Ludo's pattern: your colour starts at the bottom; tap the sticks (or their pad) to throw; computers throw and move by themselves; a throw with one choice is played for you. The hint says what happened to a throw that couldn't be used ("Green threw a 4: no move.", "A 12, but no token can move: … throws again."), says when a player's **first capture opens the way in** ("You captured: your tokens can now go in."), and **reminds** a person whose token is nearing the turn without a capture ("Capture a token first, or you'll go round again."). **Throws** opens the throw history: each value 1 to 6 and 12, with 6 and 12 picked out and the odds explained. Once only computers are left, their race is played out at once.
+- **Result card:** places with medals, numbers (twelves thrown in pass and play), Play again with the same seats.
+- **Records:** against the computer only 1st counts as a win; every place is kept (the race games share `record_race_game`).
+- **Pictures:** `docs/game9/dayakattam_app_page.png`, `dayakattam_app_play.png` (phone size, after a first capture).
+- **Tests (9):** the home card and saved seats, the seat setup, your colour at the bottom and throwing, the computer throwing and moving by itself, a move played for you, the reminder and the first-capture note, winning with the race played out and the place recorded, the throw history with 12, the rules card and the profile.
+
 ### Computer built (2026-12-01)
 
 - **Dayakattam computer** (`games/dayakattam/ai/dayakattam_opponent.gd`), adapted from Ludo's. It only chooses which token to move; the game throws.
@@ -2114,6 +2124,7 @@ Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](ht
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 36: Dayakattam in the app (home and profile cards, seats and level, hints for the first capture and the reminder, throw history, places; 9 tests).
 - **2026-12-01** — Section 36: Dayakattam computer built (Easy, Medium, Hard adapted from Ludo's; ladder clean, each level about 65% against the one below in 2-player games; 5 tests).
 - **2026-11-30** — Section 36: Dayakattam board built (7 by 7 rings, crossed safe squares, brass stick dice, pads as in Ludo; 10 tests).
 - **2026-11-30** — Section 36: Dayakattam rules built; route, safe squares, finish and captures settled (route picture); about 8 minutes for 2, 25 for 4; 12 tests.
