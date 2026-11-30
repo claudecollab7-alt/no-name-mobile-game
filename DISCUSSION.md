@@ -1950,6 +1950,16 @@ Decided 2026-11-30. Snakes and Ladders is the second game on the track-and-dice 
 - **Records:** against the computer only 1st place counts as a win, every place is kept (as in Ludo), per board.
 - **Virtue and vice names** on Paramapadham are short English words (Kindness, Truth, Patience… and Anger, Greed, Pride…), chosen with care when the board is drawn.
 
+### In the app (2026-11-30)
+
+- **Home card** after Ludo ("Classic or Paramapadham"), and a **Snakes and Ladders card on the profile**: the record against the computer and the places, for each board.
+- **Game page** (`shell/screens/snakes_game_page.gd`): the board chip (Classic / Paramapadham, D91) with each board's line ("100 squares · about 6 min", "132 squares to Vaikuntha · about 8 min") and a preview that follows the chip; then the seats as in Ludo (You / Player / Computer / Empty, one You, two seats and a person needed). No computer levels. The seats and board are remembered; the default is you (Red) against one computer (Yellow).
+- **Play** (`snakes_play_screen.gd`): tap the die (or its pad); computers roll by themselves after a short pause. The hint says what every roll did: "You climbed to 22.", "Kindness! Yellow climbed to 27.", "Anger! Green slid down to 3.", "Too far: Blue bounced back to 98.", "You rolled a 3: a 1 is needed to begin.", "Three 6s in a row: …", and "… reached Vaikuntha!". Restart and **Rolls** (the roll history) as in Ludo. Once every person has finished, the computers' race is played out at once.
+- **Result card:** the board's name, places with medals, numbers, Play again with the same seats and board.
+- **Records per board** (`snakes` and `paramapadham`): against the computer only 1st counts as a win; every place is kept. Ludo's record now goes through the same `record_race_game`.
+- **Pictures:** `docs/game8/snakes_app_page.png`, `snakes_app_play.png` (phone size).
+- **Tests (8):** the home card and saved seats and board, the chip and seats starting the right game, tapping the die and the climbing hint, Paramapadham's virtue name and its wait for a 1, the computer rolling by itself, winning with the race played out and kept on Paramapadham's record only, pass and play, both rules cards and the profile.
+
 ### Board built (2026-11-30)
 
 - **Snakes and Ladders board** (`games/snakes/board/snakes_board_view.gd`, preview `SnakesPreview`): the same wooden board in the meadow as Ludo, painted with numbered squares winding back and forth from the bottom left (cream and sand on the classic board, ivory and saffron on Paramapadham). Ladders are wooden; snakes curl down the board in five colours, with spots, a tapering tail, eyes and a forked tongue, the head on the square where they bite. The last square is gold: a star on the classic board, a lotus marked "Vaikuntha" on Paramapadham, whose ladders and snakes carry their virtue and vice names on small green and red labels.
@@ -2004,6 +2014,7 @@ Sources looked at (no single authoritative rulebook; blogs and listings disagree
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 35: Snakes and Ladders in the app (home and profile cards, board chip and seats, hints that name each climb and slide, records per board; 8 tests).
 - **2026-11-30** — Section 35: Snakes and Ladders board built for both boards (winding squares, ladders, curling snakes, Paramapadham's names, pads and die as in Ludo; 9 tests).
 - **2026-11-30** — Section 35: Snakes and Ladders rules built for both boards, our own layouts balanced by simulation (about 40 and 52 turns for one token); 12 tests.
 - **2026-11-30** — Section 35: Game 8 is Snakes and Ladders with Paramapadham (D91–D95): one card with a board chip, exact roll with bounce back, a 6 rolls again, Paramapadham starts on a 1 and has 132 squares; no levels or puzzles.

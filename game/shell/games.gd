@@ -118,6 +118,38 @@ const TRACK := {
 			["Winning", "The first player with every token home wins; the others play on for the places. Quick games use two tokens each."],
 		],
 	},
+	# Snakes and Ladders (D91): one card, with Paramapadham as its second board. Records are
+	# kept per board, so each board has its own entry.
+	"snakes": {
+		"title": "Snakes and Ladders",
+		"rules_name": "Classic",
+		"line": "Climb, slide and race  ·  2 to 4 players  ·  about 6 min",
+		"short": "Climb and slide to 100",
+		"about": "Race to the top of the board. Ladders lift you up, snakes take you down, and every roll is luck: a game for everyone, young and old.",
+		"lessons": false,
+		"rules": [
+			["Roll and move", "Roll the die and move your token that many squares, winding up the board from square 1."],
+			["Ladders and snakes", "Stop at the foot of a ladder and climb it. Stop on a snake's head and slide down to its tail."],
+			["Roll again", "A 6 earns another roll. Three 6s in a row end your turn."],
+			["The last square", "You need the exact number to reach 100. Roll too much and you go to the end and back, and a snake there still bites."],
+			["Winning", "The first to reach 100 wins; the others play on for the places."],
+		],
+	},
+	"paramapadham": {
+		"title": "Paramapadham",
+		"rules_name": "Paramapadham",
+		"line": "132 squares to Vaikuntha  ·  2 to 4 players  ·  about 8 min",
+		"short": "The road to Vaikuntha",
+		"about": "The traditional Snakes and Ladders of Tamil Nadu, often played on Vaikunta Ekadasi. Virtues lift you up the ladders, vices pull you down the snakes, on the way to Vaikuntha.",
+		"lessons": false,
+		"rules": [
+			["Begin with a 1", "Every token waits off the board until it rolls a 1, then enters on square 1."],
+			["Roll and move", "Roll the die and move your token that many squares, winding up the 132 squares."],
+			["Virtues and vices", "Ladders are virtues, like Kindness and Truth: climb them. Snakes are vices, like Anger and Pride: they pull you down."],
+			["Roll again", "A 6 earns another roll. Three 6s in a row end your turn."],
+			["Vaikuntha", "You need the exact number to reach square 132. Roll too much and you go to the end and back. The first to arrive wins; the others play on for the places."],
+		],
+	},
 }
 
 

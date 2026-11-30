@@ -98,6 +98,19 @@ func on_show() -> void:
 	ludo.add_child(lv)
 	_col.add_child(ludo)
 
+	var snakes := Ui.card(Ui.PANEL, Ui.LINE, 28)
+	var snv := Ui.vbox(14)
+	snv.add_child(Ui.heading("Snakes and Ladders", 36))
+	for id: String in ["snakes", "paramapadham"]:
+		var counts := []
+		var p: Array = Store.data["games"][id]["places"]
+		for i in 4:
+			counts.append("%s %d" % [tr(["1st", "2nd", "3rd", "4th"][i]), int(p[i])])
+		snv.add_child(_line(str(Games.info(id)["rules_name"]), "%d – %d" % [Store.game_stat(id, "wins"), Store.game_stat(id, "losses")]))
+		snv.add_child(_line("Places", "  ·  ".join(counts)))
+	snakes.add_child(snv)
+	_col.add_child(snakes)
+
 	var seeds := Ui.card(Ui.PANEL, Ui.LINE, 28)
 	var sv := Ui.vbox(14)
 	sv.add_child(Ui.heading("Seed games", 36))
