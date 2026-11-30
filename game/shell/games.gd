@@ -107,7 +107,8 @@ const TRACK := {
 		"line": "Roll, race and capture  ·  2 to 4 players  ·  about 15 min",
 		"short": "Roll, race and capture",
 		"about": "Race your tokens round the board and home to the middle before everyone else. Roll a 6 to come out, land on rivals to send them back, and shelter on the stars.",
-		"lessons": false,
+		"lessons": true,
+		"tutorial": "res://shell/screens/ludo_tutorial_screen.gd",
 		"rules": [
 			["Roll and move", "Roll the die and move one of your tokens that many squares, clockwise round the board."],
 			["Come out on a 6", "Tokens start in your yard. Roll a 6 to bring one out onto your start square."],

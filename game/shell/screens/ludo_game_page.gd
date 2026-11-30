@@ -4,7 +4,8 @@ extends AppScreen
 ## Computer, or Empty; at least two seats must be filled, with at least one person. Only
 ## one seat can be You: choosing it for another colour makes the old one a Player.
 ## Classic plays four tokens each, Quick two (D87). The computer's level applies to every
-## computer seat. The first player is drawn at random each game.
+## computer seat. The first player is drawn at random each game. Five lessons teach the
+## game (Learn to play), offered once the first time someone plays.
 
 const L := preload("res://games/ludo/ludo_rules.gd")
 const Board := preload("res://games/ludo/board/ludo_board_view.gd")
@@ -72,6 +73,18 @@ func _ready() -> void:
 	art.add_child(LudoPreview.create(sample_position(), 520))
 	col.add_child(art)
 	col.add_child(Ui.muted(str(Games.info("ludo")["about"]), 28))
+	var learn := Ui.card(Ui.WARM, Ui.ACCENT_LINE, 24)
+	var lrow := Ui.hbox(20)
+	lrow.add_child(Ui.icon("bulb", 56, Ui.ACCENT))
+	var lw := Ui.vbox(0)
+	lw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lw.add_child(Ui.heading("Learn to play", 34))
+	lw.add_child(Ui.muted("Five tiny lessons on the real board, about two minutes.", 26))
+	lrow.add_child(lw)
+	lrow.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
+	learn.add_child(lrow)
+	Ui.on_tap(learn, _learn)
+	col.add_child(learn)
 
 	col.add_child(section("Players"))
 	for c in L.COLOURS:
@@ -196,10 +209,28 @@ func _style_chip(chip: PanelContainer, on: bool) -> void:
 	(chip.get_child(0) as Label).add_theme_color_override("font_color", Color("#B5501A") if on else Ui.INK)
 
 
+func _learn() -> void:
+	app.push(load("res://shell/screens/ludo_tutorial_screen.gd").create())
+
+
 func _start() -> void:
 	if problem(seats) != "":
 		return
 	Store.set_last("ludo_seats", ",".join(seats))
 	Store.set_last("ludo_length", length)
 	Store.set_last("level", level)
+	var g: Dictionary = Store.data["games"]["ludo"]
+	# The first time someone plays, offer the lessons once.
+	if not bool(g["tutorial_done"]) and not bool(g["tutorial_offered"]) and int(g["played"]) == 0:
+		g["tutorial_offered"] = true
+		Store.save_data()
+		Modal.show(app, "New to Ludo?", [Modal.text("Five tiny lessons on the real board teach it in about two minutes.")], [
+			["Just play", _play_game],
+			["Learn first", _learn, true],
+		])
+		return
+	_play_game()
+
+
+func _play_game() -> void:
 	app.push(PlayScreen.create(seats, length, level))

@@ -1796,6 +1796,19 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 
 **Puzzles need their own design:** with dice there's no single proven answer to "how do I win?". The likely form is "you rolled a 5: find the only move that captures without being exposed", proven by the rules. This is decided when G7.8 starts.
 
+### Lessons (2026-11-30)
+
+- **Five lessons on the real board** (`games/ludo/tutorial/ludo_tutorial.gd`, screen `shell/screens/ludo_tutorial_screen.gd`), about two minutes. You're Red against Yellow. Tap the die and it shows the number the lesson needs (the only place the die isn't random); then only the tokens that teach the point can move, with the square to land on ringed. Once the token lands, a card says what happened.
+  1. **Roll a 6 to come out:** a 6 brings a token onto your start square, and earns another roll.
+  2. **Move by the roll:** pick a token; it moves that many squares, clockwise.
+  3. **Capture:** land on the Yellow token 3 squares ahead and it goes back to its yard, with another roll.
+  4. **Stars are safe:** with Yellow right behind, move onto the star, where nobody can be captured.
+  5. **Home with the exact roll:** the last token goes in with the exact number, and you finish 1st.
+- The last lesson leads into a first game: you against one computer on Easy, Classic.
+- **Ways in:** a **Learn to play** card on the Ludo page, **Try the tutorial** on the rules card, and the lessons offered once the first time someone taps Play.
+- **Pictures:** `docs/game7/ludo_lesson.png` (the capture lesson after the roll) and `ludo_lesson_done.png` (after the capture).
+- **Tests (6):** every lesson a live position with Red to roll and a roll of 1–6, the ringed squares where the accepted tokens land, each accepted move doing what its lesson teaches (and the star lesson's token really under threat), playing all five through by tapping into the first game, a lesson refusing the token that doesn't teach it, the first-play offer once, and the rules card's way in.
+
 ### Online screens (2026-11-30)
 
 - **Play online** card on the Ludo page opens **Ludo online** (`shell/screens/ludo_online_screen.gd`): the connection, Classic or Quick (for both ways to play), then three cards.
@@ -1911,6 +1924,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Ludo lessons (five on the real board, offered once on first play; 6 tests).
 - **2026-11-30** — Section 34: Ludo online screens (online page, room with seats, play with the server's dice, result and rematch; 3 tests).
 - **2026-11-30** — Section 34: Ludo online platform (rooms with host-set seats, quick match for 2 or 4, server dice, computers taking over; 15 tests).
 - **2026-11-30** — Section 34: Ludo in the app (seat setup, Classic / Quick, roll history, places; 9 tests).

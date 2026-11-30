@@ -111,6 +111,7 @@ func test_the_seat_setup_keeps_one_you_and_needs_two_players_with_a_person() -> 
 	assert_bool(page._play.disabled).is_false()
 	assert_bool(page._level_row.visible).is_false()  # No computer: no level to pick.
 	page._set_length("quick")
+	Store.data["games"]["ludo"]["tutorial_offered"] = true  # No lesson offer in the way.
 	page._start()
 	await _frames(3)
 	var play: Node = _top()
@@ -237,7 +238,7 @@ func test_the_rules_card_and_the_profile() -> void:
 	var texts := _texts(app)
 	assert_bool(texts.has("How to play Ludo")).is_true()
 	assert_bool(texts.has("Come out on a 6")).is_true()
-	assert_bool(texts.has("Try the tutorial")).is_false()  # Lessons come later (G7.7).
+	assert_bool(_buttons(app).has("Try the tutorial")).is_true()
 	Modal.close_top(app)
 	Store.data["games"]["ludo"]["places"] = [2, 1, 0, 3]
 	app.push(load("res://shell/screens/profile_screen.gd").new())
