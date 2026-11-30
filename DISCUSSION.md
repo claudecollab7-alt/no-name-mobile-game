@@ -2057,6 +2057,15 @@ Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stic
 - **No limit on throwing again** (an extra throw comes about 3 times in 8).
 - **Seats as in Ludo** (You / Player / Computer / Empty, 2 to 4), online on the race-game rooms, computer levels adapted from Ludo's, lessons, and puzzles in Ludo's "which token?" form.
 
+### Board built (2026-11-30)
+
+- **Dayakattam board** (`games/dayakattam/board/dayakattam_board_view.gd`, preview `DayakattamPreview`): the same wooden board in the meadow as Ludo, a 7 by 7 grid whose rings shade a little deeper towards the centre. Each start square is painted in its colour with a white arrow the way its tokens set off; the eight safe squares carry crosses (white on the start squares); a small arrow in each colour marks where its tokens turn in; the centre is gold with an eight-petal rosette. The board turns so your colour starts at the bottom.
+- **Pads as in Ludo** (sized to match Ludo's on a board of the same width), the bottom colour bottom left and then clockwise. The two **brass stick dice** lie on the pad of the player to move, tumbling and flipping when thrown, each face showing one to three dots or a groove for blank, with the throw on a small badge beside them (so two blanks plainly read 12). Tokens not yet on the board wait in four spots at the pad's other end; tokens home gather in the centre, each colour on its own side.
+- **Moves as in Ludo:** tokens that can move glow, with a dot where each would land; a tap on the token or its dot moves it (a token you can see wins over a dot on its square). A token hops square by square, and round the outside again while its player has no capture yet; a 1 brings a token from its pad onto its start square; captured tokens slide back to their pads. The API is Ludo's board's, so the screens and the computer can follow Ludo's.
+- **Fixed after the first pictures:** a long name ran into the waiting tokens on its pad (the pads are a little wider and the name keeps clear), and the throw badge showed before anyone had thrown.
+- **Pictures** in `docs/game9/`: the start, a move to choose (with a capture on offer), the sticks mid-throw, and a capture sliding back.
+- **Tests (10):** turning the board, stick faces for every throw, tapping the sticks, a throw with no move passing (and a 12 throwing again), a 1 bringing a token from its pad, hops round the outside again while circling, tapping a landing dot, a capture sliding back to the pad, waiting and home tokens, pads the size of Ludo's, and the preview.
+
 ### Rules built (2026-11-30)
 
 - **Rules** (`games/dayakattam/dayakattam_rules.gd`) on the same pattern as Ludo's (no dice inside: the screen or server throws the two sticks and passes the value in; `throw_value(a, b)` turns two sticks into a throw). Each colour's route is Red's turned round the board. Until a player has captured, a token on the outer ring wraps round it instead of going in (D99); one capture opens the way for all that player's tokens. The roll history counts each of the seven throws.
@@ -2086,6 +2095,7 @@ Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](ht
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 36: Dayakattam board built (7 by 7 rings, crossed safe squares, brass stick dice, pads as in Ludo; 10 tests).
 - **2026-11-30** — Section 36: Dayakattam rules built; route, safe squares, finish and captures settled (route picture); about 8 minutes for 2, 25 for 4; 12 tests.
 - **2026-11-30** — Section 36: Game 9 is Dayakattam (D96–D100): two stick dice with throws 1 to 6 and 12, a 7 by 7 board, four tokens, a 1 to enter, capture before going in, throw again on 1, 5, 6, 12 and captures.
 - **2026-11-30** — Section 35: Snakes and Ladders walkthrough (four steps, offered once on first play; 5 tests). Game 8 is complete.
