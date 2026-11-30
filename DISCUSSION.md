@@ -1796,6 +1796,23 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 
 **Puzzles need their own design:** with dice there's no single proven answer to "how do I win?". The likely form is "you rolled a 5: find the only move that captures without being exposed", proven by the rules. This is decided when G7.8 starts.
 
+### Computer built (2026-11-30)
+
+- **Ludo computer** (`games/ludo/ai/ludo_opponent.gd`). It only chooses which token to move; the game rolls. The levels differ in how well they choose:
+  - **Easy** plays like a beginner: it takes a capture, brings a token out or reaches home when it sees one, otherwise moves any token, and 30% of the time just moves any token.
+  - **Medium** scores the position after each move: how far each token has come, safe squares and home columns, the chance of being captured before its next turn (each rival token 1–6 squares behind is a one-in-six chance, 7–12 behind one in 36), the rivals' tokens, and a bonus for an extra roll. It slips 30% of the time, so it sits clearly between Easy and Hard.
+  - **Hard** never slips and looks a roll ahead: for each move, every roll the next player could make and their best answer (or its own extra roll, played out). About 25 ms a move.
+- **Ladder** (`tools/ludo_ladder.gd`; 2 players take opposite corners with the first player drawn at random; in 4-player games the first level plays one seat against three of the other, so equal levels would win 25%):
+
+| Pairing | 2 players, Classic | 4 players, Classic (fair 25%) | 2 players, Quick |
+|---|---|---|---|
+| Easy vs random moves | 61.8% | 33.0% | 54.2% |
+| Medium vs Easy | 80.0% | 60.5% | 60.8% |
+| Hard vs Medium | 77.2% | 51.5% | 54.3% |
+
+  Quick games have fewer choices, so luck counts for more. Four changes to Hard's scoring (more weight on danger, on safe squares, more or less on the rivals) each scored 50% ± 2% against the original over 800 games, so the scoring was kept as it is.
+- **Tests (6):** a legal token at every level in random games, a free capture taken, Easy usually (not always) capturing, a threatened token running to a star, the danger guess, and Hard's speed.
+
 ### Board built (2026-11-30)
 
 - **Ludo board** (`games/ludo/board/ludo_board_view.gd`, preview `LudoPreview`): a wooden board in the meadow painted with the classic 15-square cross. Red sits bottom left, then Green, Yellow and Blue clockwise; the board can be turned so any colour sits bottom left (for online seats), and play still goes clockwise. Start squares are painted in their colour with an arrow, the stars are marked, and an arrow shows where each colour turns off into its home column.
@@ -1852,6 +1869,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-11-30** — Section 34: Ludo computer built (Easy, Medium, Hard; ladder in 2- and 4-player games; 6 tests).
 - **2026-11-30** — Section 34: Ludo board drawn (pads, tumbling die, hopping tokens, board turned for any colour; 10 tests).
 - **2026-11-30** — Section 34: Ludo rules built on the track-and-dice engine (12 tests).
 - **2026-11-30** — Section 34: Game 7 is Ludo (D82–D87): classic rules, truly random dice with a roll history, each seat chosen (You, Player, Computer or Empty), host-set seats online, classic four colours, Classic or Quick.
