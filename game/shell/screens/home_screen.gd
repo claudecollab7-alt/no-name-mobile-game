@@ -90,7 +90,7 @@ func _ready() -> void:
 
 	# The seed games, side by side.
 	var seeds := Ui.hbox(18)
-	for id: String in ["kalah", "pallanguzhi"]:
+	for id: String in ["kalah", "pallanguzhi", "oware"]:
 		seeds.add_child(_seed_card(id))
 	col.add_child(seeds)
 	col.add_child(_four_card())

@@ -8,7 +8,7 @@ extends Node2D
 ## rings the last pit for a moment; a repeated position pauses before the seeds go home.
 ## Tapping the board while seeds are moving skips to the end of the move.
 
-signal played(kind: String)  ## "select" (pick up), "seed" (one drop), "capture", "again", "nope", "grand", "repeat"
+signal played(kind: String)  ## "select" (pick up), "seed" (one drop), "capture", "again", "nope", "grand", "repeat", "sweep" (seeds left go home at the end)
 signal changed  ## The position on screen has settled (after a move, or a new position).
 signal before_move(state_before)  ## A human move is about to be played; used for undo.
 signal human_moved(pit: int)  ## A move the player made by tapping (sent to the server online).
@@ -287,6 +287,8 @@ func _begin(step: Array) -> void:
 			_step_len = (0.4 if _fly_count > 0 else 0.15) * speed
 			if _fly_count > 0 and str(step[0]) != S.SWEEP:
 				played.emit("capture")
+			elif str(step[0]) == S.SWEEP:
+				played.emit("sweep")
 		S.AGAIN:
 			_step_len = 0.3 * speed
 			played.emit("again")
@@ -327,6 +329,10 @@ func _update_hand() -> void:
 
 func _finish() -> void:
 	busy = false
+	# A skipped move still tells the screen about its grand slam, repeat or sweep.
+	for st: Array in _queue:
+		if str(st[0]) in [S.GRAND, S.REPEAT, S.SWEEP]:
+			played.emit(str(st[0]))
 	_queue.clear()
 	_step = []
 	_hand = 0

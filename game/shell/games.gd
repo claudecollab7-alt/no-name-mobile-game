@@ -32,6 +32,21 @@ const SOWING := {
 			["Game end", "When the player to move has no seeds, the game ends. Seeds left go to the side they are on. Most seeds wins."],
 		],
 	},
+	"oware": {
+		"title": "Oware",
+		"line": "Capture 2s and 3s  ·  2 players  ·  about 6 min",
+		"short": "Capture 2s and 3s",
+		"about": "West Africa's great seed game, played from Ghana to the Caribbean. Sow round twelve pits and capture wherever your last seed makes 2 or 3 on your opponent's side.",
+		"lessons": false,  # Until G10.6.
+		"online": false,  # Until G10.5.
+		"rules": [
+			["Sow", "Pick up all the seeds in one of your pits and drop them one by one into the next pits, going anticlockwise. With 12 or more, skip the pit you started from."],
+			["Capture", "If your last seed lands on your opponent's side and makes 2 or 3, take them. Also take the pits just before it on their side, as long as each has 2 or 3."],
+			["Grand slam", "A move that would take every seed your opponent has can be played, but it captures nothing."],
+			["Feed", "If your opponent has no seeds, you must give them some. If no move can, the game ends and you keep the seeds on your side."],
+			["Game end", "More than half the seeds (25) wins; 24 each is a draw. If a position comes round again, each player keeps the seeds on their side."],
+		],
+	},
 }
 
 

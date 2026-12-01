@@ -28,6 +28,8 @@ var _history: Array = []  ## States before each of your moves, for undo.
 var _thinking := false
 var _finished := false
 var _went_again := false  ## The move just shown ended in the mover's store (Kalah).
+var _grand := false  ## The move just shown was an Oware grand slam: nothing captured.
+var _ending := ""  ## How the game ended, when not by captures: "repeat" or "stuck" (Oware).
 var _game_id := 0  ## Bumps on restart so a pending computer move is dropped.
 var _threads: Array[Thread] = []  ## Computer searches still running (one per pending move).
 var _deadline := 0  ## Online: when the current turn runs out (ticks msec)
@@ -178,9 +180,29 @@ func _human_turn() -> bool:
 
 
 func _on_played(kind: String) -> void:
-	if kind == "again":
-		_went_again = true
+	match kind:
+		"again":
+			_went_again = true
+		"grand":
+			_grand = true
+		"repeat":
+			_ending = "repeat"
+		"sweep":
+			if _ending == "":
+				_ending = "stuck"
 	Sfx.play(kind)
+
+
+## Oware's two things worth saying mid-game: a grand slam just captured nothing, or the
+## player to move has to give the empty row some seeds. "" when neither applies.
+func _oware_note(s: S.State, grand: bool) -> String:
+	if grand:
+		return "Grand slam: taking every seed on a side isn't allowed, so nothing was captured."
+	if game_id != "oware" or s.over or S.side_total(s, 1 - s.turn) > 0 or not _human_turn():
+		return ""
+	if mode == "pass":
+		return tr("%s: the other row is empty, so you must sow seeds into it.") % _player_name(s.turn)
+	return "Their row is empty, so you must sow seeds into it."
 
 
 func _pill_text(p: int) -> String:
@@ -208,6 +230,8 @@ func _on_changed() -> void:
 		(parts[2] as Label).text = str(s.stores[p])
 	var again := _went_again
 	_went_again = false
+	var note := _oware_note(s, _grand)
+	_grand = false
 	board.interactive = not over and _human_turn() and not _finished
 	if mode == "online":
 		if over:
@@ -215,6 +239,8 @@ func _on_changed() -> void:
 		elif Time.get_ticks_msec() >= _notice_until:
 			if again:
 				_hint.text = "Your last seed landed in your store. Go again!" if s.turn == me else tr("%s goes again.") % _them()
+			elif note != "":
+				_hint.text = note
 			else:
 				_hint.text = "Your move: tap one of your pits" if s.turn == me else tr("Waiting for %s…") % _them()
 		return
@@ -225,6 +251,8 @@ func _on_changed() -> void:
 	if not _human_turn():
 		if again:
 			_hint.text = "The computer's last seed landed in its store, so it goes again."
+		elif note != "":
+			_hint.text = note
 		elif s.moves_played == 0:
 			_hint.text = "The computer starts this game."
 		else:
@@ -233,6 +261,8 @@ func _on_changed() -> void:
 		return
 	if again:
 		_hint.text = "Your last seed landed in your store. Go again!" if mode == "computer" else tr("%s goes again.") % _player_name(s.turn)
+	elif note != "":
+		_hint.text = note
 	elif mode == "pass":
 		_hint.text = tr("%s: tap a pit on the %s row") % [_player_name(s.turn), tr("bottom" if s.turn == 0 else "top")]
 	elif s.moves_played == 0:
@@ -274,6 +304,8 @@ func _restart() -> void:
 	_history.clear()
 	_finished = false
 	_thinking = false
+	_grand = false
+	_ending = ""
 	_ai = AI.new()  # A search still running from the last game keeps its own copy.
 	first = Store.take_first(game_id)
 	board.new_game(Games.rules_for(game_id), first)
@@ -297,7 +329,9 @@ func _finish(res: int) -> void:
 	elif res == S.WIN_1:
 		outcome = "loss"
 	Store.record_result(game_id, mode, level, outcome)
-	app.push.call_deferred(ResultScreen.create(board.state, game_id, mode, level))
+	var r := ResultScreen.create(board.state, game_id, mode, level)
+	r.set("ending", _ending)
+	app.push.call_deferred(r)
 
 
 # ---------- Online ----------

@@ -126,7 +126,7 @@ func on_show() -> void:
 	var seeds := Ui.card(Ui.PANEL, Ui.LINE, 28)
 	var sv := Ui.vbox(14)
 	sv.add_child(Ui.heading("Seed games", 36))
-	for id: String in ["kalah", "pallanguzhi"]:
+	for id: String in ["kalah", "pallanguzhi", "oware"]:
 		var rec := "%d – %d" % [Store.game_stat(id, "wins"), Store.game_stat(id, "losses")]
 		if Store.game_stat(id, "draws") > 0:
 			rec += tr("  ·  %d drawn") % Store.game_stat(id, "draws")

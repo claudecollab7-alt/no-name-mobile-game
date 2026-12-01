@@ -106,3 +106,11 @@ func test_a_repeated_position_pauses_then_sends_each_side_home() -> void:
 	assert_bool(b.state.over).is_true()
 	assert_int(b.shown_stores[0] + b.shown_stores[1]).is_equal(48)
 	assert_array(Array(b.shown)).is_equal([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+
+
+func test_skipping_a_move_still_reports_its_grand_slam() -> void:
+	var b := _board([0, 0, 0, 0, 2, 2, 1, 2, 0, 0, 0, 0], 0, [20, 21])
+	var sounds := _sounds(b)
+	b._tap(5)
+	b.skip()  # Before the grand slam step has begun.
+	assert_bool(sounds.has("grand")).is_true()

@@ -2160,6 +2160,17 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 
 **Settled in the plan, open to change:** the same board and seeds as Mancala and Pallanguzhi (captured seeds in a pile beside each player, like Pallanguzhi); who moves first chosen as in the other seed games; Easy, Medium and Hard from the sowing computer, checked by a ladder; online on the seed games' rooms; four short lessons (sowing and the skipped pit, capturing 2s and 3s, a chain capture, feeding); puzzles proven as the other seed games' are.
 
+### In the app (2026-12-01)
+
+- **Home:** a third seed card, Oware ("Capture 2s and 3s"), beside Mancala and Pallanguzhi; three across still read well at phone width.
+- **Game page, play and result** are the seed games' own screens (`shell/screens/sowing_*`), so Oware gets Easy, Medium and Hard, pass and play, undo, restart and who-starts-takes-turns as they are. Until its lessons (G10.6) and online play (G10.5) are built, the page leaves those cards out, the rules card has no tutorial button, and the first game doesn't offer lessons (`"lessons"` and `"online"` false in `shell/games.gd`, flipped when each is built).
+- **Rules card:** Sow (with the skipped pit), Capture (2s and 3s, and the pits before), Grand slam, Feed, Game end.
+- **Hints:** after a grand slam, "Grand slam: taking every seed on a side isn't allowed, so nothing was captured."; when the other row is empty, "Their row is empty, so you must sow seeds into it." (in pass and play, with the player's name). Tapping to skip a move used to drop the grand slam before the screen heard of it; the board now reports a skipped move's grand slam, repeat and end-of-game sweep too.
+- **Result:** when the game ends without enough captures, the result says why: "The same position came round again, so each player kept the seeds on their side." or "No move could give the empty row seeds, so each player kept the seeds on their side."
+- **Records:** Oware has its own record (wins, losses, draws, pass-and-play games, who starts next) and a line under "Seed games" on the profile.
+- **Pictures:** `docs/game10/oware_app_*.png` (home, page, feeding, grand slam, result after a repeat).
+- **Tests (7 new app tests, 1 new board test):** the home card, the page without lessons and online (Mancala keeps both), the rules card, pass and play to the result, the grand slam hint after a skipped move, the feeding hint and a refused pit, and a repeat ending the game, explained on the result and counted as a loss; the board reports a skipped grand slam.
+
 ### Computer built (2026-12-01)
 
 - **The sowing computer** (`games/sowing/ai/sowing_opponent.gd`) already searched with whatever rules the game carries, so it plays Oware's skipped pit, chains, grand slams, feeding and repeats as they are. Easy, Medium and Hard are the same as for Mancala and Pallanguzhi (depth 2 with frequent slips, depth 5 with a few, as deep as 1.2 seconds allows). Hard sees 8 moves ahead from the start.
@@ -2210,6 +2221,7 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 37: Oware in the app (home card, page without lessons and online for now, grand slam and feeding hints, the result explaining a repeat or a stuck game, records; 8 tests).
 - **2026-12-01** — Section 37: Oware computer built (its own lighter count of seeds on your side; ladder Easy 0–12 Medium, Medium 0–12 Hard; 3 tests).
 - **2026-12-01** — Section 37: Oware board built (piles beside the tray, the grand slam glowing on the pits it would take, a pause on a repeat; 6 tests, pictures in docs/game10).
 - **2026-12-01** — Section 37: Oware rules built on the sowing engine (skipped pit, chain captures, grand slam, feeding, repeats; 14 tests).

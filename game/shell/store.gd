@@ -37,6 +37,8 @@ func defaults() -> Dictionary:
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			"pallanguzhi": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0, "next_first": 0,
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
+			"oware": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0, "next_first": 0,
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			"baghchal": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
 				"tiger_wins": 0, "tiger_losses": 0, "goat_wins": 0, "goat_losses": 0,
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},

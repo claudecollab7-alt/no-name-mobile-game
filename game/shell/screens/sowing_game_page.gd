@@ -1,6 +1,7 @@
 extends AppScreen
-## The page for a pits-and-seeds game (Mancala, Pallanguzhi): what it is, the rules card,
-## and the play options. Same layout as Tiger & Goat's page; online comes later.
+## The page for a pits-and-seeds game (Mancala, Pallanguzhi, Oware): what it is, the rules
+## card, and the play options. Same layout as Tiger & Goat's page. A game whose lessons or
+## online play aren't built yet ("lessons" / "online" false in Games) leaves those out.
 
 const S := preload("res://games/sowing/sowing_rules.gd")
 const PlayScreen := preload("res://shell/screens/sowing_play_screen.gd")
@@ -42,7 +43,10 @@ func _ready() -> void:
 	lrow.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
 	learn.add_child(lrow)
 	Ui.on_tap(learn, _learn)
-	col.add_child(learn)
+	if _has_lessons():
+		col.add_child(learn)
+	else:
+		learn.free()
 
 	var puzzles: Array = SowingPuzzleData.PUZZLES.get(game_id, [])
 	if not puzzles.is_empty():
@@ -75,7 +79,10 @@ func _ready() -> void:
 	var online := _mode_card("online", "world", "Play online", "Find a player, or invite a friend with a code")
 	(online.get_meta("row") as HBoxContainer).add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
 	Ui.on_tap(online, func() -> void: app.push(load("res://shell/screens/online_screen.gd").create(game_id)))
-	col.add_child(online)
+	if bool(Games.info(game_id).get("online", true)):
+		col.add_child(online)
+	else:
+		online.free()
 	var turns := Ui.muted("Moving first is an advantage, so who starts takes turns from game to game.", 26)
 	col.add_child(turns)
 
@@ -139,6 +146,10 @@ func _refresh() -> void:
 		(chip.get_child(0) as Label).add_theme_color_override("font_color", Color("#B5501A") if on else Ui.INK)
 
 
+func _has_lessons() -> bool:
+	return bool(Games.info(game_id).get("lessons", true))
+
+
 func _learn() -> void:
 	app.push(load("res://shell/screens/sowing_tutorial_screen.gd").create(game_id))
 
@@ -148,7 +159,7 @@ func _start() -> void:
 	Store.set_last("level", level)
 	var g: Dictionary = Store.data["games"][game_id]
 	# The first time someone plays a seed game, offer the lessons once.
-	if not bool(g["tutorial_done"]) and not bool(g["tutorial_offered"]) and int(g["played"]) == 0:
+	if _has_lessons() and not bool(g["tutorial_done"]) and not bool(g["tutorial_offered"]) and int(g["played"]) == 0:
 		g["tutorial_offered"] = true
 		Store.save_data()
 		Modal.show(app, tr("New to %s?") % tr(Games.title(game_id)), [Modal.text("Four tiny lessons on the real board teach it in about a minute.")], [

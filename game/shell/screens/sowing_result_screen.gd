@@ -12,6 +12,7 @@ var me := 0  ## Your player number (online you may be the second to move).
 var opponent := {}  ## Online only
 var winner := ""  ## Online only: "first", "second" or "draw" from the server
 var reason := ""  ## Online only: seeds, resign, timeout, left
+var ending := ""  ## Oware: "repeat" or "stuck" when the game ended without enough captures.
 var _rematch_button: Button
 var _note: Label
 var _moving_on := false
@@ -82,6 +83,12 @@ func _ready() -> void:
 			"resign": why = tr("%s resigned.") % whose
 			"timeout": why = tr("%s ran out of time twice.") % whose
 			"left": why = tr("%s left the game.") % whose
+	if game_id == "oware" and reason in ["", "seeds"]:
+		match ending:
+			"repeat":
+				why += " " + tr("The same position came round again, so each player kept the seeds on their side.")
+			"stuck":
+				why += " " + tr("No move could give the empty row seeds, so each player kept the seeds on their side.")
 	var w := Ui.muted(why, 30)
 	w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(w)
