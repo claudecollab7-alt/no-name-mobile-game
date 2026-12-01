@@ -17,7 +17,7 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out = arg.trim_prefix("--out=")
-	for game: Dictionary in [S.KALAH, S.PALLANGUZHI]:
+	for game: Dictionary in [S.KALAH, S.PALLANGUZHI, S.OWARE]:
 		var vp := SubViewport.new()
 		vp.size = SIZE
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -50,6 +50,17 @@ func _run() -> void:
 		board._advance(0.5)
 		await _frames(3)
 		await _save(vp, "%s/%s_moving.png" % [out, game["id"]])
+		if game == S.OWARE:
+			# A grand slam: the last pit glows and nothing is taken.
+			var g := S.new_game(S.OWARE, 0)
+			g.pits = PackedInt32Array([0, 0, 0, 0, 2, 2, 1, 2, 0, 0, 0, 0])
+			g.stores = PackedInt32Array([20, 21])
+			g.history = PackedInt64Array()
+			board.set_state(g)
+			board.play_move(5)
+			board._advance(0.85)  # Pick 0.18 + two drops 0.32, then the glow at its peak.
+			await _frames(3)
+			await _save(vp, "%s/oware_grand_slam.png" % out)
 		vp.queue_free()
 	get_tree().quit()
 

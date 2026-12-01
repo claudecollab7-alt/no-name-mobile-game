@@ -579,7 +579,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 
 - [x] G10.0 Rules decided (2026-12-01: DISCUSSION.md section 37, D101–D104)
 - [x] G10.1 Rules (2026-12-01: `OWARE` in `games/sowing/sowing_rules.gd`; skipped pit, chain captures, grand slam captures nothing, feeding, repeats end the game; 14 tests)
-- [ ] G10.2 Board: Oware's settings on the sowing board, captured piles beside; pictures
+- [x] G10.2 Board (2026-12-01: six pits a side with piles beside the tray; grand slam glow, repeat pause; pictures in `docs/game10`; 6 tests)
 - [ ] G10.3 Computer: the sowing computer with Oware's rules; ladder
 - [ ] G10.4 In the app: home card, game page, play, result, records
 - [ ] G10.5 Online on the seed games' rooms and screens
@@ -609,6 +609,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-01 | Game 10 board | Oware on the sowing board: piles beside the tray as in Pallanguzhi; a grand slam rings the pits it would have taken and takes nothing (`grand`); a repeat pauses before the sweep (`repeat`); pits that can't feed refused; shot tool draws all three seed games; 6 tests, 510 pass | G10.3 computer next |
 | 2026-12-01 | Game 10 rules | Oware on the sowing engine: sowing skipping the starting pit, chain captures of 2s and 3s, a grand slam capturing nothing, feeding as part of the legal moves, the end on 25 / 24 each / no move / a repeat (positions remembered since the last capture, saved as text); 14 tests, sowing tests unchanged, 504 pass | G10.2 board next |
 | 2026-12-01 | Game 10 planned | Oware chosen (D101), standard Abapa rules (D102), a grand slam captures nothing (D103), a repeated position ends the game with each taking their side (D104); G10.1 to G10.7 planned. Counts corrected: 11 of 17 built | G10.1 rules next |
 | 2026-12-01 | Game 9 puzzles | 100 Dayakattam puzzles from 450 computer games in Ludo's "which token?" form (Capture, Escape, Capture safely, Two throws), out of reach measured along each rival's route with the stick throws; wrong tokens explained; every answer proven again by plain play; Puzzles card; pictures; 7 tests, 490 pass. Dayakattam complete (11 of 17) | Choose game 10 |

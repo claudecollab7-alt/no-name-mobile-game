@@ -3,10 +3,12 @@ extends Node2D
 ## patch of meadow, seeds drawn as small mixed pebbles. The player `bottom` has their row
 ## along the bottom of the screen. Moves are animated from the steps SowingRules.apply()
 ## records: a handful of seeds travels from pit to pit, leaving one in each, and captured
-## seeds fly to the store (Kalah) or to the player's pile beside the tray (Pallanguzhi).
+## seeds fly to the store (Kalah) or to the player's pile beside the tray (Pallanguzhi,
+## Oware). Oware's grand slam (a capture that would take everything, so takes nothing)
+## rings the last pit for a moment; a repeated position pauses before the seeds go home.
 ## Tapping the board while seeds are moving skips to the end of the move.
 
-signal played(kind: String)  ## "select" (pick up), "seed" (one drop), "capture", "again", "nope"
+signal played(kind: String)  ## "select" (pick up), "seed" (one drop), "capture", "again", "nope", "grand", "repeat"
 signal changed  ## The position on screen has settled (after a move, or a new position).
 signal before_move(state_before)  ## A human move is about to be played; used for undo.
 signal human_moved(pit: int)  ## A move the player made by tapping (sent to the server online).
@@ -288,6 +290,12 @@ func _begin(step: Array) -> void:
 		S.AGAIN:
 			_step_len = 0.3 * speed
 			played.emit("again")
+		S.GRAND:
+			_step_len = 0.7 * speed
+			played.emit("grand")
+		S.REPEAT:
+			_step_len = 0.5 * speed
+			played.emit("repeat")
 		_:
 			_step_len = 0.0
 	_update_hand()
@@ -353,6 +361,11 @@ func _draw() -> void:
 		_draw_chip(c + Vector2(0, (CHIP_GAP if _is_bottom_row(pit) else -CHIP_GAP) * cell), shown[pit])
 	for p in focus_points:
 		_ring(pit_pos(p), pit_radii() * (1.3 + 0.06 * pulse), Color(FOCUS, 0.55 + 0.45 * pulse), 0.06 * cell)
+	if not _step.is_empty() and str(_step[0]) == S.GRAND:
+		# A grand slam: the pits that would have been taken glow, then fade. Nothing moves.
+		var g := sin(_step_t / maxf(_step_len, 0.001) * PI)
+		for p in grand_chain(int(_step[1]), int(_step[2])):
+			_ring(pit_pos(p), pit_radii() * (1.2 + 0.12 * g), Color(FOCUS, g), 0.08 * cell)
 	for player in 2:
 		if _has_stores() or not compact:
 			_draw_store(player)
@@ -365,6 +378,17 @@ func _draw() -> void:
 		if not _step.is_empty() and str(_step[0]) == S.DROP:
 			lift += sin(_step_t / maxf(_step_len, 0.001) * PI) * cell * 0.12
 		_draw_handful(_hand_pos + Vector2(0, -lift), _hand, true)
+
+
+## The pits an Oware grand slam would have captured: back from the last pit through the
+## opponent's row while each holds 2 or 3 (as shown, which matches the rules mid-move).
+func grand_chain(last: int, mover: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var p := last
+	while S.owner(state, p) != mover and (shown[p] == 2 or shown[p] == 3) and not out.has(p):
+		out.append(p)
+		p = posmod(p - 1, shown.size())
+	return out
 
 
 func _is_bottom_row(pit: int) -> bool:

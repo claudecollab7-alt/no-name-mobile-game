@@ -2160,6 +2160,15 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 
 **Settled in the plan, open to change:** the same board and seeds as Mancala and Pallanguzhi (captured seeds in a pile beside each player, like Pallanguzhi); who moves first chosen as in the other seed games; Easy, Medium and Hard from the sowing computer, checked by a ladder; online on the seed games' rooms; four short lessons (sowing and the skipped pit, capturing 2s and 3s, a chain capture, feeding); puzzles proven as the other seed games' are.
 
+### Board built (2026-12-01)
+
+- **The same tray and seeds** as Mancala and Pallanguzhi (`games/sowing/board/sowing_board_view.gd`): six pits a side, and the captured seeds in a pile on the meadow beside each player's side of the tray, as in Pallanguzhi, with the count beside it. The board already sowed and captured from the rules' steps, so the skipped pit on a full lap and chain captures (one pit after another flying to the pile) needed nothing new.
+- **Grand slam:** the move is sown as usual, then the pits it would have taken glow orange for a moment and fade; nothing moves. The board tells the screen (`grand`), so the play screen can say why nothing was captured.
+- **A repeated position:** a short pause (`repeat`, for the screen to explain), then each side's seeds go to their owner's pile.
+- **Feeding:** a pit that can't give an empty row any seeds says no when tapped, like an empty pit; only the pits that can feed glow.
+- **Pictures:** `docs/game10` (the start, a game under way, seeds moving, a grand slam), from `tools/shot_sowing.tscn`, which now draws all three seed games.
+- **Tests (6):** six pits with the piles beside the tray, a 12-seed lap settling with the starting pit empty, a chain capture flying both pits to the pile, a grand slam glowing on the right pits and taking nothing, a pit that can't feed refused, and a repeat ending with all 48 seeds in the piles. The 11 sowing board tests still pass.
+
 ### Rules built (2026-12-01)
 
 - **On the sowing engine** (`games/sowing/sowing_rules.gd`, a third rule set `OWARE` beside Kalah and Pallanguzhi, chosen by id as before). Oware's move: sow anticlockwise, skipping the starting pit on a full lap; then capture the last pit and those just before it in the opponent's row while each holds 2 or 3, unless that would take every seed they have (a grand slam: a `grand` step, nothing captured). Feeding is part of the legal moves: when the opponent has no seeds, only moves that reach their row may be played. The end: more than half the seeds (25) wins, 24 each is a draw; a player to move with no legal move (no seeds, or none that can feed) ends the game, each side's seeds going to its owner; a position coming round again (a `repeat` step) ends it the same way (D104). Positions are remembered only since the last capture, since none from before a capture can come back.
@@ -2194,6 +2203,7 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 37: Oware board built (piles beside the tray, the grand slam glowing on the pits it would take, a pause on a repeat; 6 tests, pictures in docs/game10).
 - **2026-12-01** — Section 37: Oware rules built on the sowing engine (skipped pit, chain captures, grand slam, feeding, repeats; 14 tests).
 - **2026-12-01** — Section 37: Game 10 is Oware (D101–D104): standard rules, a grand slam captures nothing, a repeated position ends the game. Counts of games built corrected in sections 35 and 36 (ten and eleven, not eight and nine).
 - **2026-12-01** — Section 36: Dayakattam puzzles built (100, four goals, every answer proven twice). Dayakattam is complete (11 of 17).
