@@ -575,6 +575,17 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G9.6 Lessons (2026-12-01: `games/dayakattam/tutorial/dayakattam_tutorial.gd` and its screen; five lessons, offered once on first play; 6 tests)
 - [x] G9.7 Puzzles (2026-12-01: 100 from `tools/make_dayakattam_puzzles.gd`, 25 each of Capture, Escape, Capture safely, Two throws; every answer proven twice; Puzzles card; 7 tests)
 
+### Game 10 — Oware
+
+- [x] G10.0 Rules decided (2026-12-01: DISCUSSION.md section 37, D101–D104)
+- [ ] G10.1 Rules on the sowing engine (skipped pit, chain captures of 2s and 3s, grand slam captures nothing, feeding, repeats end the game); tests
+- [ ] G10.2 Board: Oware's settings on the sowing board, captured piles beside; pictures
+- [ ] G10.3 Computer: the sowing computer with Oware's rules; ladder
+- [ ] G10.4 In the app: home card, game page, play, result, records
+- [ ] G10.5 Online on the seed games' rooms and screens
+- [ ] G10.6 Lessons (four)
+- [ ] G10.7 Puzzles, proven as the other seed games'
+
 ### Phases 6 and 7 — closed test and release
 
 - [ ] 6.1 Release build
@@ -598,7 +609,8 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
-| 2026-12-01 | Game 9 puzzles | 100 Dayakattam puzzles from 450 computer games in Ludo's "which token?" form (Capture, Escape, Capture safely, Two throws), out of reach measured along each rival's route with the stick throws; wrong tokens explained; every answer proven again by plain play; Puzzles card; pictures; 7 tests, 490 pass. Dayakattam complete (9 of 17) | Choose game 10 |
+| 2026-12-01 | Game 10 planned | Oware chosen (D101), standard Abapa rules (D102), a grand slam captures nothing (D103), a repeated position ends the game with each taking their side (D104); G10.1 to G10.7 planned. Counts corrected: 11 of 17 built | G10.1 rules next |
+| 2026-12-01 | Game 9 puzzles | 100 Dayakattam puzzles from 450 computer games in Ludo's "which token?" form (Capture, Escape, Capture safely, Two throws), out of reach measured along each rival's route with the stick throws; wrong tokens explained; every answer proven again by plain play; Puzzles card; pictures; 7 tests, 490 pass. Dayakattam complete (11 of 17) | Choose game 10 |
 | 2026-12-01 | Game 9 lessons | Five Dayakattam lessons on the real board with the sticks set to each throw: a 1 to begin, capture, going round again without a capture, a capture opening the way in, home with the exact throw; Learn to play card, Try the tutorial, offered once, first game against Easy; picture; 6 tests, 483 pass | G9.7 puzzles next |
 | 2026-12-01 | Game 9 online | Dayakattam on the race-game rooms: server throws the sticks (faces sent), checked moves, single choices played at once, computers on the server, no variant in quick match; Play online card; shared online page (no variant row, level kept), room and waiting screens; online play with the server's throws in order and the capture hints; result with Rematch; 8 tests, 477 pass | G9.6 lessons next |
 | 2026-12-01 | Game 9 in the app | Dayakattam home card; game page with seats and level; play on Ludo's pattern with the sticks, computers throwing by themselves, single choices played for you, hints for a first capture and a reminder to capture, throw history with 12; result with places; records and profile card; checked at phone size; 9 tests, 469 pass | G9.5 online next |
@@ -606,7 +618,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-30 | Game 9 board | Dayakattam board: 7 by 7 rings shading to a gold centre rosette, coloured start squares with arrows, crossed safe squares, turn-in arrows; brass stick dice tumbling with the throw on a badge; waiting tokens on pads, home tokens in the centre; hops, circling, captures sliding back; Ludo's board API; pictures; 10 tests, 455 pass | G9.3 computer next |
 | 2026-11-30 | Game 9 rules | Dayakattam rules: stick throws with the real odds, the 48-step route (outer ring anticlockwise, middle and inner rings clockwise, centre), entering on a 1, circling until a capture, captures send every rival on the square home, 8 safe squares, throw again on 1, 5, 6, 12 and captures, exact finish; simulation: every game ends, about 8 min for 2, 25 for 4; 12 tests, 445 pass | G9.2 board next |
 | 2026-11-30 | Game 9 planned | Dayakattam chosen (D96): two stick dice, throws 1 to 6 and 12 with the real odds (D97), 7 by 7 board, four tokens, a 1 to enter (D98), capture before going in (D99), throw again on 1, 5, 6, 12 and captures (D100); G9.1 to G9.7 planned | G9.1 rules next |
-| 2026-11-30 | Game 8 walkthrough | Snakes and Ladders walkthrough: roll and move, a ladder, a snake, the exact finish, with the die set to each step's roll; Learn to play card, Try the tutorial on both rules cards, offered once on first play, first game against the computer; picture; 5 tests, 433 pass. Game 8 complete (8 of 17) | Choose game 9 |
+| 2026-11-30 | Game 8 walkthrough | Snakes and Ladders walkthrough: roll and move, a ladder, a snake, the exact finish, with the die set to each step's roll; Learn to play card, Try the tutorial on both rules cards, offered once on first play, first game against the computer; picture; 5 tests, 433 pass. Game 8 complete (10 of 17: Snakes and Ladders and Paramapadham count as two) | Choose game 9 |
 | 2026-11-30 | Game 8 online screens | Play online card on the Snakes page; Ludo's online page and room screen now serve both games (Board chip instead of Classic / Quick, no level); online play shows the server's rolls in order and checks the position, hints, countdown, notices, chat; result with Rematch; online results per board; 3 tests, Ludo's still pass, 428 pass | G8.6 lesson next |
 | 2026-11-30 | Game 8 online platform | Ludo's rooms became race-game rooms (`server/race_lobby.gd`) serving Ludo and Snakes and Ladders: host seats, quick match for 2 or 4 kept apart by game and board, server dice with the whole move in "rolled", computers on the server, take-over on leaving, time-outs, rematch; 8 tests, Ludo's and the other games' room tests unchanged, 425 pass | G8.5 online screens next |
 | 2026-11-30 | Game 8 in the app | Snakes and Ladders home card; game page with Classic / Paramapadham chip and seats (no levels); play with computers rolling by themselves, hints naming each climb, slide, bounce and Paramapadham's virtues and vices, roll history, computers' race played out; result with places; records per board, profile card; checked at phone size; 8 tests, 417 pass | G8.4 online platform next |

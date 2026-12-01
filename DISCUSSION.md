@@ -1922,7 +1922,7 @@ The computer stays **strong but beatable** (D71); with dice, luck decides more t
 
 ## 35. Game 8: Snakes and Ladders, with Paramapadham
 
-Decided 2026-11-30. Snakes and Ladders is the second game on the track-and-dice engine. After Ludo it has the biggest audience on the list (families and children everywhere), and it reuses nearly everything Ludo built: the die and roll history, 2 to 4 seats, online rooms, computers filling seats. Paramapadham, the traditional Indian form (also called Moksha Patam, played in Tamil Nadu especially on Vaikunta Ekadasi), is its second board, as International is for Checkers. Eight of the 17 launch games will then be built.
+Decided 2026-11-30. Snakes and Ladders is the second game on the track-and-dice engine. After Ludo it has the biggest audience on the list (families and children everywhere), and it reuses nearly everything Ludo built: the die and roll history, 2 to 4 seats, online rooms, computers filling seats. Paramapadham, the traditional Indian form (also called Moksha Patam, played in Tamil Nadu especially on Vaikunta Ekadasi), is its second board, as International is for Checkers. Ten of the 17 launch games will then be built (Snakes and Ladders and Paramapadham are two of them).
 
 ### The rules
 
@@ -1962,7 +1962,7 @@ Decided 2026-11-30. Snakes and Ladders is the second game on the track-and-dice 
 - **Picture:** `docs/game8/snakes_lesson.png` (step 2 after the climb).
 - **Tests (5):** each step's roll doing what it teaches, playing it through by tapping into the first game, a second tap not rolling for Yellow, the first-play offer once, and both rules cards' way in.
 
-**Game 8 is complete:** Snakes and Ladders with Paramapadham, rules, board, app, online and walkthrough (no levels or puzzles, as decided). Eight of the 17 launch games are built.
+**Game 8 is complete:** Snakes and Ladders with Paramapadham, rules, board, app, online and walkthrough (no levels or puzzles, as decided). Ten of the 17 launch games are built (Snakes and Ladders and Paramapadham are two of them; the count first written here, eight, was wrong).
 
 ### Online screens (2026-11-30)
 
@@ -2026,7 +2026,7 @@ Sources looked at (no single authoritative rulebook; blogs and listings disagree
 
 ## 36. Game 9: Dayakattam
 
-Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stick dice) is Tamil Nadu's own race game, the third on the track-and-dice engine. It sits beside Tiger & Goat, Pallanguzhi and Paramapadham as one of the heritage games, and it reuses what Ludo and Snakes and Ladders built: the race-game rooms and online screens, seats, the roll history, and Ludo's computer as a starting point, since Dayakattam has real choices like Ludo. Nine of the 17 launch games will then be built.
+Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stick dice) is Tamil Nadu's own race game, the third on the track-and-dice engine. It sits beside Tiger & Goat, Pallanguzhi and Paramapadham as one of the heritage games, and it reuses what Ludo and Snakes and Ladders built: the race-game rooms and online screens, seats, the roll history, and Ludo's computer as a starting point, since Dayakattam has real choices like Ludo. Eleven of the 17 launch games will then be built.
 
 ### The rules (as decided; regional versions differ)
 
@@ -2067,7 +2067,7 @@ Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stic
 - **Pictures:** `docs/game9/dayakattam_puzzle.png`, `dayakattam_puzzle_wrong.png`, `dayakattam_puzzle_two.png`.
 - **Tests (7):** the set, **every answer proven a second time** by a plain check that tries every rival token with every throw through the rules, every wrong token having a reason, solving and moving on, a wrong token's reason and the reset, a two-throw puzzle through its second throw, Show answer and the page's card.
 
-**Game 9 is complete:** Dayakattam's rules, board with brass stick dice, computer, app, online, lessons and puzzles. Nine of the 17 launch games are built.
+**Game 9 is complete:** Dayakattam's rules, board with brass stick dice, computer, app, online, lessons and puzzles. Eleven of the 17 launch games are built (first written as nine, which was wrong).
 
 ### Lessons (2026-12-01)
 
@@ -2135,6 +2135,40 @@ Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](ht
 
 ---
 
+## 37. Game 10: Oware
+
+Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghana, Nigeria, the Caribbean and beyond, and the third game on the pits-and-seeds engine (section 29), which was built with it in mind. It reuses Mancala's and Pallanguzhi's board drawing, computer, screens, online rooms and puzzle generator; the work is mostly its own rules. Twelve of the 17 launch games will then be built.
+
+### The rules (Abapa, the standard form)
+
+- **Board:** two rows of six pits, four seeds in each (48 in all). Each player owns the row nearest them; captured seeds go to a pile beside the board.
+- **Sowing:** pick up all the seeds in one of your pits and sow them one by one into the following pits, anticlockwise. With 12 or more seeds, the pit you started from is skipped on each lap.
+- **Capturing:** if the last seed lands in an opponent's pit and makes it 2 or 3, you take those seeds, and also the seeds of the pits just before it (in the opponent's row) while each holds 2 or 3.
+- **Grand slam (D103):** a move that would capture all of the opponent's seeds may be played, but captures nothing.
+- **Feeding:** if your opponent has no seeds, you must make a move that gives them some. If no move can, the game ends and you take the seeds left on your side.
+- **Winning:** the first to capture more than half the seeds (25) wins; 24 each is a draw.
+- **Stuck games (D104):** if the same position comes round again, each player takes the seeds on their own side and the game ends.
+
+### Decisions
+
+| # | Decision | Date |
+|---|---|---|
+| D101 | **Game 10 is Oware**, its own card beside Mancala and Pallanguzhi, on the pits-and-seeds engine | 2026-12-01 |
+| D102 | **The standard (Abapa) rules above**: 2 by 6 pits, 4 seeds each, the starting pit skipped on a full lap, captures of 2s and 3s in a chain, feeding the opponent, 25 to win, 24 each a draw | 2026-12-01 |
+| D103 | **A grand slam is allowed but captures nothing** | 2026-12-01 |
+| D104 | **A repeated position ends the game**: each player takes the seeds on their own side | 2026-12-01 |
+
+**Settled in the plan, open to change:** the same board and seeds as Mancala and Pallanguzhi (captured seeds in a pile beside each player, like Pallanguzhi); who moves first chosen as in the other seed games; Easy, Medium and Hard from the sowing computer, checked by a ladder; online on the seed games' rooms; four short lessons (sowing and the skipped pit, capturing 2s and 3s, a chain capture, feeding); puzzles proven as the other seed games' are.
+
+### Plan (BUILD_PLAN.md, Game 10)
+
+- **Rules** on the sowing engine, with tests (and the rule edge cases: the skipped pit, chains, the grand slam, feeding, repeats).
+- **Board:** Oware's settings on the sowing board; pictures.
+- **Computer:** the sowing computer with Oware's rules; ladder.
+- **In the app**, **online**, **lessons**, **puzzles**, as for Mancala and Pallanguzhi.
+
+---
+
 ## Change log
 
 - **2026-11-14** — Document created from the first discussion.
@@ -2154,7 +2188,8 @@ Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](ht
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
-- **2026-12-01** — Section 36: Dayakattam puzzles built (100, four goals, every answer proven twice). Dayakattam is complete (9 of 17).
+- **2026-12-01** — Section 37: Game 10 is Oware (D101–D104): standard rules, a grand slam captures nothing, a repeated position ends the game. Counts of games built corrected in sections 35 and 36 (ten and eleven, not eight and nine).
+- **2026-12-01** — Section 36: Dayakattam puzzles built (100, four goals, every answer proven twice). Dayakattam is complete (11 of 17).
 - **2026-12-01** — Section 36: Dayakattam lessons (five on the real board, including circling until a capture; offered once on first play; 6 tests).
 - **2026-12-01** — Section 36: Dayakattam online on the race-game rooms and screens (server sticks, checked moves, Rematch; 8 tests).
 - **2026-12-01** — Section 36: Dayakattam in the app (home and profile cards, seats and level, hints for the first capture and the reminder, throw history, places; 9 tests).
