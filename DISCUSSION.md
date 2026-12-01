@@ -2160,6 +2160,12 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 
 **Settled in the plan, open to change:** the same board and seeds as Mancala and Pallanguzhi (captured seeds in a pile beside each player, like Pallanguzhi); who moves first chosen as in the other seed games; Easy, Medium and Hard from the sowing computer, checked by a ladder; online on the seed games' rooms; four short lessons (sowing and the skipped pit, capturing 2s and 3s, a chain capture, feeding); puzzles proven as the other seed games' are.
 
+### Rules built (2026-12-01)
+
+- **On the sowing engine** (`games/sowing/sowing_rules.gd`, a third rule set `OWARE` beside Kalah and Pallanguzhi, chosen by id as before). Oware's move: sow anticlockwise, skipping the starting pit on a full lap; then capture the last pit and those just before it in the opponent's row while each holds 2 or 3, unless that would take every seed they have (a grand slam: a `grand` step, nothing captured). Feeding is part of the legal moves: when the opponent has no seeds, only moves that reach their row may be played. The end: more than half the seeds (25) wins, 24 each is a draw; a player to move with no legal move (no seeds, or none that can feed) ends the game, each side's seeds going to its owner; a position coming round again (a `repeat` step) ends it the same way (D104). Positions are remembered only since the last capture, since none from before a capture can come back.
+- **Saving:** the remembered positions travel with the game (as text, since JSON numbers can't hold their 64-bit keys), so a resumed or online game still spots a repeat.
+- **Tests (14):** the start, sowing, the skipped pit on a 12-seed lap, a chain capture, a chain stopping at a pit that isn't 2 or 3 and never entering your own row, no capture in your row or on other counts, a grand slam capturing nothing, feeding, an opponent who can't be fed (the mover takes their side), winning on 26, a repeated position ending the game, a capture clearing the remembered positions, saving with them, and 200 random games that end with all 48 seeds accounted for. The 15 Kalah and Pallanguzhi rules tests still pass.
+
 ### Plan (BUILD_PLAN.md, Game 10)
 
 - **Rules** on the sowing engine, with tests (and the rule edge cases: the skipped pit, chains, the grand slam, feeding, repeats).
@@ -2188,6 +2194,7 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 37: Oware rules built on the sowing engine (skipped pit, chain captures, grand slam, feeding, repeats; 14 tests).
 - **2026-12-01** — Section 37: Game 10 is Oware (D101–D104): standard rules, a grand slam captures nothing, a repeated position ends the game. Counts of games built corrected in sections 35 and 36 (ten and eleven, not eight and nine).
 - **2026-12-01** — Section 36: Dayakattam puzzles built (100, four goals, every answer proven twice). Dayakattam is complete (11 of 17).
 - **2026-12-01** — Section 36: Dayakattam lessons (five on the real board, including circling until a capture; offered once on first play; 6 tests).
