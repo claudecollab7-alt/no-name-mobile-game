@@ -573,7 +573,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G9.4 In the app (2026-12-01: home and profile cards, game page with seats and level, play with the capture hints and the throw history, result with places, records; 9 tests)
 - [x] G9.5 Online (2026-12-01: Dayakattam on `server/race_lobby.gd` with server-thrown sticks; shared online page, room and waiting screens; online play and result with Rematch; 6 server tests, 2 with the real server)
 - [x] G9.6 Lessons (2026-12-01: `games/dayakattam/tutorial/dayakattam_tutorial.gd` and its screen; five lessons, offered once on first play; 6 tests)
-- [ ] G9.7 Puzzles ("which token?", as for Ludo)
+- [x] G9.7 Puzzles (2026-12-01: 100 from `tools/make_dayakattam_puzzles.gd`, 25 each of Capture, Escape, Capture safely, Two throws; every answer proven twice; Puzzles card; 7 tests)
 
 ### Phases 6 and 7 — closed test and release
 
@@ -598,6 +598,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-01 | Game 9 puzzles | 100 Dayakattam puzzles from 450 computer games in Ludo's "which token?" form (Capture, Escape, Capture safely, Two throws), out of reach measured along each rival's route with the stick throws; wrong tokens explained; every answer proven again by plain play; Puzzles card; pictures; 7 tests, 490 pass. Dayakattam complete (9 of 17) | Choose game 10 |
 | 2026-12-01 | Game 9 lessons | Five Dayakattam lessons on the real board with the sticks set to each throw: a 1 to begin, capture, going round again without a capture, a capture opening the way in, home with the exact throw; Learn to play card, Try the tutorial, offered once, first game against Easy; picture; 6 tests, 483 pass | G9.7 puzzles next |
 | 2026-12-01 | Game 9 online | Dayakattam on the race-game rooms: server throws the sticks (faces sent), checked moves, single choices played at once, computers on the server, no variant in quick match; Play online card; shared online page (no variant row, level kept), room and waiting screens; online play with the server's throws in order and the capture hints; result with Rematch; 8 tests, 477 pass | G9.6 lessons next |
 | 2026-12-01 | Game 9 in the app | Dayakattam home card; game page with seats and level; play on Ludo's pattern with the sticks, computers throwing by themselves, single choices played for you, hints for a first capture and a reminder to capture, throw history with 12; result with places; records and profile card; checked at phone size; 9 tests, 469 pass | G9.5 online next |

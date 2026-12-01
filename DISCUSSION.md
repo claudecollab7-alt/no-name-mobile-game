@@ -2057,6 +2057,18 @@ Decided 2026-11-30. Dayakattam (also called Thayam or Dayakattai, after its stic
 - **No limit on throwing again** (an extra throw comes about 3 times in 8).
 - **Seats as in Ludo** (You / Player / Computer / Empty, 2 to 4), online on the race-game rooms, computer levels adapted from Ludo's, lessons, and puzzles in Ludo's "which token?" form.
 
+### Puzzles built (2026-12-01)
+
+**100 puzzles** in Ludo's "which token?" form (D88), 25 for each goal, made by `tools/make_dayakattam_puzzles.gd` from 450 computer games (2, 3 or 4 players, mixed levels, real stick throws; 127,331 positions, every throw tried at each; about 7 minutes). Goals and checks in `games/dayakattam/puzzles/dayakattam_puzzles.gd`, screen `shell/screens/dayakattam_puzzle_screen.gd`, both derived from Ludo's.
+
+- **Goals,** easiest first: **Capture** (1–25), **Escape** (26–50: every token out of reach after your move), **Capture safely** (51–75: two or more captures on offer, one lands out of reach), **Two throws** (76–100: a throw that earns another, 1, 5, 6 or 12, then the next throw shown after your first move).
+- **Out of reach** for Dayakattam: on a crossed square, off the board or home, or where no rival token could land with one throw (1 to 6, or 12) along its own route, including a rival still circling the outside, who can't reach the inner rings.
+- **Kept only when** exactly one token reaches the goal, at least three tokens can move, and they stand on different squares; each game gives at most one puzzle per goal. A wrong token says why ("That lands on an empty square: nothing to capture.", "That Green token is on a crossed square, so it can't be captured.", "That captures, but Green could throw a 4 and capture it straight back."). Start over and Show answer (ringing the token, or its start square while it waits) as in the other games; a **Puzzles card** on the Dayakattam page.
+- **Pictures:** `docs/game9/dayakattam_puzzle.png`, `dayakattam_puzzle_wrong.png`, `dayakattam_puzzle_two.png`.
+- **Tests (7):** the set, **every answer proven a second time** by a plain check that tries every rival token with every throw through the rules, every wrong token having a reason, solving and moving on, a wrong token's reason and the reset, a two-throw puzzle through its second throw, Show answer and the page's card.
+
+**Game 9 is complete:** Dayakattam's rules, board with brass stick dice, computer, app, online, lessons and puzzles. Nine of the 17 launch games are built.
+
 ### Lessons (2026-12-01)
 
 - **Five lessons on the real board** (`games/dayakattam/tutorial/dayakattam_tutorial.gd`, screen `shell/screens/dayakattam_tutorial_screen.gd`, on Ludo's pattern), about two minutes. You're Red against Yellow; tap the sticks and they show the throw the lesson needs (the only place the throw isn't random), then only the tokens that teach the point can move, with the square to land on ringed.
@@ -2142,6 +2154,7 @@ Sources looked at (no single authoritative rulebook): [Wikipedia: Dayakattai](ht
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 36: Dayakattam puzzles built (100, four goals, every answer proven twice). Dayakattam is complete (9 of 17).
 - **2026-12-01** — Section 36: Dayakattam lessons (five on the real board, including circling until a capture; offered once on first play; 6 tests).
 - **2026-12-01** — Section 36: Dayakattam online on the race-game rooms and screens (server sticks, checked moves, Rematch; 8 tests).
 - **2026-12-01** — Section 36: Dayakattam in the app (home and profile cards, seats and level, hints for the first capture and the reminder, throw history, places; 9 tests).
