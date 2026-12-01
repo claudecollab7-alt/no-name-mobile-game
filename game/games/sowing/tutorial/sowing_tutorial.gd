@@ -1,6 +1,6 @@
 class_name SowingTutorial
 extends RefCounted
-## "Learn by playing" lessons for the seed games (BUILD_PLAN.md G2.5). Each lesson sets
+## "Learn by playing" lessons for the seed games (BUILD_PLAN.md G2.5; Oware G10.6). Each lesson sets
 ## up a small position on the real board, says what to do in one line, accepts only the
 ## move that teaches the point, and says what happened once the seeds have landed.
 ## Data only: shell/screens/sowing_tutorial_screen.gd runs it. You always play the
@@ -16,6 +16,41 @@ const ANY := -1  ## Accept any of your pits.
 ##   moves: the pits accepted (ANY for any); focus: pits to spotlight
 ##   after: what the position looks like after the move (checked by the tests)
 static func steps(game_id: String) -> Array:
+	if game_id == "oware":
+		return [
+			{
+				"title": "Sow, and skip your pit",
+				"text": "Your pits are the bottom row; seeds travel to the right and round. This pit has 12 seeds, enough to go all the way round. Tap it.",
+				"pits": [12, 1, 2, 1, 0, 2, 2, 1, 2, 2, 1, 2], "stores": [10, 10],
+				"moves": [0], "focus": [0],
+				"done": "With 12 or more seeds, you skip the pit you started from, so it stays empty.",
+				"after": {"stores": [10, 10], "turn": 1, "pits": [0, 3, 3, 2, 1, 3, 3, 2, 3, 3, 2, 3]},
+			},
+			{
+				"title": "Capture 2s and 3s",
+				"text": "If your last seed lands on your opponent's side and makes 2 or 3, you take them. Tap the glowing pit.",
+				"pits": [2, 1, 3, 1, 3, 2, 4, 1, 4, 3, 4, 2], "stores": [9, 9],
+				"moves": [4], "focus": [4, 7],
+				"done": "Your last seed made 2, so you took them.",
+				"after": {"stores": [11, 9], "turn": 1},
+			},
+			{
+				"title": "Chain capture",
+				"text": "After a capture, look at the pits just before it on their side: each one with 2 or 3 is yours too. Tap the glowing pit.",
+				"pits": [1, 2, 1, 4, 2, 1, 1, 2, 4, 3, 5, 2], "stores": [10, 10],
+				"moves": [3], "focus": [3, 6, 7],
+				"done": "Two pits in a row: 3 and 2, five seeds. The chain stops at a pit that isn't 2 or 3, or at your own side.",
+				"after": {"stores": [15, 10], "turn": 1},
+			},
+			{
+				"title": "Feed your opponent",
+				"text": "Their row is empty, so you must give them seeds. Only a pit that reaches their row can be played. Tap it.",
+				"pits": [1, 0, 4, 0, 1, 0, 0, 0, 0, 0, 0, 0], "stores": [20, 22],
+				"moves": [2], "focus": [2],
+				"done": "Now they have a seed to play. If no move can feed them, the game ends and each player keeps the seeds on their side. More than 24 wins.",
+				"after": {"stores": [20, 22], "turn": 1, "pits": [1, 0, 0, 1, 2, 1, 1, 0, 0, 0, 0, 0]},
+			},
+		]
 	if game_id == "pallanguzhi":
 		return [
 			{
@@ -93,6 +128,8 @@ static func position(game_id: String, step: Dictionary) -> S.State:
 	if not (step["pits"] as Array).is_empty():
 		s.pits = PackedInt32Array(step["pits"])
 	s.stores = PackedInt32Array(step["stores"])
+	if S._oware(s):
+		s.history = PackedInt64Array([S._key(s)])  # Only this position has been seen.
 	return s
 
 

@@ -1,5 +1,5 @@
 extends AppScreen
-## "Learn by playing" for Mancala and Pallanguzhi: four short lessons on the real board,
+## "Learn by playing" for Mancala, Pallanguzhi and Oware: four short lessons on the real board,
 ## run from games/sowing/tutorial/sowing_tutorial.gd. Each lesson accepts only the move
 ## that teaches the point; once the seeds have landed it says what happened. The last
 ## lesson leads into a first game against Easy.

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Oware in the app (BUILD_PLAN.md G10.4, DISCUSSION.md section 37): the home card, the
-## game page (no lessons until they're built), pass and play to the result,
+## game page with every card, pass and play to the result,
 ## the hints for a grand slam and for feeding, and a repeated position explained on the
 ## result and counted in the record.
 
@@ -60,22 +60,15 @@ func test_the_home_screen_has_an_oware_card_beside_the_other_seed_games() -> voi
 		assert_bool(texts.has(title)).override_failure_message(title).is_true()
 
 
-func test_the_page_leaves_out_lessons_until_they_are_built() -> void:
+func test_the_page_has_every_card() -> void:
 	app.push(SowingGamePage.create("oware"))
 	await _frames(2)
 	var texts := _texts(_top())
-	assert_bool(texts.has("Oware")).is_true()
-	assert_bool(texts.has("Pass and play")).is_true()
-	assert_bool(texts.has("Learn to play")).is_false()
-	assert_bool(texts.has("Play online")).is_true()  # Since G10.5.
-	app.pop()
-	app.push(SowingGamePage.create("kalah"))  # Mancala keeps both.
-	await _frames(2)
-	texts = _texts(_top())
-	assert_bool(texts.has("Learn to play") and texts.has("Play online")).is_true()
+	for want: String in ["Oware", "Pass and play", "Learn to play", "Play online"]:
+		assert_bool(texts.has(want)).override_failure_message(want).is_true()
 
 
-func test_the_rules_card_has_oware_rules_and_no_tutorial_button_yet() -> void:
+func test_the_rules_card_has_oware_rules_and_a_tutorial_button() -> void:
 	Games.how_to_play(app, "oware")
 	await _frames(2)
 	var modal: Node = app.get_child(app.get_child_count() - 1)
@@ -85,7 +78,7 @@ func test_the_rules_card_has_oware_rules_and_no_tutorial_button_yet() -> void:
 	var buttons: Array = []
 	for b in modal.find_children("*", "Button", true, false):
 		buttons.append((b as Button).text)
-	assert_bool(buttons.has("Try the tutorial")).is_false()
+	assert_bool(buttons.has("Try the tutorial")).is_true()
 	Modal.close_top(app)
 
 
