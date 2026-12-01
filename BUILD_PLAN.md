@@ -584,7 +584,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G10.4 In the app (2026-12-01: third seed card; page, play, result and records on the seed screens; grand slam and feeding hints; the result explains a repeat or a stuck game; lessons and online hidden until built; 8 tests)
 - [x] G10.5 Online on the seed games' rooms and screens (2026-12-01: lobby rooms and quick match on Oware's rules; endings "repeat" and "stuck" explained on the result; Play online on the page; 8 tests)
 - [x] G10.6 Lessons (four) (2026-12-01: the skipped pit, capturing 2s and 3s, a chain capture, feeding; Learn to play and the rules card's tutorial button back on; offered once on first play)
-- [ ] G10.7 Puzzles, proven as the other seed games'
+- [x] G10.7 Puzzles, proven as the other seed games' (2026-12-01: 110 from 400 self-play games; 60 most seeds, 25 win in one, 25 win in two; difficulty by pits taken; Mancala and Pallanguzhi puzzles kept as they were)
 
 ### Phases 6 and 7 — closed test and release
 
@@ -609,6 +609,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-01 | Game 10 puzzles | 110 Oware puzzles (60 most seeds this turn, 25 win in one, 25 win in two), each with one proven first move; difficulty by how many pits the chain takes; repeat history set the same in the generator and on the screen; generator `--only=` keeps the other games' puzzles and ids; Puzzles card; pictures; seed puzzle tests widened to Oware, 531 pass. Oware complete (12 of 17) | Choose game 11 |
 | 2026-12-01 | Game 10 lessons | Four Oware lessons on the real board (the skipped pit, 2s and 3s, a chain capture, feeding), each accepting only its teaching pit; Learn to play, the tutorial button and the first-play offer turned on; 2 new tests and the seed lesson tests widened to Oware, 531 (a Dayakattam timing check needed a rerun under load) pass | G10.7 puzzles next |
 | 2026-12-01 | Game 10 online | Oware rooms and quick match on the seed games' lobby, started on Oware's own rules and checked move by move (feeding too); history sent with the state so a repeat is agreed; reasons "repeat" and "stuck" shown on the result like offline; Play online on the page; 8 tests, 529 pass | G10.6 lessons next |
 | 2026-12-01 | Game 10 in the app | Oware's home card beside Mancala and Pallanguzhi; the seed screens with Oware's rules card; hints for a grand slam and an empty row to feed; the result explains a repeat or a stuck game; own record and profile line; lessons and online left off the page until built; a skipped move now still reports its grand slam, repeat and sweep; 8 tests, 521 pass | G10.5 online next |

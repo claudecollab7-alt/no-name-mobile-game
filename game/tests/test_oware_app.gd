@@ -66,6 +66,8 @@ func test_the_page_has_every_card() -> void:
 	var texts := _texts(_top())
 	for want: String in ["Oware", "Pass and play", "Learn to play", "Play online"]:
 		assert_bool(texts.has(want)).override_failure_message(want).is_true()
+	var count := "%d puzzles, easiest first" % (SowingPuzzleData.PUZZLES["oware"] as Array).size()
+	assert_bool(texts.any(func(x: String) -> bool: return x.begins_with(count))).override_failure_message(count).is_true()
 
 
 func test_the_rules_card_has_oware_rules_and_a_tutorial_button() -> void:

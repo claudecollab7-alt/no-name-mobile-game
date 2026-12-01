@@ -24,7 +24,7 @@ func _top() -> Node:
 
 
 func test_every_puzzle_has_exactly_one_right_first_move() -> void:
-	for id: String in ["kalah", "pallanguzhi"]:
+	for id: String in ["kalah", "pallanguzhi", "oware"]:
 		var all: Array = SowingPuzzleData.PUZZLES[id]
 		assert_int(all.size()).is_greater_equal(100)
 		var total := S.total_seeds(S.new_game(S.config_for(id)))
@@ -60,7 +60,7 @@ func _solve_on_screen(screen: Node) -> void:
 
 
 func test_the_screen_accepts_the_solution_for_each_kind_of_puzzle() -> void:
-	for id: String in ["kalah", "pallanguzhi"]:
+	for id: String in ["kalah", "pallanguzhi", "oware"]:
 		var all: Array = SowingPuzzleData.PUZZLES[id]
 		for kind: Array in [["most", 0], ["win", 1], ["win", 2]]:
 			var p: Dictionary = all.filter(func(q: Dictionary) -> bool:

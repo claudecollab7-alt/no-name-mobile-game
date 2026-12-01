@@ -2160,6 +2160,16 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 
 **Settled in the plan, open to change:** the same board and seeds as Mancala and Pallanguzhi (captured seeds in a pile beside each player, like Pallanguzhi); who moves first chosen as in the other seed games; Easy, Medium and Hard from the sowing computer, checked by a ladder; online on the seed games' rooms; four short lessons (sowing and the skipped pit, capturing 2s and 3s, a chain capture, feeding); puzzles proven as the other seed games' are.
 
+### Puzzles built (2026-12-01): Oware complete (12 of 17)
+
+- **110 puzzles** from 400 self-play games, made by the seed games' own generator and proven by the same functions: 60 "win the most seeds this turn", 25 "win with one move" and 25 "win in two moves, whatever your opponent does". Each has exactly one right first move.
+- **Oware's own touches:** a "most" puzzle needs at least 3 seeds and a lead of 2 over the next best move (Mancala and Pallanguzhi keep 4 and 3), since Oware captures come in 2s and 3s. Its difficulty counts the pits the chain takes, since Oware has no extra turns. The spread runs 31 at one dot, 46 at two, 6 at three, 26 at four and 1 at five.
+- **Repeats:** a puzzle position starts with only itself in the repeat history, in the generator and on the screen alike, so the proofs and the screen agree.
+- **The others untouched:** the generator takes `--only=oware` and keeps the Mancala and Pallanguzhi puzzles exactly as they were, so their ids and players' solved lists don't move.
+- **On the page:** the Puzzles card appears on its own once the game has puzzles ("110 puzzles, easiest first").
+- **Pictures:** `docs/game10/oware_puzzle.png` (a full lap that takes three pits of 2) and `oware_puzzle_solved.png`.
+- **Tests:** the seed puzzle tests now cover Oware (every puzzle proven again, and one of each kind solved on the screen against the computer's toughest defence), and the page test checks the Puzzles card.
+
 ### Lessons built (2026-12-01)
 
 - **Four lessons on the real board** (`games/sowing/tutorial/sowing_tutorial.gd`, run by the seed games' lesson screen), each accepting only the pit that teaches it:
@@ -2240,6 +2250,7 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 37: Oware puzzles built (110, proven; the others' puzzles kept as they were). Oware is complete (12 of 17).
 - **2026-12-01** — Section 37: Oware lessons (four on the real board: the skipped pit, 2s and 3s, a chain, feeding; offered once on first play; 2 new tests).
 - **2026-12-01** — Section 37: Oware online (lobby rooms on Oware's rules, reasons "repeat" and "stuck" explained on the result, Play online on the page; 8 tests).
 - **2026-12-01** — Section 37: Oware in the app (home card, page without lessons and online for now, grand slam and feeding hints, the result explaining a repeat or a stuck game, records; 8 tests).

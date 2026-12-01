@@ -19,6 +19,8 @@ static func position(game_id: String, p: Dictionary) -> S.State:
 	s.pits = PackedInt32Array(p["pits"])
 	s.stores = PackedInt32Array(p["stores"])
 	s.turn = 0
+	if S._oware(s):
+		s.history = PackedInt64Array([S._key(s)])  # Only this position has been seen.
 	return s
 
 

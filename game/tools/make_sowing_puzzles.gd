@@ -2,6 +2,8 @@ extends SceneTree
 ## Generates games/sowing/puzzles/sowing_puzzle_data.gd from self-play positions.
 ## Every puzzle kept is proven by SowingPuzzles: exactly one right first move.
 ##   godot --headless --path game -s res://tools/make_sowing_puzzles.gd -- --games=200
+## --only=oware remakes just that game and keeps the others' puzzles as they are, so
+## their ids (and players' solved lists) don't change.
 
 const S := preload("res://games/sowing/sowing_rules.gd")
 const AI := preload("res://games/sowing/ai/sowing_opponent.gd")
@@ -14,14 +16,18 @@ var _rng := RandomNumberGenerator.new()
 
 func _init() -> void:
 	var games := 200
+	var only := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--games="):
 			games = int(arg.trim_prefix("--games="))
+		if arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=")
 	_rng.seed = 2611
 	var t0 := Time.get_ticks_msec()
 	var lines := PackedStringArray()
-	for id: String in ["kalah", "pallanguzhi"]:
-		var set := _make(id, games)
+	var kept: Dictionary = load("res://games/sowing/puzzles/sowing_puzzle_data.gd").PUZZLES
+	for id: String in ["kalah", "pallanguzhi", "oware"]:
+		var set: Array = kept.get(id, []) if only != "" and id != only else _make(id, games)
 		lines.append('\t"%s": [' % id)
 		for p: Dictionary in set:
 			lines.append("\t\t%s," % JSON.stringify(p, "", true))
@@ -93,6 +99,8 @@ func _as_bottom(s: S.State) -> S.State:
 		v.pits = pits
 		v.stores = PackedInt32Array([s.stores[1], s.stores[0]])
 		v.turn = 0
+	if S._oware(v):
+		v.history = PackedInt64Array([S._key(v)])  # As the puzzle screen sets it up.
 	return v
 
 
@@ -118,9 +126,14 @@ func _consider(s: S.State, found: Dictionary) -> void:
 		for m: int in gains:
 			if gains[m] != best:
 				second = maxi(second, gains[m])
-		if winners.size() == 1 and best >= 4 and best - second >= 3 and P.decided(S.after(s, winners[0]), 0) == 0:
+		var oware := S._oware(s)
+		var least := 3 if oware else 4  # Oware captures come in 2s and 3s.
+		var gap := 2 if oware else 3
+		if winners.size() == 1 and best >= least and best - second >= gap and P.decided(S.after(s, winners[0]), 0) == 0:
 			var chain := _chain_length(s, best)
-			var difficulty := clampi(chain + (1 if best >= 10 else 0), 1, 5)
+			# Oware has no extra turns: what makes it harder is how many pits the chain takes.
+			var steps := _pits_taken(s, winners[0]) if oware else chain
+			var difficulty := clampi(steps + (1 if best >= 10 else 0), 1, 5)
 			found["most"].append(_record(s, "most", chain, best, winners[0], difficulty))
 	# Win the game: only near the end, where it is quick to prove.
 	if P.decided(s, 0) != 0 or s.stores[0] < S.total_seeds(s) / 2 - 14:
@@ -132,6 +145,12 @@ func _consider(s: S.State, found: Dictionary) -> void:
 		var w2 := P.win_moves(s, 2)
 		if w2.size() == 1:
 			found["win2"].append(_record(s, "win", 2, 0, w2[0], 4))
+
+
+## Oware: how many pits a move captures.
+func _pits_taken(s: S.State, m: int) -> int:
+	var steps: Array = S.apply(s, m)[1]
+	return steps.filter(func(st: Array) -> bool: return str(st[0]) == S.CAPTURE).size()
 
 
 ## How many moves the best turn takes (Mancala extra turns make it longer).
