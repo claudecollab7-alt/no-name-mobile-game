@@ -7,13 +7,24 @@ extends SceneTree
 const S := preload("res://games/sowing/sowing_rules.gd")
 
 
+var _only := ""  ## --game=oware runs one game only.
+
+
+## The seed games to run: all three, or the one named with --game=.
+func _games() -> Array:
+	var all := [S.KALAH, S.PALLANGUZHI, S.OWARE]
+	return all if _only == "" else all.filter(func(g: Dictionary) -> bool: return g["id"] == _only)
+
+
 func _init() -> void:
 	var games := 1000
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--games="):
 			games = int(arg.trim_prefix("--games="))
+		elif arg.begins_with("--game="):
+			_only = arg.trim_prefix("--game=")
 	print("game        | players | first wins | second wins | draws | avg moves | longest | safety stops")
-	for game: Dictionary in [S.KALAH, S.PALLANGUZHI]:
+	for game: Dictionary in _games():
 		for kind in ["random", "greedy"]:
 			_run(game, kind, games)
 	quit()

@@ -1,10 +1,19 @@
 extends SceneTree
-## Level ladder and first-move edge for the sowing opponent, plus how deep "hard" sees.
+## Level ladder and first-move edge for the sowing opponent (Kalah, Pallanguzhi, Oware), plus how deep "hard" sees.
 ##   godot --headless --path game -s res://tools/sowing_self_play.gd -- --games=12 --ms=250
 ## Players swap sides and who moves first every game.
 
 const S := preload("res://games/sowing/sowing_rules.gd")
 const AI := preload("res://games/sowing/ai/sowing_opponent.gd")
+
+
+var _only := ""  ## --game=oware runs one game only.
+
+
+## The seed games to run: all three, or the one named with --game=.
+func _games() -> Array:
+	var all := [S.KALAH, S.PALLANGUZHI, S.OWARE]
+	return all if _only == "" else all.filter(func(g: Dictionary) -> bool: return g["id"] == _only)
 
 
 func _init() -> void:
@@ -15,7 +24,9 @@ func _init() -> void:
 			games = int(arg.trim_prefix("--games="))
 		elif arg.begins_with("--ms="):
 			ms = int(arg.trim_prefix("--ms="))
-	for game: Dictionary in [S.KALAH, S.PALLANGUZHI]:
+		elif arg.begins_with("--game="):
+			_only = arg.trim_prefix("--game=")
+	for game: Dictionary in _games():
 		for cap in [1200, 700]:
 			var ai := AI.new(11)  # Fresh each time: a remembered search would look instant.
 			var t0 := Time.get_ticks_msec()

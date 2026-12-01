@@ -1,6 +1,6 @@
 class_name SowingOpponent
 extends RefCounted
-## Computer opponent for the pits-and-seeds games (Kalah, Pallanguzhi), built like the
+## Computer opponent for the pits-and-seeds games (Kalah, Pallanguzhi, Oware), built like the
 ## Tiger & Goat one: iterative deepening negamax with alpha-beta pruning, a position
 ## table, and levels that differ in depth, time and how often they slip.
 ##
@@ -19,6 +19,9 @@ const WEIGHTS := {
 	"store": 100,  ## each seed already won (in your store or pile)
 	"side": 25,  ## each seed on your side of the board (yours if the game ends now)
 }
+## Oware: seeds on your side are also seeds the opponent can capture, so they count for
+## less. Side 10 beat side 25 by 22 to 11 in 34 depth-6 games; 15 broke even, 0 lost 2 to 8.
+const OWARE_WEIGHTS := {"store": 100, "side": 10}
 
 const LEVELS := {
 	"easy": {"depth": 2, "time_ms": 300, "slip": 0.35, "slip_rank": 3},
@@ -26,6 +29,7 @@ const LEVELS := {
 	"hard": {"depth": 64, "time_ms": 1200, "slip": 0.0, "slip_rank": 1},
 }
 
+var weights := {}  ## Empty: each game's own; self-play may try others.
 var nodes := 0
 var depth_reached := 0
 var _deadline := 0
@@ -169,8 +173,11 @@ func _negamax(s: S.State, depth: int, alpha: int, beta: int, ply: int) -> int:
 ## Static score for the player to move.
 func evaluate(s: S.State) -> int:
 	var me := s.turn
-	return ((s.stores[me] - s.stores[1 - me]) * WEIGHTS["store"]
-		+ (S.side_total(s, me) - S.side_total(s, 1 - me)) * WEIGHTS["side"])
+	var w: Dictionary = weights
+	if w.is_empty():
+		w = OWARE_WEIGHTS if str(s.game["id"]) == "oware" else WEIGHTS
+	return ((s.stores[me] - s.stores[1 - me]) * int(w["store"])
+		+ (S.side_total(s, me) - S.side_total(s, 1 - me)) * int(w["side"]))
 
 
 func _key(s: S.State) -> int:

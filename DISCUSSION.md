@@ -2160,6 +2160,13 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 
 **Settled in the plan, open to change:** the same board and seeds as Mancala and Pallanguzhi (captured seeds in a pile beside each player, like Pallanguzhi); who moves first chosen as in the other seed games; Easy, Medium and Hard from the sowing computer, checked by a ladder; online on the seed games' rooms; four short lessons (sowing and the skipped pit, capturing 2s and 3s, a chain capture, feeding); puzzles proven as the other seed games' are.
 
+### Computer built (2026-12-01)
+
+- **The sowing computer** (`games/sowing/ai/sowing_opponent.gd`) already searched with whatever rules the game carries, so it plays Oware's skipped pit, chains, grand slams, feeding and repeats as they are. Easy, Medium and Hard are the same as for Mancala and Pallanguzhi (depth 2 with frequent slips, depth 5 with a few, as deep as 1.2 seconds allows). Hard sees 8 moves ahead from the start.
+- **Its own scoring:** in Kalah the seeds on your side are nearly yours, but in Oware they are also what the opponent captures, so they count for less: 10 points a seed instead of 25 (a won seed is 100). In depth-6 games, 10 beat 25 by 22 to 11 over 34 games; 15 broke even; counting them not at all lost 2 to 8. Mancala and Pallanguzhi keep their tuned scoring.
+- **Ladder** (`tools/sowing_self_play.gd -- --game=oware`, 12 games each, sides and first move swapped): Easy 0, Medium 12; Medium 0, Hard 12; Hard against Hard 5 to 6 with 1 draw, the first player winning 5 of 12, so no first-move edge. `tools/sowing_stats.gd` also takes `--game=`: random games last about 100 moves, greedy ones 40, with about 5% draws.
+- **Tests (3 new, in the sowing opponent tests):** taking the chain capture that wins, feeding an empty row at every level, and Oware's lighter count of seeds on your side; the legal-move and beats-a-random-player tests now cover Oware too.
+
 ### Board built (2026-12-01)
 
 - **The same tray and seeds** as Mancala and Pallanguzhi (`games/sowing/board/sowing_board_view.gd`): six pits a side, and the captured seeds in a pile on the meadow beside each player's side of the tray, as in Pallanguzhi, with the count beside it. The board already sowed and captured from the rules' steps, so the skipped pit on a full lap and chain captures (one pit after another flying to the pile) needed nothing new.
@@ -2203,6 +2210,7 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 37: Oware computer built (its own lighter count of seeds on your side; ladder Easy 0–12 Medium, Medium 0–12 Hard; 3 tests).
 - **2026-12-01** — Section 37: Oware board built (piles beside the tray, the grand slam glowing on the pits it would take, a pause on a repeat; 6 tests, pictures in docs/game10).
 - **2026-12-01** — Section 37: Oware rules built on the sowing engine (skipped pit, chain captures, grand slam, feeding, repeats; 14 tests).
 - **2026-12-01** — Section 37: Game 10 is Oware (D101–D104): standard rules, a grand slam captures nothing, a repeated position ends the game. Counts of games built corrected in sections 35 and 36 (ten and eleven, not eight and nine).
