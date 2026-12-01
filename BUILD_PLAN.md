@@ -582,7 +582,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G10.2 Board (2026-12-01: six pits a side with piles beside the tray; grand slam glow, repeat pause; pictures in `docs/game10`; 6 tests)
 - [x] G10.3 Computer (2026-12-01: the sowing computer with Oware's own scoring, side seeds 10 not 25; ladder Easy 0–12 Medium, Medium 0–12 Hard, Hard vs Hard 5–6–1; 3 tests)
 - [x] G10.4 In the app (2026-12-01: third seed card; page, play, result and records on the seed screens; grand slam and feeding hints; the result explains a repeat or a stuck game; lessons and online hidden until built; 8 tests)
-- [ ] G10.5 Online on the seed games' rooms and screens
+- [x] G10.5 Online on the seed games' rooms and screens (2026-12-01: lobby rooms and quick match on Oware's rules; endings "repeat" and "stuck" explained on the result; Play online on the page; 8 tests)
 - [ ] G10.6 Lessons (four)
 - [ ] G10.7 Puzzles, proven as the other seed games'
 
@@ -609,6 +609,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-01 | Game 10 online | Oware rooms and quick match on the seed games' lobby, started on Oware's own rules and checked move by move (feeding too); history sent with the state so a repeat is agreed; reasons "repeat" and "stuck" shown on the result like offline; Play online on the page; 8 tests, 529 pass | G10.6 lessons next |
 | 2026-12-01 | Game 10 in the app | Oware's home card beside Mancala and Pallanguzhi; the seed screens with Oware's rules card; hints for a grand slam and an empty row to feed; the result explains a repeat or a stuck game; own record and profile line; lessons and online left off the page until built; a skipped move now still reports its grand slam, repeat and sweep; 8 tests, 521 pass | G10.5 online next |
 | 2026-12-01 | Game 10 computer | The sowing computer plays Oware as is; Oware scores seeds on your side at 10 (not 25), which beat 25 by 22–11 in 34 depth-6 games; ladder Easy 0–12 Medium, Medium 0–12 Hard, Hard vs Hard 5–6 with 1 draw, Hard depth 8 at the start; self-play and stats tools take `--game=`; 3 tests, 513 pass | G10.4 in the app next |
 | 2026-12-01 | Game 10 board | Oware on the sowing board: piles beside the tray as in Pallanguzhi; a grand slam rings the pits it would have taken and takes nothing (`grand`); a repeat pauses before the sweep (`repeat`); pits that can't feed refused; shot tool draws all three seed games; 6 tests, 510 pass | G10.3 computer next |

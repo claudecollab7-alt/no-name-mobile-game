@@ -404,7 +404,11 @@ func _finish_online(msg: Dictionary) -> void:
 	r.set("me", me)
 	r.set("opponent", opponent)
 	r.set("winner", winner)
-	r.set("reason", str(msg.get("reason", "")))
+	var reason := str(msg.get("reason", ""))
+	if reason in ["repeat", "stuck"]:  # Oware: each side kept its own seeds.
+		r.set("ending", reason)
+		reason = "seeds"
+	r.set("reason", reason)
 	app.push.call_deferred(r)
 
 

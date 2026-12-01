@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Oware in the app (BUILD_PLAN.md G10.4, DISCUSSION.md section 37): the home card, the
-## game page (no lessons or online until they're built), pass and play to the result,
+## game page (no lessons until they're built), pass and play to the result,
 ## the hints for a grand slam and for feeding, and a repeated position explained on the
 ## result and counted in the record.
 
@@ -60,14 +60,14 @@ func test_the_home_screen_has_an_oware_card_beside_the_other_seed_games() -> voi
 		assert_bool(texts.has(title)).override_failure_message(title).is_true()
 
 
-func test_the_page_leaves_out_lessons_and_online_until_they_are_built() -> void:
+func test_the_page_leaves_out_lessons_until_they_are_built() -> void:
 	app.push(SowingGamePage.create("oware"))
 	await _frames(2)
 	var texts := _texts(_top())
 	assert_bool(texts.has("Oware")).is_true()
 	assert_bool(texts.has("Pass and play")).is_true()
 	assert_bool(texts.has("Learn to play")).is_false()
-	assert_bool(texts.has("Play online")).is_false()
+	assert_bool(texts.has("Play online")).is_true()  # Since G10.5.
 	app.pop()
 	app.push(SowingGamePage.create("kalah"))  # Mancala keeps both.
 	await _frames(2)

@@ -2160,6 +2160,13 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 
 **Settled in the plan, open to change:** the same board and seeds as Mancala and Pallanguzhi (captured seeds in a pile beside each player, like Pallanguzhi); who moves first chosen as in the other seed games; Easy, Medium and Hard from the sowing computer, checked by a ladder; online on the seed games' rooms; four short lessons (sowing and the skipped pit, capturing 2s and 3s, a chain capture, feeding); puzzles proven as the other seed games' are.
 
+### Online built (2026-12-01)
+
+- **Rooms:** the seed games' lobby takes "oware" (private rooms by code and quick match, which pairs Oware only with Oware). The server starts each room on Oware's own rules (`S.config_for(game)`, which also fixed the old two-way Kalah-or-Pallanguzhi choice) and checks every move, so a pit that can't feed an empty row is refused there too. The positions seen since the last capture travel with the state, so both phones and the server agree when a position comes round again.
+- **Endings:** a game won by captures ends with reason "seeds", as in the other seed games. One that ends on a repeated position ends with "repeat", and one where no move can feed the empty row ends with "stuck"; in both each player keeps the seeds on their side. The phone turns those into the same result lines as offline ("The same position came round again…", "No move could give the empty row seeds…").
+- **Screens:** Oware's page now shows Play online; it uses the seed games' online, waiting, play and result screens as they are (who starts is decided for you and swaps on a rematch). Lessons stay off the page until G10.6.
+- **Tests (8 new):** an Oware room starts with four seeds in twelve pits and sends its history; quick match keeps Oware apart; the server refuses a pit that can't feed; a repeat ends with "repeat", a stuck game with "stuck" and a capture win with "seeds"; random games over the lobby all end; and a room through the real screens plays on the Oware board, with a stuck ending explained on the result and counted as a loss.
+
 ### In the app (2026-12-01)
 
 - **Home:** a third seed card, Oware ("Capture 2s and 3s"), beside Mancala and Pallanguzhi; three across still read well at phone width.
@@ -2221,6 +2228,7 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-01** — Section 37: Oware online (lobby rooms on Oware's rules, reasons "repeat" and "stuck" explained on the result, Play online on the page; 8 tests).
 - **2026-12-01** — Section 37: Oware in the app (home card, page without lessons and online for now, grand slam and feeding hints, the result explaining a repeat or a stuck game, records; 8 tests).
 - **2026-12-01** — Section 37: Oware computer built (its own lighter count of seeds on your side; ladder Easy 0–12 Medium, Medium 0–12 Hard; 3 tests).
 - **2026-12-01** — Section 37: Oware board built (piles beside the tray, the grand slam glowing on the pits it would take, a pause on a repeat; 6 tests, pictures in docs/game10).

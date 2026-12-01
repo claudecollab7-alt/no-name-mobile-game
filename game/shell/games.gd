@@ -38,7 +38,6 @@ const SOWING := {
 		"short": "Capture 2s and 3s",
 		"about": "West Africa's great seed game, played from Ghana to the Caribbean. Sow round twelve pits and capture wherever your last seed makes 2 or 3 on your opponent's side.",
 		"lessons": false,  # Until G10.6.
-		"online": false,  # Until G10.5.
 		"rules": [
 			["Sow", "Pick up all the seeds in one of your pits and drop them one by one into the next pits, going anticlockwise. With 12 or more, skip the pit you started from."],
 			["Capture", "If your last seed lands on your opponent's side and makes 2 or 3, take them. Also take the pits just before it on their side, as long as each has 2 or 3."],

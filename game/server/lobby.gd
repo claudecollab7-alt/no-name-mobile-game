@@ -11,7 +11,7 @@ extends RefCounted
 ## phone by offering the computer after 20 seconds (D5).
 ##
 ## Several games share the lobby: each room plays one game ("aadupuli", "baghchal",
-## "kalah", "pallanguzhi", "fourinrow", "reversi", "checkers" (English rules) or
+## "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers" (English rules) or
 ## "checkers_intl" (International); old clients send none and get Tiger & Goat).
 ## Sides are "tigers" and "goats" in the tiger games (Tiger & Goat, Bagh-Chal), "first"
 ## and "second" in the others (who moves first; a rematch swaps them, so the start
@@ -19,7 +19,9 @@ extends RefCounted
 ## move passes at once: the server plays the pass for them (a "moved" with m = PASS).
 ## A Checkers move is its path, a list of squares ([from, landing, landing...]); every
 ## other game's move is a number. Each Checkers rule set is its own game here, so quick
-## match never pairs English with International.
+## match never pairs English with International. An Oware game that ends on a repeated
+## position, or with no move that can feed an empty row, ends with reason "repeat" or
+## "stuck" (each side keeps its own seeds) instead of "seeds".
 ##
 ## The race games, Ludo ("ludo"), Snakes and Ladders ("snakes", with Paramapadham as its
 ## second board) and Dayakattam ("dayakattam"), seat two to four with dice rolled here: their rooms live in
@@ -31,7 +33,7 @@ const F := preload("res://games/fourinrow/four_rules.gd")
 const V := preload("res://games/reversi/reversi_rules.gd")
 const K := preload("res://games/checkers/checkers_rules.gd")
 const Race := preload("res://server/race_lobby.gd")
-const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "fourinrow", "reversi", "checkers", "checkers_intl", "ludo", "snakes", "dayakattam"]
+const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "ludo", "snakes", "dayakattam"]
 const CHECKERS_GAMES := ["checkers", "checkers_intl"]
 const TIGER_GAMES := ["aadupuli", "baghchal"]  ## Played on the tiger rules, each on its own board.
 
@@ -378,7 +380,9 @@ func _apply(room: Dictionary, m: Variant, by: int, now: int) -> void:
 	elif room["game"] == "reversi":
 		room["state"] = V.after(room["state"], m)
 	else:
-		room["state"] = S.after(room["state"], m)
+		var played: Array = S.apply(room["state"], m, false)
+		room["state"] = played[0]
+		room["ending"] = _oware_ending(played[1]) if room["game"] == "oware" else ""
 	room["deadline"] = now + TURN_MS
 	for p: int in room["players"]:
 		_send(p, {"t": "moved", "m": m, "by": room["sides"][by], "turn_ms": TURN_MS, "state": _dict(room)})
@@ -506,7 +510,7 @@ func _new_state(game: String) -> Variant:
 		return V.new_game()
 	if game in CHECKERS_GAMES:
 		return K.new_game(K.INTERNATIONAL if game == "checkers_intl" else K.ENGLISH)
-	return S.new_game(S.KALAH if game == "kalah" else S.PALLANGUZHI, 0)
+	return S.new_game(S.config_for(game), 0)
 
 
 func _turn_side(room: Dictionary) -> String:
@@ -577,11 +581,26 @@ func _outcome(room: Dictionary) -> Array:
 			V.DRAW:
 				return ["draw", "discs"]
 		return []
+	var why := str(room.get("ending", ""))
+	if why == "":
+		why = "seeds"
 	match S.result(room["state"]):
 		S.WIN_0:
-			return ["first", "seeds"]
+			return ["first", why]
 		S.WIN_1:
-			return ["second", "seeds"]
+			return ["second", why]
 		S.DRAW:
-			return ["draw", "seeds"]
+			return ["draw", why]
 	return []
+
+
+## How an Oware move ended the game when not by captures: "repeat" when it brought back
+## an earlier position, "stuck" when no move could then feed the empty row (the only
+## other time Oware sends each side's seeds home), else "".
+func _oware_ending(steps: Array) -> String:
+	var swept := false
+	for st: Array in steps:
+		if str(st[0]) == S.REPEAT:
+			return "repeat"
+		swept = swept or str(st[0]) == S.SWEEP
+	return "stuck" if swept else ""
