@@ -2264,6 +2264,24 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - five short lessons (placing, making a mill, taking a piece, moving, flying);
 - puzzles of two kinds, each with one proven first move: make a mill now, and win within a few moves.
 
+### Rules built (2026-12-03)
+
+- **Its own file** (`games/morris/morris_rules.gd`): the 24 points numbered in reading order on a 7 × 7 grid, the 16 mills, and the 32 lines worked out from them.
+- **A whole turn is one move:** where the piece comes from (or "none" when placing), where it goes, and the piece it takes (or none), packed into one number. A move that makes a mill is listed once for each piece it may take. Mill and capture can't come apart, and online a turn is one message.
+- **What may be taken:** a piece in a mill is safe unless all the opponent's pieces are in mills. Two mills made at once still take one piece (D107). Moving a piece out of a mill and back makes a mill again. A piece that slides along the line it would complete makes no mill.
+- **Flying (D106):** only once all nine are placed and three are left.
+- **The end:** a player down to two pieces (on the board and in hand) loses, and so does one who can't move. A player still placing can't be blocked. The same position for the third time is a draw, and so are 50 moves each without a piece taken. Taking a piece clears both counts, since nothing from before can come back.
+- **Saving:** the positions seen travel with the game as text, so a saved or online game still spots a repeat.
+- **How games go:** random play lasts about 77 moves, and players who always take when they can about 41. Almost all of these games end with a player down to two pieces.
+- **Tests (20):**
+  - the start, the board's lines and mills, and the move numbers;
+  - a mill by placing, the mill protection, two mills taking one, and moving along lines;
+  - no moving while still placing, mills by moving and by moving back, and a slide along the line making no mill;
+  - flying at three but not with pieces in hand;
+  - losing on two pieces, losing when blocked, and never blocked while placing;
+  - both draws, and a capture clearing their counts;
+  - saving with the history, and 120 random games that all end with a reason.
+
 ### Plan (BUILD_PLAN.md, Game 11)
 
 - **Rules** in their own file, with tests (and the edge cases: a mill made by placing, pieces in mills safe unless all are, two mills at once, flying, no move, the draws).
@@ -2292,6 +2310,7 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-03** — Section 38: Nine Men's Morris rules built (a whole turn as one move, mills and what they may take, flying, both losses and both draws; 20 tests).
 - **2026-12-03** — Section 38: Game 11 is Nine Men's Morris (D105–D108): the common modern rules, flying at three pieces, one piece for two mills made at once.
 - **2026-12-01** — Section 37: Oware puzzles built (110, proven; the others' puzzles kept as they were). Oware is complete (12 of 17).
 - **2026-12-01** — Section 37: Oware lessons (four on the real board: the skipped pit, 2s and 3s, a chain, feeding; offered once on first play; 2 new tests).
