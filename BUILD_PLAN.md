@@ -586,6 +586,17 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G10.6 Lessons (four) (2026-12-01: the skipped pit, capturing 2s and 3s, a chain capture, feeding; Learn to play and the rules card's tutorial button back on; offered once on first play)
 - [x] G10.7 Puzzles, proven as the other seed games' (2026-12-01: 110 from 400 self-play games; 60 most seeds, 25 win in one, 25 win in two; difficulty by pits taken; Mancala and Pallanguzhi puzzles kept as they were)
 
+### Game 11 — Nine Men's Morris
+
+- [x] G11.0 Rules decided (2026-12-03: DISCUSSION.md section 38, D105–D108)
+- [ ] G11.1 Rules: placing, moving, flying, mills, taking, wins and draws, with tests
+- [ ] G11.2 Board: the three squares, pieces placed, moved, flown and taken, mills lighting up
+- [ ] G11.3 Computer: Easy, Medium and Hard, checked by a ladder
+- [ ] G11.4 In the app: home card, game page, play, result, records
+- [ ] G11.5 Online on the shared rooms and screens
+- [ ] G11.6 Lessons (five)
+- [ ] G11.7 Puzzles: make a mill, win within a few moves, each proven
+
 ### Phases 6 and 7 — closed test and release
 
 - [ ] 6.1 Release build
@@ -609,6 +620,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-03 | Game 11 planned | Nine Men's Morris chosen (D105); flying at three pieces (D106); two mills at once take one piece (D107); the common modern rules (D108); draws on a third repeat or 50 moves each without a capture; G11.1 to G11.7 planned | G11.1 rules next |
 | 2026-12-01 | Game 10 puzzles | 110 Oware puzzles (60 most seeds this turn, 25 win in one, 25 win in two), each with one proven first move; difficulty by how many pits the chain takes; repeat history set the same in the generator and on the screen; generator `--only=` keeps the other games' puzzles and ids; Puzzles card; pictures; seed puzzle tests widened to Oware, 531 pass. Oware complete (12 of 17) | Choose game 11 |
 | 2026-12-01 | Game 10 lessons | Four Oware lessons on the real board (the skipped pit, 2s and 3s, a chain capture, feeding), each accepting only its teaching pit; Learn to play, the tutorial button and the first-play offer turned on; 2 new tests and the seed lesson tests widened to Oware, 531 (a Dayakattam timing check needed a rerun under load) pass | G10.7 puzzles next |
 | 2026-12-01 | Game 10 online | Oware rooms and quick match on the seed games' lobby, started on Oware's own rules and checked move by move (feeding too); history sent with the state so a repeat is agreed; reasons "repeat" and "stuck" shown on the result like offline; Play online on the page; 8 tests, 529 pass | G10.6 lessons next |

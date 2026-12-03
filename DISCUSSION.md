@@ -2231,6 +2231,48 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 
 ---
 
+## 38. Game 11: Nine Men's Morris
+
+Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still played, known across Europe as Mill and in India as Navakankari or Daadi. It is the first of the "popular" column left on the launch list, and it belongs to the points-and-lines family (section 27) with Tiger & Goat and Bagh-Chal: pieces placed on points, then moved along lines. Its rules are new (mills instead of jumps), so it gets its own rules file, but it reuses the way those games draw points, lines and pieces, place pieces before moving them, and run their screens and online rooms. Of the five games left it is the cheapest and best understood, and a strong computer for it is well known. Thirteen of the 17 launch games will then be built.
+
+### The rules (the common modern form)
+
+- **Board:** three squares one inside another, joined at the middle of each side: 24 points. Each player has nine pieces, light and dark.
+- **Placing:** players take turns placing one piece on any empty point until all eighteen are on the board.
+- **Moving:** then players take turns moving one piece along a line to the next empty point.
+- **Mills:** three of your pieces in a row along a line is a mill. Each time you make one, by placing or by moving, you take one of your opponent's pieces off the board. You can't take a piece that's in a mill unless all their pieces are in mills. A piece taken is out of the game.
+- **Flying (D106):** a player down to three pieces may move a piece to any empty point.
+- **Two mills at once (D107):** one move that makes two mills still takes only one piece.
+- **Winning:** a player wins when the opponent is down to two pieces, or can't move on their turn.
+- **Draws (settled in the plan):** the same position for the third time with the same player to move, or 50 moves by each player without a piece taken.
+
+### Decisions
+
+| # | Decision | Date |
+|---|---|---|
+| D105 | **Game 11 is Nine Men's Morris**, its own card, in the points-and-lines family with Tiger & Goat and Bagh-Chal | 2026-12-03 |
+| D106 | **A player with three pieces may fly** to any empty point | 2026-12-03 |
+| D107 | **Two mills made by one move take one piece** | 2026-12-03 |
+| D108 | **The common modern rules above**: 24 points, nine pieces each, placing then moving, mills take one piece, pieces in a mill safe unless all are, two pieces or no move loses | 2026-12-03 |
+
+**Settled in the plan, open to change:**
+
+- the draw rules above;
+- who moves first chosen as in the other two-player games (you pick, or it alternates);
+- Easy, Medium and Hard from a new search computer, checked by a ladder;
+- online on the shared rooms, with first and second as the sides;
+- five short lessons (placing, making a mill, taking a piece, moving, flying);
+- puzzles of two kinds, each with one proven first move: make a mill now, and win within a few moves.
+
+### Plan (BUILD_PLAN.md, Game 11)
+
+- **Rules** in their own file, with tests (and the edge cases: a mill made by placing, pieces in mills safe unless all are, two mills at once, flying, no move, the draws).
+- **Board:** the three squares drawn the way the tiger games draw points and lines; pieces placed, moved, flown and taken; a mill lights up; pictures.
+- **Computer:** a search with Easy, Medium and Hard; ladder.
+- **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
+
+---
+
 ## Change log
 
 - **2026-11-14** — Document created from the first discussion.
@@ -2250,6 +2292,7 @@ Decided 2026-12-01. Oware is West Africa's great sowing game, played across Ghan
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-03** — Section 38: Game 11 is Nine Men's Morris (D105–D108): the common modern rules, flying at three pieces, one piece for two mills made at once.
 - **2026-12-01** — Section 37: Oware puzzles built (110, proven; the others' puzzles kept as they were). Oware is complete (12 of 17).
 - **2026-12-01** — Section 37: Oware lessons (four on the real board: the skipped pit, 2s and 3s, a chain, feeding; offered once on first play; 2 new tests).
 - **2026-12-01** — Section 37: Oware online (lobby rooms on Oware's rules, reasons "repeat" and "stuck" explained on the result, Play online on the page; 8 tests).
