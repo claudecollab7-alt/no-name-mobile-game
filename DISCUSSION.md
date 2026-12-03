@@ -2264,6 +2264,38 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - five short lessons (placing, making a mill, taking a piece, moving, flying);
 - puzzles of two kinds, each with one proven first move: make a mill now, and win within a few moves.
 
+### Computer built (2026-12-04)
+
+- **How it searches** (`games/morris/ai/morris_opponent.gd`): built like the other games' computers. It looks ahead move by move with alpha-beta pruning and remembers positions it has already scored. It plays whole moves (place or move, plus the stone taken) using the same move numbers as the rules, on its own board, and the tests check that it finds exactly the rules' moves.
+- **Looking further after mills:** when the look-ahead stops, it keeps going while the side to move can make a mill, so it never misjudges a mill about to be made. Without this, Hard (about six moves deep) was no better than Medium: Hard won 4 and Medium 5, with 3 draws.
+- **Scoring:**
+  - stones left: 100 each;
+  - mills standing: 25;
+  - lines with two of a player's stones and the third point open: 18;
+  - moves along the lines once placing is over: 4 each;
+  - a stone that can't move: minus 8.
+  - Matched three-move searches showed that moves along the lines matter (without them it lost 5–16); the other weights made no clear difference.
+- **Two touches for people:**
+  - A stone taken now counts 20 more than the same stone later, since the opponent would get a move to protect it, and people expect the computer to take.
+  - The computer sees the game's earlier positions: a move that would repeat one for the third time counts as a draw, and when ahead it avoids repeating at all, so it presses on instead of shuffling into a draw. Repeat draws had been common in testing.
+- **Levels:**
+  - Easy looks one move ahead and slips often;
+  - Medium looks three ahead and slips now and then;
+  - Hard looks as far as it can in 1.2 seconds (five to six moves) and doesn't slip.
+- **Ladder** (`tools/morris_ladder.gd`):
+  - Easy beat a player that takes whenever it can 20–0.
+  - Medium beat Easy 20–0.
+  - Hard beat Medium 10–1 with 1 draw.
+  - Medium sometimes boxes the opponent in before taking a stone it could take now, since taking leaves them three stones that fly; Hard takes at once.
+- **Tests (7):**
+  - its moves match the rules' in 300 positions, including flying;
+  - every move is taken back exactly;
+  - Hard takes a stone when it can make a mill;
+  - Medium and Hard block a mill while placing;
+  - every level finishes a won game;
+  - Hard traps a player with one way out;
+  - every level answers legally and in time, and with no move it answers none.
+
 ### Board built (2026-12-03)
 
 - **The look** (`games/morris/board/morris_board_view.gd`): a square wooden board lying in the meadow, the same frame as Checkers, with a pale maple surface.
@@ -2339,6 +2371,7 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-04** — Section 38: Nine Men's Morris computer built (look-ahead that follows mills, the game's history to avoid shuffling; ladder Easy 20–0 greedy, Medium 20–0 Easy, Hard 10–1–1 Medium; 7 tests).
 - **2026-12-03** — Section 38: Nine Men's Morris board built (wooden board with inlaid lines, river stones, rows of stones to place, mills glowing and the stones to take ringed; 10 tests).
 - **2026-12-03** — Section 38: Nine Men's Morris rules built (a whole turn as one move, mills and what they may take, flying, both losses and both draws; 20 tests).
 - **2026-12-03** — Section 38: Game 11 is Nine Men's Morris (D105–D108): the common modern rules, flying at three pieces, one piece for two mills made at once.
