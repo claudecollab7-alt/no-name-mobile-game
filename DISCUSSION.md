@@ -2264,6 +2264,35 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - five short lessons (placing, making a mill, taking a piece, moving, flying);
 - puzzles of two kinds, each with one proven first move: make a mill now, and win within a few moves.
 
+### Board built (2026-12-03)
+
+- **The look** (`games/morris/board/morris_board_view.gd`): a square wooden board lying in the meadow, the same frame as Checkers, with a pale maple surface.
+  - The three squares and the lines joining them are inlaid in dark wood, with a small hollow at each point.
+  - The pieces are smooth river stones, light for the player who moves first and dark for the other.
+- **Stones still to place** lie in a row beside each player's side of the board, yours at the bottom. Each one comes over from the row when placed, so you can always see how many are left.
+- **Playing:**
+  - While placing, tap an empty point.
+  - Once all are placed, tap one of your stones, then where it goes. Movable stones glow, then their targets do; with three left, every empty point does.
+  - Tap the picked stone to put it back, or tap another of yours to pick that one instead.
+- **A mill:** the line glows warm gold and the stones you may take are ringed red; tap one to take it. A stone in a mill isn't ringed unless all theirs are in mills. Tapping your new stone takes the move back, since nothing is played until you choose what to take. The mill and its capture still go to the server or the computer as one move.
+- **Animation:**
+  - A placed stone arcs over from the row, a moved one slides along its line, and a flying one lifts and flies.
+  - When a mill forms it glows for a moment, then the taken stone lifts away.
+  - The last move is marked: a faint dot where it came from and a gold ring where it went.
+  - Tapping during a move skips to its end, and a skipped move still reports its mill and capture.
+- **Also:** `MorrisPreview` for the home card and game page; a picture tool (`tools/shot_morris.tscn`); pictures in `docs/game11` (the start, placing, choosing what to take, a mill taking a stone, a stone picked up, flying).
+- **Tests (10):**
+  - the points, the square shape and both rows;
+  - placing by tap;
+  - a mill waiting for its take, refusing a stone in a mill, then taking;
+  - putting a placed stone back;
+  - picking, putting back, switching and moving;
+  - flying anywhere;
+  - a move from elsewhere, and a skip reporting its mill and capture;
+  - a lesson's limited moves;
+  - the end;
+  - the preview.
+
 ### Rules built (2026-12-03)
 
 - **Its own file** (`games/morris/morris_rules.gd`): the 24 points numbered in reading order on a 7 × 7 grid, the 16 mills, and the 32 lines worked out from them.
@@ -2310,6 +2339,7 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-03** — Section 38: Nine Men's Morris board built (wooden board with inlaid lines, river stones, rows of stones to place, mills glowing and the stones to take ringed; 10 tests).
 - **2026-12-03** — Section 38: Nine Men's Morris rules built (a whole turn as one move, mills and what they may take, flying, both losses and both draws; 20 tests).
 - **2026-12-03** — Section 38: Game 11 is Nine Men's Morris (D105–D108): the common modern rules, flying at three pieces, one piece for two mills made at once.
 - **2026-12-01** — Section 37: Oware puzzles built (110, proven; the others' puzzles kept as they were). Oware is complete (12 of 17).

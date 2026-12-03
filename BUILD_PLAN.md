@@ -590,7 +590,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 
 - [x] G11.0 Rules decided (2026-12-03: DISCUSSION.md section 38, D105–D108)
 - [x] G11.1 Rules (2026-12-03: `games/morris/morris_rules.gd`; a whole turn as one move (from, to, take); mills, protection, one piece for two mills, flying at three, losing on two pieces or no move, draws on a third repeat or 50 moves each; 20 tests)
-- [ ] G11.2 Board: the three squares, pieces placed, moved, flown and taken, mills lighting up
+- [x] G11.2 Board (2026-12-03: `games/morris/board/morris_board_view.gd` and a preview; wooden board with inlaid lines, river stones, rows of stones to place; a mill glows and the stones to take are ringed; place, slide, fly and lift animations; pictures in `docs/game11`; 10 tests)
 - [ ] G11.3 Computer: Easy, Medium and Hard, checked by a ladder
 - [ ] G11.4 In the app: home card, game page, play, result, records
 - [ ] G11.5 Online on the shared rooms and screens
@@ -620,6 +620,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-03 | Game 11 board | Morris board: wooden frame and maple surface with the squares inlaid, river stones (light first), each player's stones to place in a row by their side; tap to place, pick then point to move, any point when flying; a mill glows gold and the takeable stones ring red, tap to take or tap your stone to take the move back; arcs, slides, flights and lifts; a skipped move still reports its mill and capture; preview; picture tool and pictures; 10 tests, 561 pass | G11.3 computer next |
 | 2026-12-03 | Game 11 rules | Nine Men's Morris rules in their own file: 24 points, 16 mills, lines from the mills; a turn is one number (from, to, take), a mill listed once per piece it may take; mill protection, two mills take one, flying only with all placed and three left; lose on two pieces or no move (never blocked while placing); draws on a third repeat or 50 moves each, cleared by a capture; history saved as text; random games about 77 moves; 20 tests, 551 pass | G11.2 board next |
 | 2026-12-03 | Game 11 planned | Nine Men's Morris chosen (D105); flying at three pieces (D106); two mills at once take one piece (D107); the common modern rules (D108); draws on a third repeat or 50 moves each without a capture; G11.1 to G11.7 planned | G11.1 rules next |
 | 2026-12-01 | Game 10 puzzles | 110 Oware puzzles (60 most seeds this turn, 25 win in one, 25 win in two), each with one proven first move; difficulty by how many pits the chain takes; repeat history set the same in the generator and on the screen; generator `--only=` keeps the other games' puzzles and ids; Puzzles card; pictures; seed puzzle tests widened to Oware, 531 pass. Oware complete (12 of 17) | Choose game 11 |
