@@ -84,6 +84,16 @@ func on_show() -> void:
 	ck.add_child(ckv)
 	_col.add_child(ck)
 
+	var mor := Ui.card(Ui.PANEL, Ui.LINE, 28)
+	var mv := Ui.vbox(14)
+	mv.add_child(Ui.heading("Nine Men's Morris", 36))
+	mv.add_child(_line("Moving first", "%d – %d" % [Store.game_stat("morris", "first_wins"), Store.game_stat("morris", "first_losses")]))
+	mv.add_child(_line("Moving second", "%d – %d" % [Store.game_stat("morris", "second_wins"), Store.game_stat("morris", "second_losses")]))
+	if Store.game_stat("morris", "draws") > 0:
+		mv.add_child(_line("Drawn", str(Store.game_stat("morris", "draws"))))
+	mor.add_child(mv)
+	_col.add_child(mor)
+
 	var ludo := Ui.card(Ui.PANEL, Ui.LINE, 28)
 	var lv := Ui.vbox(14)
 	lv.add_child(Ui.heading("Ludo", 36))

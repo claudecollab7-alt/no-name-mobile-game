@@ -425,7 +425,10 @@ func _draw() -> void:
 	# The rows of stones still to place.
 	if not compact:
 		for player in 2:
-			for i in state.in_hand[player]:
+			var left: int = state.in_hand[player]
+			if pending >= 0 and _pending_from == M.NONE and player == state.turn:
+				left -= 1  # The stone placed for a mill is already on its point.
+			for i in left:
 				_draw_stone(hand_pos(player, i), player, HAND_R, 1.0)
 	# Stones on the board.
 	var hidden := -1

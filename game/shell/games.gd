@@ -110,6 +110,23 @@ const GRID := {
 			["Draws", "The same position three times, or 50 moves in a row with no capture and no man moved, is a draw."],
 		],
 	},
+	"morris": {
+		"title": "Nine Men's Morris",
+		"line": "Make mills  ·  2 players  ·  about 8 min",
+		"short": "Line up three, take a stone",
+		"about": "One of the oldest board games still played. Place your nine stones, then move them along the lines. Line up three to make a mill and take one of your opponent's stones. Leave them two stones, or no move, to win.",
+		"lessons": false,  # Until G11.6.
+		"online": false,  # Until G11.5.
+		"rules": [
+			["Place", "Take turns placing your nine stones, one at a time, on any empty point."],
+			["Move", "Once all are placed, move one of your stones along a line to the next point, if it is empty."],
+			["Make a mill", "Three of your stones in a row along a line is a mill. Each time you make one, take one of your opponent's stones. Stones in a mill are safe, unless all their stones are in mills."],
+			["Fly", "Down to three stones, you may move a stone to any empty point."],
+			["Winning", "Leave your opponent with two stones, or with no move on their turn."],
+			["Draws", "The same position three times, or 50 moves each with no stone taken, is a draw."],
+			["Moving first", "Light always moves first. Choose who starts before each game."],
+		],
+	},
 }
 
 

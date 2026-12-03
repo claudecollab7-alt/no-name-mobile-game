@@ -2264,6 +2264,25 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - five short lessons (placing, making a mill, taking a piece, moving, flying);
 - puzzles of two kinds, each with one proven first move: make a mill now, and win within a few moves.
 
+### In the app (2026-12-04)
+
+- **Home card:** after Checkers, with the wooden board a few stones in beside the name and "Line up three, take a stone".
+- **Game page** (`shell/screens/morris_game_page.gd`):
+  - what it is, the rules card, and the play options as in Reversi: against the computer (Easy, Medium, Hard) or pass and play;
+  - against the computer you play first, second or by coin toss; light always moves first;
+  - the lessons, puzzles and online cards appear once G11.5 to G11.7 build them, and so does the "Try the tutorial" button on the rules card.
+- **Play screen** (`shell/screens/morris_play_screen.gd`):
+  - your panel at the bottom, the opponent's on top, each with the stones they have left; your row of stones to place is at the bottom too;
+  - the hint follows the game: "Tap an empty point to place a stone", "Tap a glowing stone, then the point it moves to", and with three stones "Three stones left, so you can fly";
+  - when your move makes a mill, the hint says "A mill! Tap one of the computer's stones to take it", and tapping your stone again puts it back;
+  - when the other side takes one of yours, the hint starts "The computer made a mill and took a stone";
+  - the computer thinks on its own thread, as in the other games; Undo takes back your last move and the computer's reply.
+- **Result** (`shell/screens/morris_result_screen.gd`): who won and why in one line: down to two stones, no move, the same position a third time, or 50 moves each with no stone taken. Against the computer: play again, or switch to moving first or second.
+- **Records:** wins and losses kept by seat, as for Reversi, with a Nine Men's Morris card on the profile.
+- **Fix to the board:** while a placed stone waits for its take, the row beside the board no longer shows it as still to place.
+- **Tests (9):** the home card and page; moving first and undo; moving second; the coin toss; a mill, putting the stone back, the take and the win in pass and play; the computer's capture told; a whole game against Easy recorded by seat; every ending's line; the rules card and the profile.
+- Pictures: `docs/game11/morris_app_*.png`.
+
 ### Computer built (2026-12-04)
 
 - **How it searches** (`games/morris/ai/morris_opponent.gd`): built like the other games' computers. It looks ahead move by move with alpha-beta pruning and remembers positions it has already scored. It plays whole moves (place or move, plus the stone taken) using the same move numbers as the rules, on its own board, and the tests check that it finds exactly the rules' moves.
@@ -2371,6 +2390,7 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-04** — Section 38: Nine Men's Morris in the app (home card, page, play with hints for placing, mills, taking and flying, result with why it ended, records by seat; 9 tests).
 - **2026-12-04** — Section 38: Nine Men's Morris computer built (look-ahead that follows mills, the game's history to avoid shuffling; ladder Easy 20–0 greedy, Medium 20–0 Easy, Hard 10–1–1 Medium; 7 tests).
 - **2026-12-03** — Section 38: Nine Men's Morris board built (wooden board with inlaid lines, river stones, rows of stones to place, mills glowing and the stones to take ringed; 10 tests).
 - **2026-12-03** — Section 38: Nine Men's Morris rules built (a whole turn as one move, mills and what they may take, flying, both losses and both draws; 20 tests).

@@ -48,6 +48,9 @@ func defaults() -> Dictionary:
 			"reversi": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
 				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
+			"morris": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
+				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			# Checkers keeps each rule set apart (D80): "checkers" is English, "checkers_intl" International.
 			"checkers": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
 				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
