@@ -166,6 +166,8 @@ func _on_message(msg: Dictionary) -> void:
 				app.replace(ReversiPlayScreen.create_online(msg))
 			elif game in ["checkers", "checkers_intl"]:
 				app.replace(CheckersPlayScreen.create_online(msg))
+			elif game == "morris":
+				app.replace(load("res://shell/screens/morris_play_screen.gd").create_online(msg))
 			else:
 				app.replace(SowingPlayScreen.create_online(msg))
 		"error":
@@ -195,6 +197,9 @@ func _play_computer() -> void:
 		return
 	if game_id in ["checkers", "checkers_intl"]:
 		app.replace(CheckersPlayScreen.create(game_id, "computer", Store.last("level"), arg != "second"))
+		return
+	if game_id == "morris":
+		app.replace(load("res://shell/screens/morris_play_screen.gd").create(game_id, "computer", Store.last("level"), arg != "second"))
 		return
 	if not Games.is_tiger(game_id):
 		app.replace(SowingPlayScreen.create(game_id, "computer", Store.last("level")))

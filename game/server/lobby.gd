@@ -11,8 +11,9 @@ extends RefCounted
 ## phone by offering the computer after 20 seconds (D5).
 ##
 ## Several games share the lobby: each room plays one game ("aadupuli", "baghchal",
-## "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers" (English rules) or
-## "checkers_intl" (International); old clients send none and get Tiger & Goat).
+## "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers" (English rules),
+## "checkers_intl" (International) or "morris" (Nine Men's Morris); old clients send none
+## and get Tiger & Goat).
 ## Sides are "tigers" and "goats" in the tiger games (Tiger & Goat, Bagh-Chal), "first"
 ## and "second" in the others (who moves first; a rematch swaps them, so the start
 ## alternates). Quick match pairs the same game only. In Reversi a player with no legal
@@ -21,7 +22,9 @@ extends RefCounted
 ## other game's move is a number. Each Checkers rule set is its own game here, so quick
 ## match never pairs English with International. An Oware game that ends on a repeated
 ## position, or with no move that can feed an empty row, ends with reason "repeat" or
-## "stuck" (each side keeps its own seeds) instead of "seeds".
+## "stuck" (each side keeps its own seeds) instead of "seeds". A Nine Men's Morris move
+## is one number holding the stone's start, its point and the stone taken (MorrisRules
+## encode); the game ends with the rules' reason: "pieces", "blocked", "repeat", "quiet".
 ##
 ## The race games, Ludo ("ludo"), Snakes and Ladders ("snakes", with Paramapadham as its
 ## second board) and Dayakattam ("dayakattam"), seat two to four with dice rolled here: their rooms live in
@@ -32,8 +35,9 @@ const S := preload("res://games/sowing/sowing_rules.gd")
 const F := preload("res://games/fourinrow/four_rules.gd")
 const V := preload("res://games/reversi/reversi_rules.gd")
 const K := preload("res://games/checkers/checkers_rules.gd")
+const N := preload("res://games/morris/morris_rules.gd")
 const Race := preload("res://server/race_lobby.gd")
-const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "ludo", "snakes", "dayakattam"]
+const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "morris", "ludo", "snakes", "dayakattam"]
 const CHECKERS_GAMES := ["checkers", "checkers_intl"]
 const TIGER_GAMES := ["aadupuli", "baghchal"]  ## Played on the tiger rules, each on its own board.
 
@@ -379,6 +383,8 @@ func _apply(room: Dictionary, m: Variant, by: int, now: int) -> void:
 		room["state"] = F.after(room["state"], m)
 	elif room["game"] == "reversi":
 		room["state"] = V.after(room["state"], m)
+	elif room["game"] == "morris":
+		room["state"] = N.after(room["state"], m)
 	else:
 		var played: Array = S.apply(room["state"], m, false)
 		room["state"] = played[0]
@@ -508,6 +514,8 @@ func _new_state(game: String) -> Variant:
 		return F.new_game()
 	if game == "reversi":
 		return V.new_game()
+	if game == "morris":
+		return N.new_game()
 	if game in CHECKERS_GAMES:
 		return K.new_game(K.INTERNATIONAL if game == "checkers_intl" else K.ENGLISH)
 	return S.new_game(S.config_for(game), 0)
@@ -520,6 +528,8 @@ func _turn_side(room: Dictionary) -> String:
 		return "first" if (room["state"] as F.State).turn == 0 else "second"
 	if room["game"] == "reversi":
 		return "first" if (room["state"] as V.State).turn == 0 else "second"
+	if room["game"] == "morris":
+		return "first" if (room["state"] as N.State).turn == 0 else "second"
 	if room["game"] in CHECKERS_GAMES:
 		return "first" if (room["state"] as K.State).turn == 0 else "second"
 	return "first" if (room["state"] as S.State).turn == 0 else "second"
@@ -532,6 +542,8 @@ func _legal(room: Dictionary) -> PackedInt32Array:
 		return F.legal_moves(room["state"])
 	if room["game"] == "reversi":
 		return V.legal_moves(room["state"])
+	if room["game"] == "morris":
+		return N.legal_moves(room["state"])
 	return S.legal_moves(room["state"])
 
 
@@ -542,6 +554,8 @@ func _dict(room: Dictionary) -> Dictionary:
 		return F.to_dict(room["state"])
 	if room["game"] == "reversi":
 		return V.to_dict(room["state"])
+	if room["game"] == "morris":
+		return N.to_dict(room["state"])
 	if room["game"] in CHECKERS_GAMES:
 		return K.to_dict(room["state"])
 	return S.to_dict(room["state"])
@@ -572,6 +586,16 @@ func _outcome(room: Dictionary) -> Array:
 			return []
 		var why := K.reason(room["state"])
 		return ["draw" if res == K.DRAW else ("first" if res == K.WIN_0 else "second"), why]
+	if room["game"] == "morris":
+		var ms: N.State = room["state"]
+		match N.result(ms):
+			N.WIN_0:
+				return ["first", ms.reason]
+			N.WIN_1:
+				return ["second", ms.reason]
+			N.DRAW:
+				return ["draw", ms.reason]
+		return []
 	if room["game"] == "reversi":
 		match V.result(room["state"]):
 			V.WIN_0:

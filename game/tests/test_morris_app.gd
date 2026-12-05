@@ -102,8 +102,9 @@ func test_the_home_card_opens_the_page_with_the_first_or_second_choice() -> void
 	assert_bool(texts.has("Pass and play")).is_true()
 	for chip in ["First", "Second", "Coin toss"]:
 		assert_bool(texts.has(chip)).override_failure_message(chip).is_true()
-	# Lessons, puzzles and online play come in G11.5 to G11.7.
-	for later in ["Learn to play", "Puzzles", "Play online"]:
+	assert_bool(texts.has("Play online")).is_true()
+	# Lessons and puzzles come in G11.6 and G11.7.
+	for later in ["Learn to play", "Puzzles"]:
 		assert_bool(texts.has(later)).override_failure_message(later).is_false()
 	page._set_mode("pass")
 	assert_bool(page._seat_row.visible).is_false()  # Pass and play: Player 1 moves first.

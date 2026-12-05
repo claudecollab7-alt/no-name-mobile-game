@@ -26,7 +26,7 @@ static func create(id: String) -> AppScreen:
 
 
 func _seats() -> bool:
-	return game_id in ["fourinrow", "reversi", "checkers", "checkers_intl"]
+	return game_id in ["fourinrow", "reversi", "checkers", "checkers_intl", "morris"]
 
 
 func _ready() -> void:

@@ -2264,6 +2264,21 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - five short lessons (placing, making a mill, taking a piece, moving, flying);
 - puzzles of two kinds, each with one proven first move: make a mill now, and win within a few moves.
 
+### Online built (2026-12-05)
+
+- **The lobby** (`server/lobby.gd`): Nine Men's Morris is its own game in the shared rooms, with "first" and "second" as the sides, as in Reversi. A rematch swaps who moves first. Quick match pairs Morris only with Morris.
+- **Moves:** each move is one number holding where the stone came from (or a new stone), the point it goes to and the stone it takes, the same numbers the rules use. The server checks every move against the rules, so a move that makes a mill must name a stone to take, and only one that may be taken.
+- **Endings:** the game ends with the rules' own reason ("pieces", "blocked", "repeat", "quiet"), and the phone's result gives the same line as offline, for example "Ben has no move." A time-out plays a random legal move, as in the other games.
+- **On the phone:** Play online is on the game page; the online screen offers first, second or either; the waiting screen opens the Morris play screen, or the computer game if no one turns up.
+- **Tests (9, `tests/test_online_morris.gd`, port 9203):**
+  - a room starts empty with nine stones each and the chosen seats;
+  - quick match pairs Morris only with Morris;
+  - moves out of turn, onto a taken point, or a mill without a take are refused;
+  - the three endings by pieces, blocking and a third repeat;
+  - a time-out places a stone;
+  - a room through the real screens: you move second, the friend's stone comes over, your tap reaches them, resign, the record, and a rematch where you move first;
+  - an online win by blocking explains itself.
+
 ### In the app (2026-12-04)
 
 - **Home card:** after Checkers, with the wooden board a few stones in beside the name and "Line up three, take a stone".
@@ -2390,6 +2405,7 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-05** — Section 38: Nine Men's Morris online (lobby rooms with first and second, moves checked including the take, the rules' endings; 9 tests).
 - **2026-12-04** — Section 38: Nine Men's Morris in the app (home card, page, play with hints for placing, mills, taking and flying, result with why it ended, records by seat; 9 tests).
 - **2026-12-04** — Section 38: Nine Men's Morris computer built (look-ahead that follows mills, the game's history to avoid shuffling; ladder Easy 20–0 greedy, Medium 20–0 Easy, Hard 10–1–1 Medium; 7 tests).
 - **2026-12-03** — Section 38: Nine Men's Morris board built (wooden board with inlaid lines, river stones, rows of stones to place, mills glowing and the stones to take ringed; 10 tests).

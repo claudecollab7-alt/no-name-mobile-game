@@ -116,7 +116,6 @@ const GRID := {
 		"short": "Line up three, take a stone",
 		"about": "One of the oldest board games still played. Place your nine stones, then move them along the lines. Line up three to make a mill and take one of your opponent's stones. Leave them two stones, or no move, to win.",
 		"lessons": false,  # Until G11.6.
-		"online": false,  # Until G11.5.
 		"rules": [
 			["Place", "Take turns placing your nine stones, one at a time, on any empty point."],
 			["Move", "Once all are placed, move one of your stones along a line to the next point, if it is empty."],
