@@ -2,8 +2,8 @@ extends AppScreen
 ## The page for Nine Men's Morris (DISCUSSION.md section 38): what it is, the rules card,
 ## and the play options. Against the computer you choose who moves first, as in the other
 ## two-player games: Play first, Play second or Coin toss; online you pick first, second
-## or either. Five lessons are offered once, the first time you press Play. The puzzles
-## card shows once there are puzzles (G11.7).
+## or either. Five lessons are offered once, the first time you press Play. Puzzles are
+## worked through easiest first.
 
 const M := preload("res://games/morris/morris_rules.gd")
 const PlayScreen := preload("res://shell/screens/morris_play_screen.gd")

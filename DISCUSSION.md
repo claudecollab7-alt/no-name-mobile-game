@@ -2264,6 +2264,32 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - five short lessons (placing, making a mill, taking a piece, moving, flying);
 - puzzles of two kinds, each with one proven first move: make a mill now, and win within a few moves.
 
+### Puzzles built: Nine Men's Morris is complete (2026-12-10)
+
+- **90 puzzles, easiest first** (`games/morris/puzzles/morris_puzzle_data.gd`, made by `tools/make_morris_puzzles.gd`), from positions in varied computer games:
+  - 25 gentle: win a stone, and after their reply you're still ahead (often a mill where only one stone is the right one to take);
+  - 25 easy: win a stone within two moves (usually two threats at once, so they can only stop one);
+  - 15 medium: win two stones within two moves;
+  - 15 tricky: win the game within two moves;
+  - 10 hard: win the game within three moves.
+- **Each one proven** (`games/morris/puzzles/morris_puzzles.gd`): exactly one first move reaches the goal against every defence. The answer is the whole move, the stone taken included, so the right mill with the wrong stone taken is a wrong move. No puzzle can be won in one move. The proofs play on the computer's own board and cut lines that can't reach the goal (each move takes at most one stone; a player with stones still to place can't be blocked).
+- **Win in three was the rare kind:** 300 games gave only 6, so a second run with other games (`--top-up=win3`) kept the first 86 and found the last four.
+- **The puzzle screen** (`shell/screens/morris_puzzle_screen.gd`), as for Checkers:
+  - you play the side to move, with your stones at the bottom;
+  - the computer answers with its toughest defence, worked out on its own thread (up to about a second on the hardest), and stops looking once a reply leaves you a single good move;
+  - a wrong move is explained and costs a try;
+  - "Show answer" rings the points of the right move and says what they are;
+  - Next puzzle goes to the next unsolved one.
+- **Tests (6, `tests/test_morris_puzzles.gd`):**
+  - the list is in order with the right numbers of each kind;
+  - every puzzle has exactly one answer, and none wins in one;
+  - a plain search on the game rules agrees for every one-move puzzle and a sample of the two-move ones;
+  - the page card opens puzzle 1 and solving it moves on;
+  - a wrong move costs a try, and Show answer rings the move;
+  - a win in two is played out against the toughest defence.
+- Pictures: `docs/game11/morris_puzzle*.png`.
+- **Game 11 is complete:** rules, board, computer, the app, online, lessons and puzzles. Thirteen of the 17 launch games are built.
+
 ### Lessons built (2026-12-09)
 
 - **Five lessons on the real board** (`games/morris/tutorial/morris_tutorial.gd`, run by `shell/screens/morris_tutorial_screen.gd`). You play light, and each lesson accepts only the moves that teach it:
@@ -2423,6 +2449,7 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 38: Nine Men's Morris puzzles (90, each proven; the whole move including the take is the answer); Game 11 complete.
 - **2026-12-09** — Section 38: Nine Men's Morris lessons (placing, a mill, safe stones, moving, flying; a mill asks for its take; 6 tests).
 - **2026-12-05** — Section 38: Nine Men's Morris online (lobby rooms with first and second, moves checked including the take, the rules' endings; 9 tests).
 - **2026-12-04** — Section 38: Nine Men's Morris in the app (home card, page, play with hints for placing, mills, taking and flying, result with why it ended, records by seat; 9 tests).

@@ -105,7 +105,7 @@ func test_the_home_card_opens_the_page_with_the_first_or_second_choice() -> void
 		assert_bool(texts.has(chip)).override_failure_message(chip).is_true()
 	assert_bool(texts.has("Play online")).is_true()
 	assert_bool(texts.has("Learn to play")).is_true()
-	assert_bool(texts.has("Puzzles")).is_false()  # Until G11.7.
+	assert_bool(texts.has("Puzzles")).is_true()
 	page._set_mode("pass")
 	assert_bool(page._seat_row.visible).is_false()  # Pass and play: Player 1 moves first.
 

@@ -272,6 +272,8 @@ static func puzzles(id: String) -> Array:
 		return LudoPuzzleData.PUZZLES
 	if id == "dayakattam":
 		return DayakattamPuzzleData.PUZZLES
+	if id == "morris":
+		return MorrisPuzzleData.PUZZLES
 	return SowingPuzzleData.PUZZLES.get(id, [])
 
 
