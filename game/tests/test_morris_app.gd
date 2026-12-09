@@ -18,6 +18,7 @@ func before_test() -> void:
 	_saved = (Store.data["games"]["morris"] as Dictionary).duplicate(true)
 	_saved_last = (Store.data["last"] as Dictionary).duplicate(true)
 	_saved_stats = (Store.data["stats"] as Dictionary).duplicate(true)
+	Store.data["games"]["morris"]["tutorial_offered"] = true  # The lessons offer: test_morris_tutorial.gd
 	app = auto_free(load("res://main.tscn").instantiate())
 	add_child(app)
 	await _frames(3)
@@ -103,9 +104,8 @@ func test_the_home_card_opens_the_page_with_the_first_or_second_choice() -> void
 	for chip in ["First", "Second", "Coin toss"]:
 		assert_bool(texts.has(chip)).override_failure_message(chip).is_true()
 	assert_bool(texts.has("Play online")).is_true()
-	# Lessons and puzzles come in G11.6 and G11.7.
-	for later in ["Learn to play", "Puzzles"]:
-		assert_bool(texts.has(later)).override_failure_message(later).is_false()
+	assert_bool(texts.has("Learn to play")).is_true()
+	assert_bool(texts.has("Puzzles")).is_false()  # Until G11.7.
 	page._set_mode("pass")
 	assert_bool(page._seat_row.visible).is_false()  # Pass and play: Player 1 moves first.
 
@@ -261,7 +261,7 @@ func test_the_rules_card_and_the_profile() -> void:
 	assert_bool(texts.has("How to play Nine Men's Morris")).is_true()
 	assert_bool(texts.has("Make a mill")).is_true()
 	assert_bool(texts.has("Fly")).is_true()
-	assert_bool(_buttons(app).has("Try the tutorial")).is_false()  # Until G11.6.
+	assert_bool(_buttons(app).has("Try the tutorial")).is_true()
 	Modal.close_top(app)
 	await _frames(1)
 	Store.data["games"]["morris"]["first_wins"] = 4

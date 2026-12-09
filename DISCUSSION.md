@@ -2264,6 +2264,24 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - five short lessons (placing, making a mill, taking a piece, moving, flying);
 - puzzles of two kinds, each with one proven first move: make a mill now, and win within a few moves.
 
+### Lessons built (2026-12-09)
+
+- **Five lessons on the real board** (`games/morris/tutorial/morris_tutorial.gd`, run by `shell/screens/morris_tutorial_screen.gd`). You play light, and each lesson accepts only the moves that teach it:
+  1. **Place your stones:** the empty board; place anywhere.
+  2. **Make a mill:** two stones on the top line; place the third, then take a stone.
+  3. **Mills keep stones safe:** dark has a mill on the top line; make yours on the bottom line, and only dark's loose stone can be taken.
+  4. **Move along the lines:** all stones placed; slide a stone up to the corner to close the top line.
+  5. **Fly with three:** down to three stones, fly the bottom corner stone up to close the top line.
+- **A mill asks for its take:** when the move makes a mill, the card changes to "A mill! Now tap one of the dark stones ringed in red to take it"; putting the stone back brings the lesson's words back.
+- **Ways in:** Learn to play on the game page, the first-play offer (once), and "Try the tutorial" on the rules card. The last lesson ends with "You're ready to play" and a first game against Easy, moving first.
+- **Tests (6, `tests/test_morris_tutorial.gd`):**
+  - every lesson is a live position with light to move, sensible stone counts, and rings only on points the lesson uses; the first is the real start;
+  - every accepted move does what its lesson says (places, makes a mill, takes only the loose stone, slides one point, flies);
+  - all five play through by tapping, each mill asking for its take, and lead into a game;
+  - a lesson refuses other moves and stones in a mill;
+  - the first-play offer comes once, and the rules card opens the lessons.
+- Pictures: `docs/game11/morris_lesson*.png`.
+
 ### Online built (2026-12-05)
 
 - **The lobby** (`server/lobby.gd`): Nine Men's Morris is its own game in the shared rooms, with "first" and "second" as the sides, as in Reversi. A rematch swaps who moves first. Quick match pairs Morris only with Morris.
@@ -2405,6 +2423,7 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-09** — Section 38: Nine Men's Morris lessons (placing, a mill, safe stones, moving, flying; a mill asks for its take; 6 tests).
 - **2026-12-05** — Section 38: Nine Men's Morris online (lobby rooms with first and second, moves checked including the take, the rules' endings; 9 tests).
 - **2026-12-04** — Section 38: Nine Men's Morris in the app (home card, page, play with hints for placing, mills, taking and flying, result with why it ended, records by seat; 9 tests).
 - **2026-12-04** — Section 38: Nine Men's Morris computer built (look-ahead that follows mills, the game's history to avoid shuffling; ladder Easy 20–0 greedy, Medium 20–0 Easy, Hard 10–1–1 Medium; 7 tests).
