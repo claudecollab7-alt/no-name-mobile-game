@@ -611,11 +611,11 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 ### Game 13 — Fanorona
 
 - [x] G13.0 Rules decided (2026-12-10: DISCUSSION.md section 40, D113–D116)
-- [ ] G13.1 Rules: the 5×9 board, approach and withdrawal, chains and their limits, compulsory capture, the end and the draws
+- [x] G13.1 Rules (2026-12-10: `games/fanorona/fanorona_rules.gd`; a step is one move, a chain several in one turn with STOP to end it; approach and withdrawal as separate moves; compulsory capture; the two chain limits; pieces, blocked, repeat and quiet endings; 13 tests)
 - [ ] G13.2 Board: upright on a phone, tap a move and a chain, tap the row to take; pictures
 - [ ] G13.3 Computer: Easy, Medium and Hard; ladder
 - [ ] G13.4 In the app: card, page, play, result, records by seat
-- [ ] G13.5 Online: the whole turn as one move
+- [ ] G13.5 Online: a step at a time, the turn staying with you through a chain
 - [ ] G13.6 Lessons: a step, approach, withdrawal, which row, a chain, compulsory capture
 - [ ] G13.7 Puzzles: take the most this turn, win in a few, each proven
 
@@ -642,6 +642,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-10 | Game 13 rules | Fanorona rules: the 5×9 board with diagonals from the strong points (column + row even) and the middle row dark, light, dark, light, empty, dark, light, dark, light, both checked against the paper's drawing first moves; a step is one move, so a step that can capture either way is two moves and a chain is several in one turn, ended early by STOP; compulsory capture; never the same point or the same way twice in a chain; draws by a third repeat or 50 quiet turns each; 13 tests, 670 pass | G13.2 board next |
 | 2026-12-10 | Game 13 planned | Fanorona chosen (D113), the first of the last three unique games; the full 5×9 board only, upright on a phone (D114); tap the row to take when a move can capture either way (D115); the standard rules, captures compulsory and chains optional with their two limits (D116); draws as in Morris; G13.1 to G13.7 planned | G13.1 rules next |
 | 2026-12-10 | Game 12 puzzles (Game 12 complete) | 60 Dots and Boxes puzzles, 30 a board: take at least K of the boxes left, K proven by searching to the end; exactly one right first line and a beginner's line wrong in each; four themes spread evenly (give back, the safe line, sacrifice, open); later lines judged by the search, the computer defends with the line leaving the fewest answers, several lines a turn on both sides; a wrong line says what it leaves; a plain search agrees on the smaller 3 × 3 ones; 6 tests; 656 of 657 pass in the full run, and the other, a Dayakattam speed test (65 ms against its 60 ms limit, close to the edge on a busy machine), passes on rerun | Discuss game 13 |
 | 2026-12-10 | Game 12 lessons | Dots and Boxes lessons on 3 × 3: draw a line; close a box and go again; never the third side (only the safe lines accepted); take the whole chain and win 5 to 4; give two away to keep control (6 to 3, where taking all loses 4 to 5, proven by the Hard search); a lesson lists what each of your lines may be and goes on while your turn does; positions written as pictures; offered once for both boards; pictures; 6 tests, 651 pass | G12.7 puzzles next |

@@ -2666,11 +2666,11 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 
 - light moves first (the sources say White), and who moves first is chosen as in the other two-player games (you pick, a coin toss, or it alternates);
 - the draw rule above (third repeat, or 50 moves each without a capture);
-- to be checked against the board diagram in G13.1: which points are strong, and the order of colours along the middle row;
+- checked in G13.1 against the drawing first moves the 2008 paper reports (d3 to e3 and f2 to e3, both by approach): the strong points are those whose column and row add to an even number, corners and centre included, and the middle row runs dark, light, dark, light, empty, dark, light, dark, light from a to i, with light on rows 1 and 2;
 - tapping: tap a piece, then where it goes; pieces that must capture glow; while a chain can go on, the piece stays picked with its next captures glowing, and a "Done" button (or tapping the piece) ends the turn;
 - the look: a carved board in the meadow, lines cut into the wood, light and dark stones as in Morris;
 - Easy, Medium and Hard, checked by a ladder: Easy takes the biggest capture in sight; Medium looks a move ahead so it doesn't leave big rows to be taken; Hard searches deeper with a sense of which pieces are safe;
-- online on the shared rooms, one move being the whole turn (the chain included);
+- online on the shared rooms, a step at a time as in Dots and Boxes, the turn staying with you while your chain goes on;
 - lessons (a step; approach; withdrawal; choosing which row; a chain and its limits; capturing is compulsory) and puzzles (take the most pieces this turn, win within a few moves), each proven.
 
 ### Plan (G13.1 to G13.7)
@@ -2679,6 +2679,16 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **Board:** the upright 5×9 board, pieces, tapping a move and a chain, choosing the row; pictures.
 - **Computer:** Easy, Medium and Hard; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
+
+### Rules built (2026-12-10)
+
+- **`games/fanorona/fanorona_rules.gd`** (class `FanoronaRules`), pure data like the other rules files.
+- **Points** are numbered row by row from a1, light's side at the bottom. A table built once gives the next point in each of eight directions along a line, with diagonals only from strong points.
+- **A move is one step:** where it starts, the direction, and whether it is plain, an approach or a withdrawal, packed into one number. A step that can capture either way is two different moves, so the choice (D115) is the player's. A chain is several moves in one turn, as in Dots and Boxes, and a STOP move ends it early.
+- **The checks:** a capture takes the unbroken row of enemy pieces, up to a gap or a friendly piece; if any capture is possible, plain steps aren't allowed; in a chain only that piece moves, never onto a point it has been on this turn (its start included), and never the same way twice running. A chain ends by itself when nothing more can be captured.
+- **The end:** no pieces left or no move on your turn loses; the same position at the start of a turn for the third time, or 100 turns (50 each) with nothing captured, is a draw.
+- **Saving** keeps the board, whose turn, and a chain in progress (its piece, the points it has been on and its last direction).
+- **Tests (13, `tests/test_fanorona_rules.gd`):** the lines and diagonals; the start; the five opening moves, all into the centre, one of them either way; approach and withdrawal on straight and diagonal lines, stopped by a gap; compulsory capture; a chain going on, its two limits, and STOP; winning by pieces and by blocking; both draws; saving mid-chain; 40 random games that all end.
 
 ---
 
@@ -2701,6 +2711,7 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 40: Fanorona rules built (G13.1): a step is one move, a chain several in one turn; diagonals and the middle row settled from the paper's drawing first moves; 13 tests.
 - **2026-12-10** — Added section 40: Game 13 is Fanorona (D113–D116): the full 5×9 board standing upright, tap the row to take when a move can capture either way, the standard rules (captures compulsory, chains optional with two limits), draws as in Morris; G13.1 to G13.7 planned.
 - **2026-12-10** — Section 39: Dots and Boxes puzzles (30 a board, each proven to the end with one right first line; four themes); Game 12 complete.
 - **2026-12-10** — Section 39: Dots and Boxes lessons (a line, a box and go again, never the third side, a whole chain, giving two away; offered once for both boards; 6 tests).
