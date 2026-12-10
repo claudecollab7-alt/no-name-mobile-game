@@ -134,7 +134,7 @@ const GRID := {
 		"line": "Close the boxes  ·  2 players  ·  about 3 min",
 		"short": "Draw lines, close boxes",
 		"about": "The pen-and-paper classic. Take turns joining two dots with a line. Close a box and it's yours, and you go again. Most boxes wins. A quick game on nine boxes.",
-		"lessons": false,
+		"tutorial": "res://shell/screens/dots_tutorial_screen.gd",
 		"rules": [
 			["Draw a line", "Take turns drawing one line between two dots next to each other, across or down. Tap near the gap to draw it."],
 			["Close a box", "Draw the fourth side of a box and it's yours. One line can close two boxes."],
@@ -150,7 +150,7 @@ const GRID := {
 		"line": "Close the boxes  ·  2 players  ·  about 8 min",
 		"short": "Draw lines, close boxes",
 		"about": "The pen-and-paper classic. Take turns joining two dots with a line. Close a box and it's yours, and you go again. Most boxes wins. The full game on 25 boxes, where the long chains decide it.",
-		"lessons": false,
+		"tutorial": "res://shell/screens/dots_tutorial_screen.gd",
 		"rules": [
 			["Draw a line", "Take turns drawing one line between two dots next to each other, across or down. Tap near the gap to draw it."],
 			["Close a box", "Draw the fourth side of a box and it's yours. One line can close two boxes."],

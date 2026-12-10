@@ -2539,6 +2539,26 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
   - chains and rings are worth what the theory says;
   - Hard beats Medium within its time.
 
+### Lessons built (2026-12-10)
+
+- **Five lessons** (`games/dots/tutorial/dots_tutorial.gd`, run by `shell/screens/dots_tutorial_screen.gd`), all on 3 × 3 boxes, you playing red:
+  1. **Draw a line:** the empty board; any line. "Players take turns drawing one line."
+  2. **Close a box:** the middle box has three sides; draw the glowing fourth, then, going again, a line that gives nothing away.
+  3. **Never the third side:** the boxes with two sides are ringed; only the two safe lines are accepted.
+  4. **Take the whole chain:** blue has opened the bottom chain; take all three, one line each, and win 5 to 4.
+  5. **Give two away:** blue has opened a chain of three, and a chain of four is still closed. Take the first box only, then draw the far side of the last, leaving two boxes for blue. Blue then has to open the four: 6 to 3. Taking all three would lose 4 to 5.
+- **A turn of several lines:** each lesson lists what each of your lines may be (a given line, any safe line, or any line). The card's text changes for the next line, and the lesson is over when your turn passes or the game ends.
+- **Positions as pictures:** each position is written as a 7 × 7 picture of the board ("-" and "|" blue's lines, "=" and ":" red's, "R" and "B" closed boxes), so it can be read and checked at a glance.
+- **Both boards:** the lessons count for 3 × 3 and 5 × 5. They are offered once, the first time you press Play on either board, and finishing them marks both done. The last lesson leads into a game against Easy, moving first, on the board you came from. Learn to play is on the game page, and Try the tutorial on the rules card.
+- **Tests (6, `tests/test_dots_tutorial.gd`):**
+  - every lesson is a live 3 × 3 position with red to move, closed boxes have four sides, and the score matches them;
+  - each lesson teaches its point: the box goes again, only safe lines are accepted, every chain line closes a box and wins, and with perfect play afterwards giving two away wins by 3 while taking all loses by 1;
+  - the lessons play through by tapping and lead into a game;
+  - a lesson refuses lines that don't teach it;
+  - the first play offers the lessons once for both boards;
+  - the rules card opens the lessons.
+- Pictures: `docs/game12/dots_lesson_box.png`, `dots_lesson_third.png`, `dots_lesson_two.png`, `dots_lesson_two_then.png`, `dots_lesson_two_done.png`.
+
 ### Online built (2026-12-10)
 
 - **Two room kinds** (`server/lobby.gd`): "dots3" and "dots5" are separate games in the shared rooms, so quick match never pairs a 3 × 3 player with a 5 × 5 one. The sides are "first" (red) and "second" (blue); a rematch swaps them.
@@ -2611,6 +2631,7 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 39: Dots and Boxes lessons (a line, a box and go again, never the third side, a whole chain, giving two away; offered once for both boards; 6 tests).
 - **2026-12-10** — Section 39: Dots and Boxes online ("dots3" and "dots5" rooms, closing a box keeps the turn, the other player's lines drawn one by one, reason "boxes"; 8 tests).
 - **2026-12-10** — Section 39: Dots and Boxes in the app (home card, the page with the board size, play with each side's boxes, the computer's boxes told, the result, records by board and seat, profile; 9 tests).
 - **2026-12-10** — Section 39: Dots and Boxes computer built (Hard keeps control by giving back the last two boxes, searches the endgame; ladder Hard vs Medium 38-2 and 40-0; 9 tests).

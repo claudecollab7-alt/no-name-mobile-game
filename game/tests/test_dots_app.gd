@@ -20,6 +20,8 @@ func before_test() -> void:
 		_saved[id] = (Store.data["games"][id] as Dictionary).duplicate(true)
 	_saved_last = (Store.data["last"] as Dictionary).duplicate(true)
 	_saved_stats = (Store.data["stats"] as Dictionary).duplicate(true)
+	for id in ["dots3", "dots5"]:
+		Store.data["games"][id]["tutorial_offered"] = true  # The lessons offer: test_dots_tutorial.gd
 	app = auto_free(load("res://main.tscn").instantiate())
 	add_child(app)
 	await _frames(3)
@@ -91,9 +93,9 @@ func test_the_home_card_opens_the_page_with_both_boards() -> void:
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("dots_game_page.gd")
 	var texts := _texts(page)
-	for t in ["3 × 3 boxes", "5 × 5 boxes", "Against the computer", "Pass and play", "Play online", "First", "Second", "Coin toss"]:
+	for t in ["3 × 3 boxes", "5 × 5 boxes", "Against the computer", "Pass and play", "Play online", "Learn to play", "First", "Second", "Coin toss"]:
 		assert_bool(texts.has(t)).override_failure_message(t).is_true()
-	for t in ["Learn to play", "Puzzles"]:  # Not built yet.
+	for t in ["Puzzles"]:  # Not built yet.
 		assert_bool(texts.has(t)).override_failure_message(t).is_false()
 	assert_str(page.game_id).is_equal("dots3")
 	page._set_board("dots5")
