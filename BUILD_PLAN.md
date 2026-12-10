@@ -601,7 +601,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 
 - [x] G12.0 Rules decided (2026-12-10: DISCUSSION.md section 39, D109–D112)
 - [x] G12.1 Rules (2026-12-10: `games/dots/dots_rules.gd`; any size 1–9, the app's 3 and 5; a move is a line's number, each line knowing its boxes and each box its lines; closing a box claims it and goes again; most boxes wins when the last line is drawn; `closes` and `gives`; saving; 11 tests)
-- [ ] G12.2 Board: dots, lines and boxes; tap the gap; pictures
+- [x] G12.2 Board (2026-12-10: `games/dots/board/dots_board_view.gd` and a preview; squared paper on wood, brass pins; red and blue ink, boxes washed and stamped (round for red, diamond for blue); tap the gap, the nearest open line; pencil line under a mouse; pictures in `docs/game12`; 10 tests)
 - [ ] G12.3 Computer: Easy, Medium and Hard (chains and giving two away); ladder
 - [ ] G12.4 In the app: card, page with the size, play, result, records by size
 - [ ] G12.5 Online: two room kinds, one per size
@@ -631,6 +631,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-10 | Game 12 board | Dots and Boxes board: squared paper on a wooden board, brass pins; red and blue ink instead of light and dark (light ink doesn't show on paper); closed boxes washed in their owner's ink and stamped, round for red and diamond for blue; a tap means the nearest open line, a drawn line flashes no; pencil line under a mouse; lines draw, boxes fill, a skip still reports the box; orange focus for lessons and puzzles; picture tool and pictures; 10 tests, 619 pass | G12.3 computer next |
 | 2026-12-10 | Game 12 rules | Dots and Boxes rules in their own file: lines across then down, each with its one or two boxes; who drew each line and closed each box; a line that closes a box (or two) claims it and goes again, any other passes the turn; the game ends with the last line, more boxes wins; `closes` and `gives` for the computer and hints; saving as text; random games on both sizes always end with every box claimed; 11 tests, 609 pass | G12.2 board next |
 | 2026-12-10 | Game 12 planned | Dots and Boxes chosen (D109), the last popular game; 3×3 and 5×5 boxes chosen on the page (D110); tap the gap to draw a line (D111); the common rules, closing a box goes again, most boxes wins (D112); G12.1 to G12.7 planned | G12.1 rules next |
 | 2026-12-10 | Game 11 puzzles (Game 11 complete) | 90 Morris puzzles, each with exactly one proven first move (the whole move, take included): 25 win a stone, 25 a stone within two moves, 15 two stones within two, 15 win in two, 10 win in three (a top-up run found the last four); proofs cut impossible lines; the puzzle screen finds the toughest defence on a thread (at most about a second); 6 tests, 598 pass | Discuss game 12 |

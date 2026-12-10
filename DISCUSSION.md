@@ -2483,6 +2483,28 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
   - saving and loading;
   - 80 random games on both sizes: each ends after every line, every box claimed, the last line always closing a box, never a draw.
 
+### Board built (2026-12-10)
+
+- **`games/dots/board/dots_board_view.gd`**, with `dots_preview.gd` for the home card and game page.
+- **The look:** a sheet of squared paper on a wooden board in the meadow, a brass pin at every dot.
+- **Red and blue ink, not light and dark:** light lines don't show on paper, so the players draw like two pens, red for the first player and blue for the second. A closed box is washed in its owner's ink and stamped: a round stamp for red, a diamond for blue, so the two differ by shape as well as colour.
+- **Tap the gap (D111):** a tap means the nearest undrawn line within about half a box, so a tap anywhere inside a box draws its nearest open side. A tap right on a drawn line flashes it red and does nothing. With a mouse, the line under the pointer shows in pencil dashes first.
+- **Moving pictures:** a line draws itself from dot to dot, then a box it closes fills in and its stamp lands. The last line drawn keeps a soft gold glow. A tap during a move skips to its end, which still reports the box.
+- **For lessons and puzzles:** only some lines allowed, lines to draw glowing orange with dashes, boxes ringed in orange.
+- **Both sizes** fill the same board, so the 3×3 board's boxes are larger.
+- **Pictures** (`tools/shot_dots.tscn`): `docs/game12/dots_*.png`.
+- **Tests (10, `tests/test_dots_board.gd`):**
+  - the dots sit square inside the board on both sizes, big enough to tap;
+  - which line a tap means, inside a box, on a drawn line and off the board;
+  - a line passes the turn, sends the move and the position before it (for undo);
+  - closing a box fills it after the line and you go again;
+  - a drawn line says no;
+  - a tap while it's not your turn does nothing;
+  - a move from elsewhere plays out, and a skipped one still reports its box;
+  - a lesson allows only its lines;
+  - the pencil line under the pointer;
+  - the last line ends the game.
+
 ### Plan (G12.1 to G12.7)
 
 - **Rules** in their own file, with tests (the edge cases: one line closing two boxes, going again, the last line, both sizes).
@@ -2511,6 +2533,7 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 39: Dots and Boxes board built (squared paper and brass pins, red and blue ink, round and diamond stamps, tap the gap; 10 tests).
 - **2026-12-10** — Section 39: Dots and Boxes rules built (any size, a line as one move, closing a box goes again, most boxes wins; 11 tests).
 - **2026-12-10** — Section 39: Game 12 is Dots and Boxes (D109–D112): 3×3 and 5×5 boxes, tap the gap to draw a line, the common rules (close a box and go again, most boxes wins).
 - **2026-12-10** — Section 38: Nine Men's Morris puzzles (90, each proven; the whole move including the take is the answer); Game 11 complete.
