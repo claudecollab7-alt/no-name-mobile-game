@@ -7,6 +7,7 @@ const SowingGamePage := preload("res://shell/screens/sowing_game_page.gd")
 const FourGamePage := preload("res://shell/screens/four_game_page.gd")
 const ReversiGamePage := preload("res://shell/screens/reversi_game_page.gd")
 const MorrisGamePage := preload("res://shell/screens/morris_game_page.gd")
+const DotsGamePage := preload("res://shell/screens/dots_game_page.gd")
 const CheckersGamePage := preload("res://shell/screens/checkers_game_page.gd")
 const LudoGamePage := preload("res://shell/screens/ludo_game_page.gd")
 const SnakesGamePage := preload("res://shell/screens/snakes_game_page.gd")
@@ -98,6 +99,7 @@ func _ready() -> void:
 	col.add_child(_reversi_card())
 	col.add_child(_checkers_card())
 	col.add_child(_morris_card())
+	col.add_child(_dots_card())
 	col.add_child(_ludo_card())
 	col.add_child(_snakes_card())
 	col.add_child(_dayakattam_card())
@@ -300,6 +302,45 @@ func _morris_card() -> PanelContainer:
 
 func _open_morris() -> void:
 	app.push(MorrisGamePage.create("morris"))
+
+
+## Dots and Boxes (D109, D110): one card for both boards, a 3 x 3 game a few lines in.
+func _dots_card() -> PanelContainer:
+	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
+	var row := Ui.hbox(0)
+	card.add_child(row)
+	var art := PanelContainer.new()
+	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
+	box.corner_radius_top_right = 0
+	box.corner_radius_bottom_right = 0
+	art.add_theme_stylebox_override("panel", box)
+	art.mouse_filter = Control.MOUSE_FILTER_PASS
+	art.custom_minimum_size.x = 330
+	art.add_child(DotsPreview.create(DotsGamePage.sample_position(3), 300, true))
+	row.add_child(art)
+	var info := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		info.add_theme_constant_override("margin_" + side, 26)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.mouse_filter = Control.MOUSE_FILTER_PASS
+	var words := Ui.vbox(6)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	var ttl := Ui.heading(Games.title("dots3"), 44)
+	ttl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(ttl)
+	words.add_child(Ui.muted(str(Games.info("dots3")["short"]), 26))
+	var play := Ui.button("Play", _open_dots, true, 88)
+	play.custom_minimum_size.x = 200
+	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	words.add_child(play)
+	info.add_child(words)
+	row.add_child(info)
+	Ui.on_tap(card, _open_dots)
+	return card
+
+
+func _open_dots() -> void:
+	app.push(DotsGamePage.create())
 
 
 ## Checkers (D76, D80): one card for both rule sets, the board a few moves in.

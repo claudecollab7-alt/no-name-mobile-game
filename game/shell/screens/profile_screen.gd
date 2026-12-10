@@ -94,6 +94,14 @@ func on_show() -> void:
 	mor.add_child(mv)
 	_col.add_child(mor)
 
+	var dots := Ui.card(Ui.PANEL, Ui.LINE, 28)
+	var dv := Ui.vbox(14)
+	dv.add_child(Ui.heading("Dots and Boxes", 36))
+	for id: String in ["dots3", "dots5"]:
+		dv.add_child(_line(str(Games.info(id)["rules_name"]), "%d – %d" % [Store.game_stat(id, "wins"), Store.game_stat(id, "losses")]))
+	dots.add_child(dv)
+	_col.add_child(dots)
+
 	var ludo := Ui.card(Ui.PANEL, Ui.LINE, 28)
 	var lv := Ui.vbox(14)
 	lv.add_child(Ui.heading("Ludo", 36))

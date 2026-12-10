@@ -2539,6 +2539,30 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
   - chains and rings are worth what the theory says;
   - Hard beats Medium within its time.
 
+### In the app (2026-12-10)
+
+- **Two games in the list, one card.** Each board keeps its own record, so the app holds "dots3" (3 × 3 boxes) and "dots5" (5 × 5), like the two Checkers rule sets. The home card comes after Nine Men's Morris and opens the board you played last.
+- **The page** (`shell/screens/dots_game_page.gd`): the board's picture, a **Board** choice of 3 × 3 or 5 × 5 boxes (the picture and the description change with it), then the computer at Easy, Medium or Hard, or pass and play, and who moves first (First, Second, Coin toss). Lessons, puzzles and online play are hidden until they are built.
+- **Playing** (`shell/screens/dots_play_screen.gd`):
+  - each player's panel shows their boxes and a closed box in their ink: red moves first, blue second;
+  - the hint follows the game: "Tap between two dots to draw a line"; "A box! Draw another line" after closing one; with hints on, a box with three sides and the point where every line gives boxes away are pointed out;
+  - when your turn comes back it says what the computer took ("The computer closed 3 boxes.");
+  - the computer thinks on its own thread and keeps drawing while it closes boxes, with a short beat between lines so each one reads;
+  - Undo takes back your last line and the computer's reply; Restart starts again.
+- **The result** (`shell/screens/dots_result_screen.gd`): who won and the boxes each side took ("You took 6 boxes to 3."), then play again first or second. A game against the computer is recorded under its board and by who moved first.
+- **Profile:** a Dots and Boxes card with wins and losses for each board.
+- **Tests (9, `tests/test_dots_app.gd`):**
+  - the home card opens the page, and the page remembers the board;
+  - moving first you are red, and Undo takes back your line and the reply;
+  - moving second on 5 × 5 the computer starts;
+  - closing a box counts it and you go again;
+  - the computer's boxes are told when your turn comes back;
+  - pass and play names the player to move;
+  - a game against the computer ends with the result, recorded under its own board;
+  - each ending has its line;
+  - the rules card and the profile.
+- Pictures: `docs/game12/dots_app_home.png`, `dots_app_page.png`, `dots_app_play.png`, `dots_app_box.png`, `dots_app_result.png`.
+
 ### Plan (G12.1 to G12.7)
 
 - **Rules** in their own file, with tests (the edge cases: one line closing two boxes, going again, the last line, both sizes).
@@ -2567,6 +2591,7 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 39: Dots and Boxes in the app (home card, the page with the board size, play with each side's boxes, the computer's boxes told, the result, records by board and seat, profile; 9 tests).
 - **2026-12-10** — Section 39: Dots and Boxes computer built (Hard keeps control by giving back the last two boxes, searches the endgame; ladder Hard vs Medium 38-2 and 40-0; 9 tests).
 - **2026-12-10** — Section 39: Dots and Boxes board built (squared paper and brass pins, red and blue ink, round and diamond stamps, tap the gap; 10 tests).
 - **2026-12-10** — Section 39: Dots and Boxes rules built (any size, a line as one move, closing a box goes again, most boxes wins; 11 tests).

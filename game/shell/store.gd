@@ -21,7 +21,7 @@ func defaults() -> Dictionary:
 		"version": VERSION,
 		"profile": {"name": "", "avatar": "goat", "colour": 1, "since": "%04d-%02d" % [now["year"], now["month"]]},
 		"settings": {"sound": true, "vibration": true, "hints": true, "reduce_motion": false, "theme": "meadow"},
-		"last": {"mode": "computer", "level": "medium", "side": "goats", "seat": "first", "checkers": "checkers",
+		"last": {"mode": "computer", "level": "medium", "side": "goats", "seat": "first", "checkers": "checkers", "dots": "dots3",
 			"ludo_seats": "you,empty,computer,empty", "ludo_length": "classic",
 			"snakes_seats": "you,empty,computer,empty", "snakes_board": "classic",
 			"dayakattam_seats": "you,empty,computer,empty"},
@@ -49,6 +49,13 @@ func defaults() -> Dictionary:
 				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			"morris": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
+				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
+			# Dots and Boxes keeps each board apart (D110): "dots3" is 3 x 3 boxes, "dots5" 5 x 5.
+			"dots3": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
+				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
+			"dots5": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
 				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			# Checkers keeps each rule set apart (D80): "checkers" is English, "checkers_intl" International.

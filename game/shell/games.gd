@@ -127,6 +127,41 @@ const GRID := {
 			["Moving first", "Light always moves first. Choose who starts before each game."],
 		],
 	},
+	# Dots and Boxes (D109, D110): one card, two boards, each with its own record.
+	"dots3": {
+		"title": "Dots and Boxes",
+		"rules_name": "3 × 3",
+		"line": "Close the boxes  ·  2 players  ·  about 3 min",
+		"short": "Draw lines, close boxes",
+		"about": "The pen-and-paper classic. Take turns joining two dots with a line. Close a box and it's yours, and you go again. Most boxes wins. A quick game on nine boxes.",
+		"lessons": false,
+		"online": false,
+		"rules": [
+			["Draw a line", "Take turns drawing one line between two dots next to each other, across or down. Tap near the gap to draw it."],
+			["Close a box", "Draw the fourth side of a box and it's yours. One line can close two boxes."],
+			["Go again", "After closing a box you must draw another line. A line that closes nothing ends your turn."],
+			["Careful with third sides", "A line that gives a box its third side lets your opponent close it. Near the end, every line does, so think about which boxes you give away."],
+			["Winning", "When every line is drawn, whoever has more boxes wins. There are no draws."],
+			["Moving first", "Red always moves first. Choose who starts before each game."],
+		],
+	},
+	"dots5": {
+		"title": "Dots and Boxes",
+		"rules_name": "5 × 5",
+		"line": "Close the boxes  ·  2 players  ·  about 8 min",
+		"short": "Draw lines, close boxes",
+		"about": "The pen-and-paper classic. Take turns joining two dots with a line. Close a box and it's yours, and you go again. Most boxes wins. The full game on 25 boxes, where the long chains decide it.",
+		"lessons": false,
+		"online": false,
+		"rules": [
+			["Draw a line", "Take turns drawing one line between two dots next to each other, across or down. Tap near the gap to draw it."],
+			["Close a box", "Draw the fourth side of a box and it's yours. One line can close two boxes."],
+			["Go again", "After closing a box you must draw another line. A line that closes nothing ends your turn."],
+			["Careful with third sides", "A line that gives a box its third side lets your opponent close it. Near the end, every line does, so think about which boxes you give away."],
+			["Winning", "When every line is drawn, whoever has more boxes wins. There are no draws."],
+			["Moving first", "Red always moves first. Choose who starts before each game."],
+		],
+	},
 }
 
 
