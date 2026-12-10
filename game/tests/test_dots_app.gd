@@ -93,10 +93,8 @@ func test_the_home_card_opens_the_page_with_both_boards() -> void:
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("dots_game_page.gd")
 	var texts := _texts(page)
-	for t in ["3 × 3 boxes", "5 × 5 boxes", "Against the computer", "Pass and play", "Play online", "Learn to play", "First", "Second", "Coin toss"]:
+	for t in ["3 × 3 boxes", "5 × 5 boxes", "Against the computer", "Pass and play", "Play online", "Learn to play", "Puzzles", "First", "Second", "Coin toss"]:
 		assert_bool(texts.has(t)).override_failure_message(t).is_true()
-	for t in ["Puzzles"]:  # Not built yet.
-		assert_bool(texts.has(t)).override_failure_message(t).is_false()
 	assert_str(page.game_id).is_equal("dots3")
 	page._set_board("dots5")
 	assert_str(Store.last("dots")).is_equal("dots5")

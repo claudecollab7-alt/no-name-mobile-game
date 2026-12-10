@@ -2539,6 +2539,31 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
   - chains and rings are worth what the theory says;
   - Hard beats Medium within its time.
 
+### Puzzles built: Dots and Boxes is complete (2026-12-10)
+
+- **One goal, proven to the end:** "Take at least K of the N boxes left, whatever they do." K is the most the best defence allows, found by searching every line to the end of the game, so every line you draw must keep it in reach.
+- **30 puzzles a board, easiest first** (`games/dots/puzzles/dots_puzzle_data.gd`, made by `tools/make_dots_puzzles.gd` from varied computer games). Each one has exactly one right first line, and a line a careful beginner would draw is wrong: a box on offer, a safe line, or the line giving away fewest boxes. Four themes, spread evenly on each board:
+  - **give back** (8 each): taking every box on offer would leave you to open the next chain;
+  - **the safe line** (8): only one safe line keeps the count of safe lines in your favour;
+  - **sacrifice** (7): giving boxes away while a safe line is still there;
+  - **open** (7): with no safe lines left, which chain to open, and where.
+- **Difficulty** comes from how many lines are open, one step up for the quieter themes (the safe line, a sacrifice). 3 × 3 puzzles have 6 to 17 open lines, 5 × 5 ones 10 to 26.
+- **The search** (`games/dots/puzzles/dots_puzzles.gd`) is the Hard computer's full search with no time limit. One table serves a whole puzzle, so later positions come back fast. Proving all 60 answers takes under 4 seconds.
+- **The screen** (`shell/screens/dots_puzzle_screen.gd`):
+  - your first line is checked against the proven answer, later ones by the search (by then there may be several right lines);
+  - closing a box means drawing again, for you and for the computer, which defends with the line leaving you the fewest right answers;
+  - searches run on a thread (in the browser, at once, with the defence cut at 1.5 seconds);
+  - a wrong line says how many boxes their best play would hold you to, and the puzzle resets as a new try; "Show answer" makes the right line glow;
+  - when solved, a line explains the theme. Next puzzle stays on the same board.
+- **Tests (6, `tests/test_dots_puzzles.gd`):**
+  - each board has 30, easiest first, in at least three themes;
+  - every puzzle has exactly one answer, the right target and theme, and a tempting wrong line;
+  - on the smaller 3 × 3 puzzles a plain search of every line agrees with the answer and the target;
+  - the page card opens the first unsolved puzzle of its board;
+  - a wrong line costs a try and says what it leaves;
+  - puzzles of each theme play out to the end against the toughest defence.
+- Pictures: `docs/game12/dots_puzzle_three.png`, `dots_puzzle_solved.png`, `dots_puzzle_five.png`.
+
 ### Lessons built (2026-12-10)
 
 - **Five lessons** (`games/dots/tutorial/dots_tutorial.gd`, run by `shell/screens/dots_tutorial_screen.gd`), all on 3 × 3 boxes, you playing red:
@@ -2631,6 +2656,7 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 39: Dots and Boxes puzzles (30 a board, each proven to the end with one right first line; four themes); Game 12 complete.
 - **2026-12-10** — Section 39: Dots and Boxes lessons (a line, a box and go again, never the third side, a whole chain, giving two away; offered once for both boards; 6 tests).
 - **2026-12-10** — Section 39: Dots and Boxes online ("dots3" and "dots5" rooms, closing a box keeps the turn, the other player's lines drawn one by one, reason "boxes"; 8 tests).
 - **2026-12-10** — Section 39: Dots and Boxes in the app (home card, the page with the board size, play with each side's boxes, the computer's boxes told, the result, records by board and seat, profile; 9 tests).
