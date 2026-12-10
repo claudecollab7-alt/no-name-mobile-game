@@ -3,7 +3,8 @@ extends AppScreen
 ## and the play options. The board chip picks 3 × 3 or 5 × 5 boxes (D110); each keeps its
 ## own record, so the page's `game_id` is "dots3" or "dots5". Against the computer you
 ## choose who moves first, as in the other two-player games: Play first, Play second or
-## Coin toss. Lessons, puzzles and online play appear once they are built.
+## Coin toss. Online, each board has its own rooms. Lessons and puzzles appear once
+## they are built.
 
 const D := preload("res://games/dots/dots_rules.gd")
 const PlayScreen := preload("res://shell/screens/dots_play_screen.gd")

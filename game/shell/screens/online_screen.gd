@@ -26,14 +26,17 @@ static func create(id: String) -> AppScreen:
 
 
 func _seats() -> bool:
-	return game_id in ["fourinrow", "reversi", "checkers", "checkers_intl", "morris"]
+	return game_id in ["fourinrow", "reversi", "checkers", "checkers_intl", "morris", "dots3", "dots5"]
 
 
 func _ready() -> void:
 	_search_side = str(Store.data["online"]["search_seat" if _seats() else "search_side"])
 	_room_side = str(Store.data["online"]["room_seat" if _seats() else "room_side"])
 	var col := page(true, 64, 40)
-	col.add_child(top_bar("Play online" if game_id == "aadupuli" else tr("%s online") % tr(Games.title(game_id))))
+	var title := tr(Games.title(game_id))
+	if game_id in ["dots3", "dots5"]:  # Each board is matched apart, so say which.
+		title += " " + str(Games.info(game_id)["rules_name"])
+	col.add_child(top_bar("Play online" if game_id == "aadupuli" else tr("%s online") % title))
 
 	var status_row := Ui.hbox(14)
 	_status_icon = Ui.icon("wifi-off", 44, Ui.MUTED)

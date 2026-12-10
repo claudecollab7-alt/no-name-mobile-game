@@ -2539,6 +2539,26 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
   - chains and rings are worth what the theory says;
   - Hard beats Medium within its time.
 
+### Online built (2026-12-10)
+
+- **Two room kinds** (`server/lobby.gd`): "dots3" and "dots5" are separate games in the shared rooms, so quick match never pairs a 3 × 3 player with a 5 × 5 one. The sides are "first" (red) and "second" (blue); a rematch swaps them.
+- **Moves:** a move is a line's number, the same number the rules use. The server checks each one. Closing a box keeps the turn, so the same player can send several lines in a row. Each line gets a fresh 45 seconds, and a time-out draws a random line, as in the other games.
+- **Ending:** the game ends when the last line is drawn, with reason "boxes"; the result gives the same line as offline ("You took 5 boxes to 4.").
+- **On the phone:**
+  - Play online is on the game page. The online screen names the board ("Dots and Boxes 3 × 3 online") and offers first, second or either. The waiting screen opens the Dots play screen, or a computer game on that board if no one turns up. Joining by code plays the board of the friend's room.
+  - The other player's lines are queued and drawn one after another, so a run of boxes reads line by line; your taps wait until their turn is drawn.
+  - Your own lines show at once; the board is checked against the server's once all your lines have come back, so a quick second line after a box doesn't flicker.
+  - When your turn comes back it says what they took ("Ben closed 2 boxes."). Each panel shows the seconds left, and there's chat, resign, and a rematch on the result.
+- **Tests (8, `tests/test_online_dots.gd`, port 9204):**
+  - each size starts its own empty board with the chosen seats;
+  - quick match never pairs 3 × 3 with 5 × 5;
+  - lines out of turn, already drawn, or off the board are refused, and closing a box keeps the turn;
+  - the last line ends the game with reason "boxes";
+  - a time-out draws a legal line;
+  - a room through the real screens: you move second, the friend's lines come over, you close a box and go again, both your lines are confirmed, resign, the record, and a rematch where you move first;
+  - their lines in a row are drawn one by one, and what they took is told;
+  - an online win gives the boxes each side took.
+
 ### In the app (2026-12-10)
 
 - **Two games in the list, one card.** Each board keeps its own record, so the app holds "dots3" (3 × 3 boxes) and "dots5" (5 × 5), like the two Checkers rule sets. The home card comes after Nine Men's Morris and opens the board you played last.
@@ -2591,6 +2611,7 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 39: Dots and Boxes online ("dots3" and "dots5" rooms, closing a box keeps the turn, the other player's lines drawn one by one, reason "boxes"; 8 tests).
 - **2026-12-10** — Section 39: Dots and Boxes in the app (home card, the page with the board size, play with each side's boxes, the computer's boxes told, the result, records by board and seat, profile; 9 tests).
 - **2026-12-10** — Section 39: Dots and Boxes computer built (Hard keeps control by giving back the last two boxes, searches the endgame; ladder Hard vs Medium 38-2 and 40-0; 9 tests).
 - **2026-12-10** — Section 39: Dots and Boxes board built (squared paper and brass pins, red and blue ink, round and diamond stamps, tap the gap; 10 tests).
