@@ -2462,6 +2462,27 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - lessons (draw a line; close a box and go again; never draw the third side; chains; giving two boxes away to keep control);
 - puzzles, each with exactly one best line proven by searching to the end of the game: take the most boxes from here (often by giving two away).
 
+### Rules built (2026-12-10)
+
+- **`games/dots/dots_rules.gd`** (class `DotsRules`), pure data like the other rules files.
+- **Any board size from 1 to 9 boxes a side:** the app uses 3 and 5 (D110), the others are for tests and puzzles.
+- **A move is the number of the line drawn.** Lines across come first, row by row, then lines down. Each line knows its one or two boxes, and each box its four lines, worked out once per size.
+- **Each line remembers who drew it** and each box who closed it, so the board can colour them.
+- **Playing a line** returns the boxes it closed. The player goes again when it closes any; otherwise the turn passes. A box goes to whoever draws its fourth side, whoever drew the others.
+- **The game ends** when the last line is drawn; more boxes wins. An even board (only in tests) can be drawn.
+- **Helpers for the computer and the hints:** `closes` (boxes a line would close) and `gives` (boxes a line would leave on three sides for the other player).
+- **Saving** keeps the size, lines and boxes as text, the score, whose turn and the last line.
+- **Tests (11, `tests/test_dots_rules.gd`):**
+  - both sizes start empty, player 0 to move;
+  - the numbering matches the picture in the file, every line joins two dots next to each other, only the edge lines have one box;
+  - a line that closes nothing passes the turn, and can't be drawn twice;
+  - closing a box claims it and you go again, even when the other player drew its first three sides;
+  - one line closing two boxes;
+  - `closes` and `gives`;
+  - the end, the winner, and a draw on an even board;
+  - saving and loading;
+  - 80 random games on both sizes: each ends after every line, every box claimed, the last line always closing a box, never a draw.
+
 ### Plan (G12.1 to G12.7)
 
 - **Rules** in their own file, with tests (the edge cases: one line closing two boxes, going again, the last line, both sizes).
@@ -2490,6 +2511,7 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 39: Dots and Boxes rules built (any size, a line as one move, closing a box goes again, most boxes wins; 11 tests).
 - **2026-12-10** — Section 39: Game 12 is Dots and Boxes (D109–D112): 3×3 and 5×5 boxes, tap the gap to draw a line, the common rules (close a box and go again, most boxes wins).
 - **2026-12-10** — Section 38: Nine Men's Morris puzzles (90, each proven; the whole move including the take is the answer); Game 11 complete.
 - **2026-12-09** — Section 38: Nine Men's Morris lessons (placing, a mill, safe stones, moving, flying; a mill asks for its take; 6 tests).
