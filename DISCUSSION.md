@@ -2428,6 +2428,47 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - **Computer:** a search with Easy, Medium and Hard; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
 
+## 39. Game 12: Dots and Boxes
+
+Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the launch list, played on paper in schools everywhere. Its rules take a minute to learn, but it has real depth: near the end the board breaks into chains of boxes, and the player who controls who must open them wins. A strong computer for it is well understood (count the long chains; give away the last two boxes of a chain to keep control), and that same idea makes good lessons and puzzles. It needs a new board, dots joined by lines, but reuses the shell, the two-player screens, the computer's thread, the online rooms and the puzzle and lesson screens. Fourteen of the 17 launch games will then be built.
+
+### The rules (the common form)
+
+- **Board:** a grid of dots. Two sizes (D110): **3×3 boxes** (16 dots, 24 lines) for a quick game, and **5×5 boxes** (36 dots, 60 lines), the classic game. Both have an odd number of boxes, so there are no draws.
+- **A move:** draw one line between two dots next to each other, across or down, where no line is yet.
+- **Boxes:** a line that closes the fourth side of a box claims it, marked in your colour. A line can close two boxes at once.
+- **Go again:** after claiming a box you must draw another line. Your turn ends with a line that claims nothing. Claiming boxes is never forced: you may draw elsewhere.
+- **The end:** when every line is drawn. The player with more boxes wins.
+
+### Decisions
+
+| # | Decision | Date |
+|---|---|---|
+| D109 | **Game 12 is Dots and Boxes**, its own card, the last popular game | 2026-12-10 |
+| D110 | **Two sizes, 3×3 and 5×5 boxes**, chosen on the game page as Checkers' rule sets are, each with its own records, computer levels and online rooms | 2026-12-10 |
+| D111 | **Tap the gap to draw a line:** a tap anywhere near the gap between two dots draws it (the nearest undrawn line wins); with a mouse, the line under the pointer shows faintly first | 2026-12-10 |
+| D112 | **The common rules above**: one line a move, a box goes to whoever closes it, closing a box means going again, most boxes wins | 2026-12-10 |
+
+**Settled in the plan, open to change:**
+
+- one line is one move, so a turn can be several moves; the computer, online play and the history all work line by line, and the turn stays with you while you close boxes;
+- who moves first chosen as in the other two-player games (you pick, a coin toss, or it alternates);
+- the look: squared paper on a wooden board in the meadow, dots as brass pins, each player's lines and boxes in their colour (light and dark, as the other games), a box closed with a small stamp;
+- Easy, Medium and Hard, checked by a ladder:
+  - Easy takes any box it can and otherwise draws at random, so it often gives boxes away;
+  - Medium never draws a box's third side while a safe line is left, and takes every box offered;
+  - Hard plays for the chains: it counts long chains to know whether it wants to open them or not, gives away the last two boxes of a chain when that keeps control, and searches to the end once few lines are left;
+- online on the shared rooms, the two sizes as two room kinds;
+- lessons (draw a line; close a box and go again; never draw the third side; chains; giving two boxes away to keep control);
+- puzzles, each with exactly one best line proven by searching to the end of the game: take the most boxes from here (often by giving two away).
+
+### Plan (G12.1 to G12.7)
+
+- **Rules** in their own file, with tests (the edge cases: one line closing two boxes, going again, the last line, both sizes).
+- **Board:** the dots, lines and boxes; tap the gap; a line drawn, a box closed, chains made clear at the end; pictures.
+- **Computer:** Easy, Medium and Hard as above; ladder.
+- **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
+
 ---
 
 ## Change log
@@ -2449,6 +2490,7 @@ Decided 2026-12-03. Nine Men's Morris is one of the oldest board games still pla
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 39: Game 12 is Dots and Boxes (D109–D112): 3×3 and 5×5 boxes, tap the gap to draw a line, the common rules (close a box and go again, most boxes wins).
 - **2026-12-10** — Section 38: Nine Men's Morris puzzles (90, each proven; the whole move including the take is the answer); Game 11 complete.
 - **2026-12-09** — Section 38: Nine Men's Morris lessons (placing, a mill, safe stones, moving, flying; a mill asks for its take; 6 tests).
 - **2026-12-05** — Section 38: Nine Men's Morris online (lobby rooms with first and second, moves checked including the take, the rules' endings; 9 tests).

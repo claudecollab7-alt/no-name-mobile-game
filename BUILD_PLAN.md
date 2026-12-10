@@ -597,6 +597,17 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G11.6 Lessons (2026-12-09: `games/morris/tutorial/morris_tutorial.gd` and `morris_tutorial_screen.gd`; placing, making a mill, safe stones, moving, flying; a mill asks for its take; offered on first play and from the rules card; 6 tests)
 - [x] G11.7 Puzzles (2026-12-10: 90 in `games/morris/puzzles/morris_puzzle_data.gd` from `tools/make_morris_puzzles.gd`: 25 win a stone, 25 a stone in two, 15 two stones in two, 15 win in two, 10 win in three; each proven by `morris_puzzles.gd` with the take part of the answer; `morris_puzzle_screen.gd` with the defence on a thread; 6 tests). **Game 11 complete.**
 
+### Game 12 — Dots and Boxes
+
+- [x] G12.0 Rules decided (2026-12-10: DISCUSSION.md section 39, D109–D112)
+- [ ] G12.1 Rules: both sizes, one line a move, closing a box goes again, most boxes wins
+- [ ] G12.2 Board: dots, lines and boxes; tap the gap; pictures
+- [ ] G12.3 Computer: Easy, Medium and Hard (chains and giving two away); ladder
+- [ ] G12.4 In the app: card, page with the size, play, result, records by size
+- [ ] G12.5 Online: two room kinds, one per size
+- [ ] G12.6 Lessons: a line, a box and go again, the third side, chains, giving two away
+- [ ] G12.7 Puzzles: take the most boxes from here, each proven to the end
+
 ### Phases 6 and 7 — closed test and release
 
 - [ ] 6.1 Release build
@@ -620,6 +631,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-10 | Game 12 planned | Dots and Boxes chosen (D109), the last popular game; 3×3 and 5×5 boxes chosen on the page (D110); tap the gap to draw a line (D111); the common rules, closing a box goes again, most boxes wins (D112); G12.1 to G12.7 planned | G12.1 rules next |
 | 2026-12-10 | Game 11 puzzles (Game 11 complete) | 90 Morris puzzles, each with exactly one proven first move (the whole move, take included): 25 win a stone, 25 a stone within two moves, 15 two stones within two, 15 win in two, 10 win in three (a top-up run found the last four); proofs cut impossible lines; the puzzle screen finds the toughest defence on a thread (at most about a second); 6 tests, 598 pass | Discuss game 12 |
 | 2026-12-09 | Game 11 lessons | Five Morris lessons on the real board: place, make a mill, stones in a mill are safe, move along a line into a mill, fly with three; each accepts only its moves, and a mill asks for its take; first-play offer, rules-card button, a first game against Easy after; 6 tests, 592 pass | G11.7 puzzles next |
 | 2026-12-05 | Game 11 online | Morris rooms in the shared lobby (first/second, rematch swaps), one-number moves checked by the rules so a mill must name its take, endings with the rules' reasons (pieces, blocked, repeat, quiet), time-outs place or move at random; online and waiting screens route to Morris; Play online on the page; 9 tests, 586 pass | G11.6 lessons next |
