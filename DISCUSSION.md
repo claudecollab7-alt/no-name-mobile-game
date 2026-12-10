@@ -2505,6 +2505,40 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
   - the pencil line under the pointer;
   - the last line ends the game.
 
+### Computer built (2026-12-10)
+
+- **`games/dots/ai/dots_opponent.gd`** (class `DotsOpponent`). It keeps its own copy of the board as one number, a bit for each line drawn, and only reads the game's state, so it can think on its own thread.
+- **Easy** takes any box it can; otherwise it draws a safe line half the time and any line the rest, so it often gives boxes away.
+- **Medium** takes every box it can, draws only safe lines while there are any, then gives away as few boxes as it can. It never gives anything back.
+- **Hard** plays for the chains:
+  - with 22 lines or fewer left, it searches every line to the end of the game. Only two moves are tried when boxes are on offer: take one, or at the last two of a chain (or the last four of a ring) give them back. Barker and Korf showed nothing else needs trying. With no safe lines left, only a few lines per chain are tried;
+  - before that, offered a chain, it takes all but the last two and gives those back (a ring: all but four) when that makes the other player open the next chain to its profit;
+  - with 16 safe lines or fewer left, it tries them all to make the other player run out first;
+  - forced to open a chain, it opens the cheapest, and splits a chain of two down the middle so it can't be given back;
+  - plain chains and rings are valued from their sizes; positions where one box joins three or four chains are searched.
+- **Thinking time:** Hard has 1.5 seconds a move (0.7 in the browser); most moves take far less.
+- **Two mistakes found by the ladder and fixed:**
+  - the search let a ring of four be opened as if the other player had to take all four; they can give all four back instead. It thought opening the ring was worth +9 when it was worth -9, and lost a game 6-19;
+  - an opened ring's two ends were counted as two separate offers.
+- **Ladder** (`tools/dots_ladder.gd`, 40 games a pairing, half moving first):
+
+| Pairing | 3x3 | 5x5 |
+|---|---|---|
+| Easy vs random | 40-0 | 40-0 |
+| Medium vs Easy | 31-9 | 37-3 |
+| Hard vs Medium | 38-2 | 40-0 |
+| Hard (0.7 s) vs Medium, 20 games | 19-1 | 20-0 |
+
+- **Tests (9, `tests/test_dots_opponent.gd`):**
+  - every level draws a legal line on both sizes, and none once the game is over;
+  - every level takes a box on offer;
+  - Medium never gives a box while a safe line is left;
+  - Hard gives back the last two of a chain, and a ring of four, to keep control;
+  - Hard takes the last chain whole;
+  - Hard opens the cheapest chain and splits a chain of two;
+  - chains and rings are worth what the theory says;
+  - Hard beats Medium within its time.
+
 ### Plan (G12.1 to G12.7)
 
 - **Rules** in their own file, with tests (the edge cases: one line closing two boxes, going again, the last line, both sizes).
@@ -2533,6 +2567,7 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Section 39: Dots and Boxes computer built (Hard keeps control by giving back the last two boxes, searches the endgame; ladder Hard vs Medium 38-2 and 40-0; 9 tests).
 - **2026-12-10** — Section 39: Dots and Boxes board built (squared paper and brass pins, red and blue ink, round and diamond stamps, tap the gap; 10 tests).
 - **2026-12-10** — Section 39: Dots and Boxes rules built (any size, a line as one move, closing a box goes again, most boxes wins; 11 tests).
 - **2026-12-10** — Section 39: Game 12 is Dots and Boxes (D109–D112): 3×3 and 5×5 boxes, tap the gap to draw a line, the common rules (close a box and go again, most boxes wins).
