@@ -2635,6 +2635,51 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - **Computer:** Easy, Medium and Hard as above; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
 
+## 40. Game 13: Fanorona
+
+Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the three "unique" launch games still to build. It plays on the points-and-lines engine that Tiger & Goat and Nine Men's Morris already use. Its capture is unlike anything in the app: a piece takes a whole line of enemy pieces by moving towards it (approach) or away from it (withdrawal), and can keep capturing in a chain. Games open with big exchanges and end in a careful hunt. It needs a new board drawing and new rules, but reuses the shell, the two-player screens, the computer's thread, the online rooms and the lesson and puzzle screens. Fifteen of the 17 launch games will then be built.
+
+### The rules (Fanoron-Tsivy, the full game)
+
+- **Board:** 5 rows of 9 points joined by lines across, down and, from every other point, diagonally (the "strong" points have diagonals; the "weak" ones don't). On a phone the board stands upright: 9 rows of 5.
+- **Pieces:** 22 each, filling every point but the centre. The two back rows on each side are one colour; the middle row alternates, with the centre empty.
+- **A move (paika):** one step along a line to the next empty point.
+- **Capturing:**
+  - **approach:** step towards an enemy piece, so that it sits on the next point along the same line. It is taken, with every enemy piece directly behind it on that line, up to a gap or a friendly piece;
+  - **withdrawal:** step directly away from an enemy piece next to you. It is taken, with the unbroken line of enemy pieces behind it;
+  - one move can't do both: when both are possible, the player chooses one (D115).
+- **Capturing is compulsory:** if any capture is possible, a capturing move must be played.
+- **Chains:** after a capture the same piece may capture again, as often as it can, and may stop whenever it likes. In one turn it may not land on a point it has already been on, and may not move twice running in the same direction.
+- **Winning:** take all the other side's pieces, or leave them with no move.
+- **Draws:** with best play the game is a draw (Schadd and others, 2008). The sources give no fixed draw rule, so the app uses the one Nine Men's Morris uses: a draw on the third repeat of a position, or after 50 moves each with no capture.
+
+### Decisions
+
+| # | Decision | Date |
+|---|---|---|
+| D113 | **Game 13 is Fanorona**, its own card, on the points-and-lines engine | 2026-12-10 |
+| D114 | **The full 5×9 board only** (Fanoron-Tsivy), standing upright on a phone; no smaller board | 2026-12-10 |
+| D115 | **Tap the row to take:** when one move can capture by approach or by withdrawal, both rows glow and you tap the one you want; nothing is chosen for you | 2026-12-10 |
+| D116 | **The rules above:** captures compulsory, chains optional with the two chain limits, win by taking every piece or leaving no move | 2026-12-10 |
+
+**Settled in the plan, open to change:**
+
+- light moves first (the sources say White), and who moves first is chosen as in the other two-player games (you pick, a coin toss, or it alternates);
+- the draw rule above (third repeat, or 50 moves each without a capture);
+- to be checked against the board diagram in G13.1: which points are strong, and the order of colours along the middle row;
+- tapping: tap a piece, then where it goes; pieces that must capture glow; while a chain can go on, the piece stays picked with its next captures glowing, and a "Done" button (or tapping the piece) ends the turn;
+- the look: a carved board in the meadow, lines cut into the wood, light and dark stones as in Morris;
+- Easy, Medium and Hard, checked by a ladder: Easy takes the biggest capture in sight; Medium looks a move ahead so it doesn't leave big rows to be taken; Hard searches deeper with a sense of which pieces are safe;
+- online on the shared rooms, one move being the whole turn (the chain included);
+- lessons (a step; approach; withdrawal; choosing which row; a chain and its limits; capturing is compulsory) and puzzles (take the most pieces this turn, win within a few moves), each proven.
+
+### Plan (G13.1 to G13.7)
+
+- **Rules** in their own file, with tests (approach and withdrawal along straight and diagonal lines, a row stopped by a gap, both captures possible, chains and their two limits, compulsory capture, the end and the draws).
+- **Board:** the upright 5×9 board, pieces, tapping a move and a chain, choosing the row; pictures.
+- **Computer:** Easy, Medium and Hard; ladder.
+- **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
+
 ---
 
 ## Change log
@@ -2656,6 +2701,7 @@ Decided 2026-12-10. Dots and Boxes is the last of the "popular" column on the la
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-10** — Added section 40: Game 13 is Fanorona (D113–D116): the full 5×9 board standing upright, tap the row to take when a move can capture either way, the standard rules (captures compulsory, chains optional with two limits), draws as in Morris; G13.1 to G13.7 planned.
 - **2026-12-10** — Section 39: Dots and Boxes puzzles (30 a board, each proven to the end with one right first line; four themes); Game 12 complete.
 - **2026-12-10** — Section 39: Dots and Boxes lessons (a line, a box and go again, never the third side, a whole chain, giving two away; offered once for both boards; 6 tests).
 - **2026-12-10** — Section 39: Dots and Boxes online ("dots3" and "dots5" rooms, closing a box keeps the turn, the other player's lines drawn one by one, reason "boxes"; 8 tests).

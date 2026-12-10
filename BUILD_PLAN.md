@@ -608,6 +608,17 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G12.6 Lessons (2026-12-10: `games/dots/tutorial/dots_tutorial.gd` and `shell/screens/dots_tutorial_screen.gd`; five on 3 × 3: a line, a box and go again, never the third side, a whole chain, giving two away; a lesson goes on while your turn does; offered once for both boards; 6 tests)
 - [x] G12.7 Puzzles (2026-12-10: 30 a board in `games/dots/puzzles/dots_puzzle_data.gd` from `tools/make_dots_puzzles.gd`; take at least K of the boxes left, K the most the best defence allows; one right first line, a beginner's line wrong; themes give back, the safe line, sacrifice, open; `dots_puzzles.gd` and `dots_puzzle_screen.gd`; 6 tests). **Game 12 complete.**
 
+### Game 13 — Fanorona
+
+- [x] G13.0 Rules decided (2026-12-10: DISCUSSION.md section 40, D113–D116)
+- [ ] G13.1 Rules: the 5×9 board, approach and withdrawal, chains and their limits, compulsory capture, the end and the draws
+- [ ] G13.2 Board: upright on a phone, tap a move and a chain, tap the row to take; pictures
+- [ ] G13.3 Computer: Easy, Medium and Hard; ladder
+- [ ] G13.4 In the app: card, page, play, result, records by seat
+- [ ] G13.5 Online: the whole turn as one move
+- [ ] G13.6 Lessons: a step, approach, withdrawal, which row, a chain, compulsory capture
+- [ ] G13.7 Puzzles: take the most this turn, win in a few, each proven
+
 ### Phases 6 and 7 — closed test and release
 
 - [ ] 6.1 Release build
@@ -631,6 +642,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-10 | Game 13 planned | Fanorona chosen (D113), the first of the last three unique games; the full 5×9 board only, upright on a phone (D114); tap the row to take when a move can capture either way (D115); the standard rules, captures compulsory and chains optional with their two limits (D116); draws as in Morris; G13.1 to G13.7 planned | G13.1 rules next |
 | 2026-12-10 | Game 12 puzzles (Game 12 complete) | 60 Dots and Boxes puzzles, 30 a board: take at least K of the boxes left, K proven by searching to the end; exactly one right first line and a beginner's line wrong in each; four themes spread evenly (give back, the safe line, sacrifice, open); later lines judged by the search, the computer defends with the line leaving the fewest answers, several lines a turn on both sides; a wrong line says what it leaves; a plain search agrees on the smaller 3 × 3 ones; 6 tests; 656 of 657 pass in the full run, and the other, a Dayakattam speed test (65 ms against its 60 ms limit, close to the edge on a busy machine), passes on rerun | Discuss game 13 |
 | 2026-12-10 | Game 12 lessons | Dots and Boxes lessons on 3 × 3: draw a line; close a box and go again; never the third side (only the safe lines accepted); take the whole chain and win 5 to 4; give two away to keep control (6 to 3, where taking all loses 4 to 5, proven by the Hard search); a lesson lists what each of your lines may be and goes on while your turn does; positions written as pictures; offered once for both boards; pictures; 6 tests, 651 pass | G12.7 puzzles next |
 | 2026-12-10 | Game 12 online | Dots and Boxes online: "dots3" and "dots5" as their own room kinds, so quick match keeps the sizes apart; lines checked by the rules, closing a box keeps the turn and each line has 45 seconds; ends with reason "boxes"; on the phone the other player's lines are queued and drawn one by one, yours show at once and are checked once all have come back, what they took is told; online screen names the board; chat, resign, rematch; 8 tests, 645 pass | G12.6 lessons next |
