@@ -2680,6 +2680,17 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **Computer:** Easy, Medium and Hard; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
 
+### Board built (2026-12-11)
+
+- **`games/fanorona/board/fanorona_board_view.gd`** and a preview (`FanoronaPreview`) for the home card and the game page.
+- **The look:** a carved board in a redder, darker wood than Morris, its lines cut into a light surface with a hollow at each point, and the same river stones (light and dark) as Morris. Pictures in `docs/game13`.
+- **Upright or flat:** the board stands upright (9 rows of 5) when the space is taller than wide, as on a phone, and lies flat (5 rows of 9) when it is wider, as on a computer. Each side starts along a long edge, so upright your stones are on the left and theirs on the right; flat, yours are along the bottom. (Standing it upright, D114, puts the two sides left and right; there is no way to turn the real start so that they face top and bottom.)
+- **Playing:** tap a stone, then the point it steps to. With hints on, the stones that can move are ringed, in gold when a capture is compulsory (only those that can capture). A picked stone shows its points as white dots and faintly rings the stones each step would take. Tapping it again puts it back; tapping another of yours picks that one.
+- **Either way (D115):** the stone waits on its new point and both rows glow red; tap a stone in the row to take. Tapping the waiting stone puts it back.
+- **Chains:** after a capture that can go on, the stone stays picked with its next steps showing. Tap one to go on, or tap the stone (or the play screen's Done button, which calls `stop()`) to end the turn. A gold trail joins the points the stone has been on this turn, which it may not land on again; the trail stays after the turn until the other side moves.
+- **Moving:** a step slides along its line, and the stones taken lift away one after another, nearest first. Tapping while a move plays skips to its end, which still reports the capture for the sound.
+- **Tests (11, `tests/test_fanorona_board.gd`):** upright and flat, and turned for the other side; only capturing stones may move and a step takes its row; choosing the row, and putting the stone back; picking another stone; a chain going on (not the same way twice) and its trail; ending a chain by tapping the stone or with Done; moves from elsewhere and skipping; a lesson limiting the moves; the end of the game; the preview.
+
 ### Rules built (2026-12-10)
 
 - **`games/fanorona/fanorona_rules.gd`** (class `FanoronaRules`), pure data like the other rules files.
@@ -2711,6 +2722,7 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-11** — Section 40: Fanorona board built (G13.2): upright on a phone with your stones on the left, flat on a wide screen; gold rings when a capture is compulsory; tap the row when a step can take either way; a chain keeps the stone picked with a gold trail and a Done to stop; pictures; 11 tests.
 - **2026-12-10** — Section 40: Fanorona rules built (G13.1): a step is one move, a chain several in one turn; diagonals and the middle row settled from the paper's drawing first moves; 13 tests.
 - **2026-12-10** — Added section 40: Game 13 is Fanorona (D113–D116): the full 5×9 board standing upright, tap the row to take when a move can capture either way, the standard rules (captures compulsory, chains optional with two limits), draws as in Morris; G13.1 to G13.7 planned.
 - **2026-12-10** — Section 39: Dots and Boxes puzzles (30 a board, each proven to the end with one right first line; four themes); Game 12 complete.
