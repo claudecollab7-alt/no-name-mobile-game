@@ -2680,6 +2680,17 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **Computer:** Easy, Medium and Hard; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
 
+### Computer built (2026-12-16)
+
+- **`games/fanorona/ai/fanorona_opponent.gd`** (class `FanoronaOpponent`), built like the Morris one: look-ahead with alpha-beta pruning, a position table, deeper each round until its time is up.
+- **It thinks in whole turns.** Its own turn finder lists every way a turn can go: a plain step, or a capture and any chain after it, with each place the chain could stop. `choose_turn` gives the chosen turn as the steps to play one by one (ending with STOP when it cuts a chain short), so the play screen can show each step. It works from the start of a turn or from the middle of a chain.
+- **At the end of its look-ahead** it doesn't stop while the side to move must capture: it follows the three biggest captures for up to two more turns.
+- **Scoring:** 100 a stone, 3 for each stone on a strong point (eight lines instead of four), and, once 14 or fewer stones are left, the side ahead closing in on the other so a won ending doesn't stall. When ahead it marks down going back to a position already seen.
+- **Levels:** Easy looks at its own turn and the forced captures after it, and 30% of the time takes one of its six best instead of the best; Medium looks two turns ahead (0.7 s at most) and slips 10% of the time; Hard looks as deep as 1.2 seconds allow (5.4 turns on average in the ladder).
+- **A bug found by the tests:** a chain can end on a point where it took a stone earlier in the same turn; the search first put the stone down and then cleared the taken points, wiping it. Taken stones now go first. The first ladder ran with the bug (Hard only 15–4 against Medium).
+- **Ladder** (`tools/fanorona_ladder.gd`, 20 games a pairing, half moving first): Easy 20–0 against random play and 18–2 against greedy (takes the most it can); Medium 19–1 against Easy; Hard 20–0 against Medium. Every game ended by taking all the stones.
+- **Tests (7, `tests/test_fanorona_opponent.gd`):** the turn finder agrees with every way the rules allow (from 160 positions, some mid-chain); turns are taken back exactly; every level finishes a won game; the bigger capture when both cost the same; keeping away from a capture that gives three back; choosing in the middle of a chain; every level answers with a whole legal turn in time.
+
 ### Board built (2026-12-11)
 
 - **`games/fanorona/board/fanorona_board_view.gd`** and a preview (`FanoronaPreview`) for the home card and the game page.
@@ -2722,6 +2733,7 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-16** — Section 40: Fanorona computer built (G13.3): whole turns, chains included, played step by step; follows forced captures at the end of its look-ahead; ladder Easy 18–2 greedy, Medium 19–1 Easy, Hard 20–0 Medium; 7 tests.
 - **2026-12-11** — Section 40: Fanorona board built (G13.2): upright on a phone with your stones on the left, flat on a wide screen; gold rings when a capture is compulsory; tap the row when a step can take either way; a chain keeps the stone picked with a gold trail and a Done to stop; pictures; 11 tests.
 - **2026-12-10** — Section 40: Fanorona rules built (G13.1): a step is one move, a chain several in one turn; diagonals and the middle row settled from the paper's drawing first moves; 13 tests.
 - **2026-12-10** — Added section 40: Game 13 is Fanorona (D113–D116): the full 5×9 board standing upright, tap the row to take when a move can capture either way, the standard rules (captures compulsory, chains optional with two limits), draws as in Morris; G13.1 to G13.7 planned.
