@@ -94,6 +94,16 @@ func on_show() -> void:
 	mor.add_child(mv)
 	_col.add_child(mor)
 
+	var fan := Ui.card(Ui.PANEL, Ui.LINE, 28)
+	var fnv := Ui.vbox(14)
+	fnv.add_child(Ui.heading("Fanorona", 36))
+	fnv.add_child(_line("Moving first", "%d – %d" % [Store.game_stat("fanorona", "first_wins"), Store.game_stat("fanorona", "first_losses")]))
+	fnv.add_child(_line("Moving second", "%d – %d" % [Store.game_stat("fanorona", "second_wins"), Store.game_stat("fanorona", "second_losses")]))
+	if Store.game_stat("fanorona", "draws") > 0:
+		fnv.add_child(_line("Drawn", str(Store.game_stat("fanorona", "draws"))))
+	fan.add_child(fnv)
+	_col.add_child(fan)
+
 	var dots := Ui.card(Ui.PANEL, Ui.LINE, 28)
 	var dv := Ui.vbox(14)
 	dv.add_child(Ui.heading("Dots and Boxes", 36))

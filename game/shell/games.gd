@@ -127,6 +127,25 @@ const GRID := {
 			["Moving first", "Light always moves first. Choose who starts before each game."],
 		],
 	},
+	# Fanorona (D113-D116): the full 5 x 9 board.
+	"fanorona": {
+		"title": "Fanorona",
+		"line": "Capture whole rows  ·  2 players  ·  about 10 min",
+		"short": "Capture whole rows at once",
+		"about": "Madagascar's national game. Step towards a row of stones, or away from it, and take the whole row. Keep capturing with the same stone for as long as you can. Take every stone, or leave your opponent no move, to win.",
+		"lessons": false,
+		"online": false,
+		"rules": [
+			["Step", "Move one of your stones along a line to the next empty point."],
+			["Capture by approach", "Step towards an enemy stone, so it is next on the same line, and take it with every enemy stone in an unbroken row behind it."],
+			["Capture by withdrawal", "Step straight away from an enemy stone next to you, and take it with the unbroken row behind it. If a step could capture both ways, tap the row you want."],
+			["You must capture", "If any capture is possible, your turn has to start with one."],
+			["Keep going", "After a capture the same stone may capture again, or you can stop. It can't go back to a point it has been on this turn, or move the same way twice running."],
+			["Winning", "Take all your opponent's stones, or leave them with no move on their turn."],
+			["Draws", "The same position three times, or 50 moves each with no stone taken, is a draw."],
+			["Moving first", "Light always moves first. Choose who starts before each game."],
+		],
+	},
 	# Dots and Boxes (D109, D110): one card, two boards, each with its own record.
 	"dots3": {
 		"title": "Dots and Boxes",

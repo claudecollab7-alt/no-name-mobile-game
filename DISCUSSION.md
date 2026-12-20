@@ -2680,6 +2680,17 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **Computer:** Easy, Medium and Hard; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
 
+### In the app (2026-12-20)
+
+- **Home card** after Nine Men's Morris, with the board lying flat and a game a few exchanges in; its own page, rules card and profile card.
+- **The page** works as for Morris: against the computer (Easy, Medium, Hard) or pass and play, and who moves first: you, the computer or a coin toss. Online, lessons and puzzles appear as they are built.
+- **The play screen** shows each side's stones left, and a hint line that follows the game: you must capture; this step can take either row; capture again or tap Done; nothing to capture; and what the other side took in its whole turn ("The computer took 5 stones").
+- **Done** sits beside Restart and Undo. It lights up only while a chain can be stopped. Tapping the stone does the same.
+- **The computer** chooses its whole turn at once and plays it a step at a time, with a short beat before each.
+- **Undo** goes back one step of yours, with everything after it, so you can change your mind in the middle of a chain.
+- **The result** says why it ended (no stones left, no move, a third repeat, 50 moves each with nothing taken). Records are kept by seat.
+- Pictures in `docs/game13` (fanorona_app_*). **Tests (13, `tests/test_fanorona_app.gd`).**
+
 ### Computer built (2026-12-16)
 
 - **`games/fanorona/ai/fanorona_opponent.gd`** (class `FanoronaOpponent`), built like the Morris one: look-ahead with alpha-beta pruning, a position table, deeper each round until its time is up.
@@ -2733,6 +2744,7 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-20** — Section 40: Fanorona in the app (G13.4): card, page, play screen with a Done button that lights up during a chain, the computer's turn played step by step, undo a step at a time, result and records by seat; pictures; 13 tests.
 - **2026-12-16** — Section 40: Fanorona computer built (G13.3): whole turns, chains included, played step by step; follows forced captures at the end of its look-ahead; ladder Easy 18–2 greedy, Medium 19–1 Easy, Hard 20–0 Medium; 7 tests.
 - **2026-12-11** — Section 40: Fanorona board built (G13.2): upright on a phone with your stones on the left, flat on a wide screen; gold rings when a capture is compulsory; tap the row when a step can take either way; a chain keeps the stone picked with a gold trail and a Done to stop; pictures; 11 tests.
 - **2026-12-10** — Section 40: Fanorona rules built (G13.1): a step is one move, a chain several in one turn; diagonals and the middle row settled from the paper's drawing first moves; 13 tests.

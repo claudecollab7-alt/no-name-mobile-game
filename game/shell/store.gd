@@ -51,6 +51,9 @@ func defaults() -> Dictionary:
 			"morris": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
 				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
+			"fanorona": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
+				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			# Dots and Boxes keeps each board apart (D110): "dots3" is 3 x 3 boxes, "dots5" 5 x 5.
 			"dots3": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
 				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
