@@ -2834,6 +2834,18 @@ The old rules were never fully written down, so every modern version is a recons
 - **G14.3 Computer:** three levels, both sides, both boards; ladder and time per move.
 - **G14.4 In the app**, **G14.5 online**, **G14.6 lessons**, **G14.7 puzzles**, as for the other two-player games.
 
+### G14.1 Rules (built 2026-12-21)
+
+`game/games/hnefatafl/hnefatafl_rules.gd` holds the rules for both boards; a game knows its size and follows that board's rules.
+
+- **How a ring is judged:** starting from every edge square without an attacker, the app walks in all four directions through anything that isn't an attacker. If it meets no one from the king's side, the ring is closed. So a ring can be joined at its corners, since nothing moves diagonally, and the king's side is never ringed while any of them stands on the edge or can still be reached from it.
+- **How a fort is judged:** the king is on the edge with a square to move to, and the defenders round his squares can never be taken, even if attackers could appear on any square outside. A defender counts as cover for another only while it is safe itself.
+- **A corner inside a fort is still hostile.** The first version missed this: a defender beside the corner can be taken against it, even with the corner square walled in. The random attack below found it.
+- **Repeating:** a check warns the king's side before a move that repeats a position for the third time, or that lets the attackers do it with their next move.
+- **Tests (24, `tests/test_hnefatafl_rules.gd`):** both starts; sliding and the special squares; sandwiches; corners and throne; the king taken on each board; the shieldwall, ring and fort diagrams from the sources; what isn't a fort; 40 forts attacked at random; no move; repeating and its warning; draws; saving; 80 random games that all end.
+- **Wider checks, run once:** a second, separately written version of the capture rules agreed on 136,000 random moves and on 52,000 more built around rows on the edge (482 rows taken). 20,000 accepted forts were attacked at random and none fell.
+- **Random play is no guide to balance:** on 11 × 11, 14 of 20 random games ran out in the 50-move draw. Real balance is measured with the computer in G14.3.
+
 ---
 
 ## Change log
@@ -2855,6 +2867,7 @@ The old rules were never fully written down, so every modern version is a recons
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-21** — Section 41: Hnefatafl rules built for both boards (G14.1), with how rings and forts are judged; 24 tests, and captures checked against a second version.
 - **2026-12-21** — Added section 41: Game 14 is Hnefatafl (D117–D119): 11 × 11 with the Copenhagen rules and 7 × 7 Brandubh on one card, the real name with "Viking chess" under it; G14.1 to G14.7 planned.
 - **2026-12-21** — Section 40: Fanorona puzzles (G13.7): 100, each proven (70 take the most this turn, 20 win in two, 10 win in three), a whole turn judged once it is over; pictures; 10 tests; Game 13 complete (15 of 17).
 - **2026-12-21** — Section 40: Fanorona lessons (G13.6): six on the real board (a step, moving closer, moving away, choosing the row, a chain of three, compulsory capture), offered once on first play; pictures; 7 tests.
