@@ -2680,6 +2680,24 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **Computer:** Easy, Medium and Hard; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
 
+### Puzzles built: Fanorona is complete (2026-12-21)
+
+- **100 puzzles, easiest first** (`games/fanorona/puzzles/fanorona_puzzle_data.gd`, made by `tools/make_fanorona_puzzles.gd`), from positions in varied computer games:
+  - 25 gentle, 25 easy and 20 medium: **take the most stones you can this turn**. The goal says how many there are to take, from 2 to 14. The chains grow from two or three steps to as many as eight, with more turns to choose from; in the medium ones, starting with the biggest row is a trap;
+  - 20 tricky: **win the game within two turns**, whatever they do;
+  - 10 hard: win within three turns.
+- **The answer is a whole turn**, chain and all. In a "take" puzzle exactly one turn takes that many. In a "win" puzzle every winning first turn ends in the same position. None can be won at once, or sooner than it says.
+- **Judged when your turn is over,** not step by step, so you can try a chain out and see what it comes to: "Not quite: that takes 4. There are 7 to take."
+- **The puzzle screen** (`shell/screens/fanorona_puzzle_screen.gd`), as for Morris, with a Done button for ending a chain:
+  - the hint line counts the stones taken so far;
+  - the computer answers with its toughest defence, a step at a time, worked out on its own thread (two and a half seconds at most);
+  - "Show answer" rings the turn one step at a time, and the row to take when a step could take either;
+  - the closing card takes the place of the buttons, so the tall board keeps its size.
+- **The generator** runs several searches side by side, each with its own seed, and joins what they find (12 runs of under a minute gave 375 candidates). A first version could pass off a win in two as a win in three; the tests caught it.
+- **Tests (10, `tests/test_fanorona_puzzles.gd`):** every answer proven; a plain search on the game rules agrees on all 70 "take" puzzles and the smaller wins; the screen's tries, rings, Done, defence and leaving in mid-search. Proving all 100 takes under three seconds.
+- Pictures: `docs/game13/fanorona_puzzle*.png`.
+- **Game 13 is complete:** rules, board, computer, the app, online, lessons and puzzles. Fifteen of the 17 launch games are built; Hnefatafl and Pachisi are left.
+
 ### Lessons (2026-12-21)
 
 - **Six lessons** on the real board (`games/fanorona/tutorial/fanorona_tutorial.gd`), one more than Morris, since Fanorona has more to learn:
@@ -2779,6 +2797,7 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-21** — Section 40: Fanorona puzzles (G13.7): 100, each proven (70 take the most this turn, 20 win in two, 10 win in three), a whole turn judged once it is over; pictures; 10 tests; Game 13 complete (15 of 17).
 - **2026-12-21** — Section 40: Fanorona lessons (G13.6): six on the real board (a step, moving closer, moving away, choosing the row, a chain of three, compulsory capture), offered once on first play; pictures; 7 tests.
 - **2026-12-21** — Section 40: connection notices in every online game: a "Connection lost" strip with the time left, "You're back", results missed while away kept and shown, waiting screens that carry on; a silent line is noticed in twelve seconds; 11 more tests.
 - **2026-12-21** — Section 40: Fanorona online (G13.5): a step at a time, the turn kept through a chain, Done to stop, time running out in a chain ends the turn; 12 tests. Reconnecting after a lost connection fixed for every online game; 4 tests.
