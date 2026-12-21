@@ -2680,6 +2680,18 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **Computer:** Easy, Medium and Hard; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
 
+### Online built (2026-12-21)
+
+- **Rooms:** "fanorona" in `server/lobby.gd`, with the sides "first" (light) and "second" (dark); a rematch swaps them.
+- **Moves:** a move is one step, or STOP to end a chain. The server checks each one, a compulsory capture included. The turn stays with a side while its chain goes on, and each step gets a fresh 45 seconds.
+- **Time running out:** at the start of a turn a random legal step is played, as in the other games. In the middle of a chain the turn simply ends where it stands, and the player is told so. Either counts as a time-out, and the second loses the game.
+- **Ending:** with the rules' reason (no stones left, no move, a third repeat, 50 quiet moves each).
+- **On the phone:** Chat, Resign and Done under the board; the seconds left on the panel; the other player's steps queued and played out one by one ("Ben is capturing…", then "Ben took 2 stones."). Your own steps show at once and are checked against the server's position when they have all come back.
+- **Reconnecting, fixed for every game.** The phone never tried again after losing its connection, so a dropped player always lost after a minute. It now tries every three seconds, and all the play screens take the position the server sends when you are back, so a move missed while away shows. With no server to reach, the online screen now says so instead of staying on "Connecting…".
+- Still to do: nothing tells you that your own connection has dropped, or that you were away for more than a minute and the game is lost.
+- Pictures: `docs/game13/fanorona_online_page.png`, `fanorona_online_chain.png`.
+- **Tests:** 12 in `tests/test_online_fanorona.gd` (port 9205), with a whole game played to its end over the server; 4 in `tests/test_online_reconnect.gd` (port 9206), dropping the line in all 16 online games.
+
 ### In the app (2026-12-20)
 
 - **Home card** after Nine Men's Morris, with the board lying flat and a game a few exchanges in; its own page, rules card and profile card.
@@ -2744,6 +2756,7 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-21** — Section 40: Fanorona online (G13.5): a step at a time, the turn kept through a chain, Done to stop, time running out in a chain ends the turn; 12 tests. Reconnecting after a lost connection fixed for every online game; 4 tests.
 - **2026-12-20** — Section 40: Fanorona in the app (G13.4): card, page, play screen with a Done button that lights up during a chain, the computer's turn played step by step, undo a step at a time, result and records by seat; pictures; 13 tests.
 - **2026-12-16** — Section 40: Fanorona computer built (G13.3): whole turns, chains included, played step by step; follows forced captures at the end of its look-ahead; ladder Easy 18–2 greedy, Medium 19–1 Easy, Hard 20–0 Medium; 7 tests.
 - **2026-12-11** — Section 40: Fanorona board built (G13.2): upright on a phone with your stones on the left, flat on a wide screen; gold rings when a capture is compulsory; tap the row when a step can take either way; a chain keeps the stone picked with a gold trail and a Done to stop; pictures; 11 tests.

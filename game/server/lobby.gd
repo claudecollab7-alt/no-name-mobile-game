@@ -12,8 +12,8 @@ extends RefCounted
 ##
 ## Several games share the lobby: each room plays one game ("aadupuli", "baghchal",
 ## "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers" (English rules),
-## "checkers_intl" (International), "morris" (Nine Men's Morris), "dots3" or "dots5" (Dots
-## and Boxes on 3 x 3 or 5 x 5 boxes); old clients send none and get Tiger & Goat).
+## "checkers_intl" (International), "morris" (Nine Men's Morris), "fanorona", "dots3" or
+## "dots5" (Dots and Boxes on 3 x 3 or 5 x 5 boxes); old clients send none and get Tiger & Goat).
 ## Sides are "tigers" and "goats" in the tiger games (Tiger & Goat, Bagh-Chal), "first"
 ## and "second" in the others (who moves first; a rematch swaps them, so the start
 ## alternates). Quick match pairs the same game only. In Reversi a player with no legal
@@ -29,6 +29,11 @@ extends RefCounted
 ## the same side can send several moves in a row, each with a fresh 45 seconds. Each board
 ## size is its own game, so quick match never pairs 3 x 3 with 5 x 5. The game ends when
 ## the last line is drawn, with reason "boxes".
+## A Fanorona move is one step (FanoronaRules encode), or STOP to end a chain of captures:
+## the turn stays with a side while its stone can capture again, each step with a fresh 45
+## seconds. Running out of time in the middle of a chain ends the turn where it stands
+## ("timeout" then has "chain": true) instead of playing a random step. The game ends with
+## the rules' reason: "pieces", "blocked", "repeat", "quiet".
 ##
 ## The race games, Ludo ("ludo"), Snakes and Ladders ("snakes", with Paramapadham as its
 ## second board) and Dayakattam ("dayakattam"), seat two to four with dice rolled here: their rooms live in
@@ -41,8 +46,9 @@ const V := preload("res://games/reversi/reversi_rules.gd")
 const K := preload("res://games/checkers/checkers_rules.gd")
 const N := preload("res://games/morris/morris_rules.gd")
 const D := preload("res://games/dots/dots_rules.gd")
+const Fan := preload("res://games/fanorona/fanorona_rules.gd")
 const Race := preload("res://server/race_lobby.gd")
-const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "morris", "dots3", "dots5", "ludo", "snakes", "dayakattam"]
+const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "morris", "fanorona", "dots3", "dots5", "ludo", "snakes", "dayakattam"]
 const CHECKERS_GAMES := ["checkers", "checkers_intl"]
 const DOTS_GAMES := ["dots3", "dots5"]  ## Dots and Boxes, one game per board size.
 const TIGER_GAMES := ["aadupuli", "baghchal"]  ## Played on the tiger rules, each on its own board.
@@ -391,6 +397,8 @@ func _apply(room: Dictionary, m: Variant, by: int, now: int) -> void:
 		room["state"] = V.after(room["state"], m)
 	elif room["game"] == "morris":
 		room["state"] = N.after(room["state"], m)
+	elif room["game"] == "fanorona":
+		room["state"] = Fan.after(room["state"], m)
 	elif room["game"] in DOTS_GAMES:
 		room["state"] = D.after(room["state"], m)
 	else:
@@ -414,8 +422,15 @@ func _timeout(room: Dictionary, now: int) -> void:
 	if room["timeouts"][peer] >= 2:
 		_end(room, _other_side(room["game"], side), "timeout")
 		return
+	var mid_chain: bool = room["game"] == "fanorona" and (room["state"] as Fan.State).chain >= 0
+	var note := {"t": "timeout", "side": side}
+	if mid_chain:
+		note["chain"] = true
 	for p: int in room["players"]:
-		_send(p, {"t": "timeout", "side": side})
+		_send(p, note)
+	if mid_chain:
+		_apply(room, Fan.STOP, peer, now)
+		return
 	if room["game"] in CHECKERS_GAMES:
 		var options := K.legal_moves(room["state"])
 		_apply(room, Array((options[_rng.randi_range(0, options.size() - 1)] as K.Move).path), peer, now)
@@ -524,6 +539,8 @@ func _new_state(game: String) -> Variant:
 		return V.new_game()
 	if game == "morris":
 		return N.new_game()
+	if game == "fanorona":
+		return Fan.new_game()
 	if game in DOTS_GAMES:
 		return D.new_game(5 if game == "dots5" else 3)
 	if game in CHECKERS_GAMES:
@@ -540,6 +557,8 @@ func _turn_side(room: Dictionary) -> String:
 		return "first" if (room["state"] as V.State).turn == 0 else "second"
 	if room["game"] == "morris":
 		return "first" if (room["state"] as N.State).turn == 0 else "second"
+	if room["game"] == "fanorona":
+		return "first" if (room["state"] as Fan.State).turn == 0 else "second"
 	if room["game"] in DOTS_GAMES:
 		return "first" if (room["state"] as D.State).turn == 0 else "second"
 	if room["game"] in CHECKERS_GAMES:
@@ -556,6 +575,8 @@ func _legal(room: Dictionary) -> PackedInt32Array:
 		return V.legal_moves(room["state"])
 	if room["game"] == "morris":
 		return N.legal_moves(room["state"])
+	if room["game"] == "fanorona":
+		return Fan.legal_moves(room["state"])
 	if room["game"] in DOTS_GAMES:
 		return D.legal_moves(room["state"])
 	return S.legal_moves(room["state"])
@@ -570,6 +591,8 @@ func _dict(room: Dictionary) -> Dictionary:
 		return V.to_dict(room["state"])
 	if room["game"] == "morris":
 		return N.to_dict(room["state"])
+	if room["game"] == "fanorona":
+		return Fan.to_dict(room["state"])
 	if room["game"] in DOTS_GAMES:
 		return D.to_dict(room["state"])
 	if room["game"] in CHECKERS_GAMES:
@@ -611,6 +634,16 @@ func _outcome(room: Dictionary) -> Array:
 				return ["second", ms.reason]
 			N.DRAW:
 				return ["draw", ms.reason]
+		return []
+	if room["game"] == "fanorona":
+		var fs: Fan.State = room["state"]
+		match Fan.result(fs):
+			Fan.WIN_0:
+				return ["first", fs.reason]
+			Fan.WIN_1:
+				return ["second", fs.reason]
+			Fan.DRAW:
+				return ["draw", fs.reason]
 		return []
 	if room["game"] in DOTS_GAMES:
 		match D.result(room["state"]):
