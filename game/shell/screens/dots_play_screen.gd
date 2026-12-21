@@ -424,7 +424,7 @@ func _on_online(msg: Dictionary) -> void:
 			_incoming.append([int(msg.get("m", -1)), str(msg.get("by", "")), D.from_dict(msg.get("state", {}))])
 			board.interactive = false
 			_deadline = Time.get_ticks_msec() + int(msg.get("turn_ms", 45000))
-		"sync":
+		"sync", "start":  # "start" again: back after a lost connection.
 			_incoming.clear()
 			_unconfirmed = 0
 			board.set_state(D.from_dict(msg.get("state", {})))

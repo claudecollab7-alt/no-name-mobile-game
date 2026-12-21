@@ -496,7 +496,7 @@ func _on_online(msg: Dictionary) -> void:
 		return
 	var t := str(msg.get("t", ""))
 	match t:
-		"rolled", "moved", "sync", "end":
+		"rolled", "moved", "sync", "start", "end":
 			if t != "end":
 				var ms := int(msg.get("turn_ms", 0))
 				_deadline = Time.get_ticks_msec() + ms if ms > 0 else 0
@@ -577,7 +577,7 @@ func _apply(msg: Dictionary) -> void:
 				board.play_token(int(msg.get("m", -1)))
 			else:
 				board.set_state(server)
-		"sync":
+		"sync", "start":  # "start" again: back after a lost connection.
 			_asked = false
 			board.set_state(server)
 		"end":

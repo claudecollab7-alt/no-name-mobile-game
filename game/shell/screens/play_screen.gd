@@ -365,7 +365,7 @@ func _on_online(msg: Dictionary) -> void:
 				board.state.counts = server.counts
 			_deadline = Time.get_ticks_msec() + int(msg.get("turn_ms", 45000))
 			_on_changed()
-		"sync":
+		"sync", "start":  # "start" again: back after a lost connection.
 			board.set_state(R.from_dict(msg.get("state", {})))
 			_deadline = Time.get_ticks_msec() + int(msg.get("turn_ms", 45000))
 		"timeout":

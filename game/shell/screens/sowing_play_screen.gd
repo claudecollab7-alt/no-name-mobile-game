@@ -367,7 +367,7 @@ func _on_online(msg: Dictionary) -> void:
 			if S.to_dict(board.state) != S.to_dict(server):
 				board.set_state(server)
 			_deadline = Time.get_ticks_msec() + int(msg.get("turn_ms", 45000))
-		"sync":
+		"sync", "start":  # "start" again: back after a lost connection.
 			board.set_state(S.from_dict(msg.get("state", {})))
 			_deadline = Time.get_ticks_msec() + int(msg.get("turn_ms", 45000))
 		"timeout":

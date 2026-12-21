@@ -409,7 +409,7 @@ func _on_online(msg: Dictionary) -> void:
 		return
 	var t := str(msg.get("t", ""))
 	match t:
-		"rolled", "sync", "end":
+		"rolled", "sync", "start", "end":
 			if t != "end":
 				var ms := int(msg.get("turn_ms", 0))
 				_deadline = Time.get_ticks_msec() + ms if ms > 0 else 0
@@ -481,7 +481,7 @@ func _apply(msg: Dictionary) -> void:
 				board.roll_die(int(msg.get("value", 1)))  # The same move, played from the number.
 			else:
 				board.set_state(server)
-		"sync":
+		"sync", "start":  # "start" again: back after a lost connection.
 			_asked = false
 			board.set_state(server)
 		"end":

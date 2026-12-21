@@ -40,6 +40,7 @@ func go_online() -> void:
 	_wanted = true
 	if status in ["online", "connecting"]:
 		return
+	_fails = 0
 	_open()
 
 
@@ -65,12 +66,12 @@ func _open() -> void:
 	if _ws.connect_to_url(url) != OK:
 		_fail()
 		return
-	_set_status("connecting")
+	_set_status("connecting" if _fails < 2 else "unreachable")  # Still trying, but say so.
 
 
 func _process(_delta: float) -> void:
 	if _ws == null:
-		if _wanted and Time.get_ticks_msec() >= _retry_at and status != "connecting":
+		if _wanted and Time.get_ticks_msec() >= _retry_at:
 			_open()
 		return
 	_ws.poll()
