@@ -66,7 +66,7 @@ func _ready() -> void:
 		var lw := Ui.vbox(0)
 		lw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lw.add_child(Ui.heading("Learn to play", 34))
-		lw.add_child(Ui.muted("Five tiny lessons on the real board, about two minutes.", 26))
+		lw.add_child(Ui.muted("Six short lessons on the real board, about two minutes.", 26))
 		lrow.add_child(lw)
 		lrow.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
 		learn.add_child(lrow)
@@ -204,7 +204,7 @@ func _start() -> void:
 	if _has_lessons() and not bool(g["tutorial_done"]) and not bool(g["tutorial_offered"]) and int(g["played"]) == 0:
 		g["tutorial_offered"] = true
 		Store.save_data()
-		Modal.show(app, tr("New to %s?") % tr(Games.title(game_id)), [Modal.text("Five tiny lessons on the real board teach it in about two minutes.")], [
+		Modal.show(app, tr("New to %s?") % tr(Games.title(game_id)), [Modal.text("Six short lessons on the real board teach it in about two minutes.")], [
 			["Just play", _play],
 			["Learn first", _learn, true],
 		])

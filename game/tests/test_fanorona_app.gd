@@ -113,10 +113,9 @@ func test_the_home_card_opens_the_page_with_the_first_or_second_choice() -> void
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("fanorona_game_page.gd")
 	var texts := _texts(page)
-	for t in ["Against the computer", "Pass and play", "Play online", "First", "Second", "Coin toss"]:
+	for t in ["Against the computer", "Pass and play", "Play online", "First", "Second", "Coin toss", "Learn to play"]:
 		assert_bool(texts.has(t)).override_failure_message(t).is_true()
-	for t in ["Learn to play", "Puzzles"]:  # Built in the next steps.
-		assert_bool(texts.has(t)).override_failure_message(t).is_false()
+	assert_bool(texts.has("Puzzles")).is_false()  # Built in the next step.
 	page._set_mode("pass")
 	assert_bool(page._seat_row.visible).is_false()  # Pass and play: Player 1 moves first.
 
@@ -357,7 +356,7 @@ func test_the_rules_card_and_the_profile() -> void:
 	assert_bool(texts.has("How to play Fanorona")).is_true()
 	assert_bool(texts.has("Capture by withdrawal")).is_true()
 	assert_bool(texts.has("You must capture")).is_true()
-	assert_bool(_buttons(app).has("Try the tutorial")).is_false()  # Lessons come in G13.6.
+	assert_bool(_buttons(app).has("Try the tutorial")).is_true()
 	Modal.close_top(app)
 	await _frames(1)
 	Store.data["games"]["fanorona"]["first_wins"] = 4

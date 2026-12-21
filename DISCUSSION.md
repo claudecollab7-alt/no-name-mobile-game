@@ -2680,6 +2680,20 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **Computer:** Easy, Medium and Hard; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
 
+### Lessons (2026-12-21)
+
+- **Six lessons** on the real board (`games/fanorona/tutorial/fanorona_tutorial.gd`), one more than Morris, since Fanorona has more to learn:
+  1. **Take a step:** along any line, slanting ones too, with nothing to capture.
+  2. **Capture by moving closer** (approach): two stones taken; the one beyond the gap stays.
+  3. **Capture by moving away** (withdrawal), along a slanting line.
+  4. **Choose the row:** one step, two rows; tap the one you want. Either will do.
+  5. **Keep capturing:** a chain of three steps, two moving closer and one moving away, taking five stones. The card says what to do at each step.
+  6. **You must capture:** other stones could step, but only the one glowing gold may.
+- **Plain words:** the lessons say "moving closer" and "moving away"; the rules card keeps the names approach and withdrawal.
+- **The board keeps its size** through a lesson: the space for the card that says what happened is kept free under it, because the tall board has no room to spare.
+- Offered once, on the first Play, and from the page and the rules card, as in the other games. The last lesson leads into a first game against Easy, moving first.
+- Pictures: `docs/game13/fanorona_lesson*.png`. **Tests:** 7 in `tests/test_fanorona_tutorial.gd`.
+
 ### Connection notices, every online game (2026-12-21)
 
 - **While you are off line,** a strip over the title says "Connection lost" with the time left to come back (a minute), and the board takes no taps. When the line is back it says "You're back". One shared piece, `shell/online_link.gd`, on all the online play screens.
@@ -2765,6 +2779,7 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-21** — Section 40: Fanorona lessons (G13.6): six on the real board (a step, moving closer, moving away, choosing the row, a chain of three, compulsory capture), offered once on first play; pictures; 7 tests.
 - **2026-12-21** — Section 40: connection notices in every online game: a "Connection lost" strip with the time left, "You're back", results missed while away kept and shown, waiting screens that carry on; a silent line is noticed in twelve seconds; 11 more tests.
 - **2026-12-21** — Section 40: Fanorona online (G13.5): a step at a time, the turn kept through a chain, Done to stop, time running out in a chain ends the turn; 12 tests. Reconnecting after a lost connection fixed for every online game; 4 tests.
 - **2026-12-20** — Section 40: Fanorona in the app (G13.4): card, page, play screen with a Done button that lights up during a chain, the computer's turn played step by step, undo a step at a time, result and records by seat; pictures; 13 tests.

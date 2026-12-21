@@ -133,7 +133,7 @@ const GRID := {
 		"line": "Capture whole rows  ·  2 players  ·  about 10 min",
 		"short": "Capture whole rows at once",
 		"about": "Madagascar's national game. Step towards a row of stones, or away from it, and take the whole row. Keep capturing with the same stone for as long as you can. Take every stone, or leave your opponent no move, to win.",
-		"lessons": false,
+		"tutorial": "res://shell/screens/fanorona_tutorial_screen.gd",
 		"rules": [
 			["Step", "Move one of your stones along a line to the next empty point."],
 			["Capture by approach", "Step towards an enemy stone, so it is next on the same line, and take it with every enemy stone in an unbroken row behind it."],
