@@ -2778,6 +2778,64 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 
 ---
 
+## 41. Game 14: Hnefatafl
+
+Decided 2026-12-21. Hnefatafl ("king's table", often called Viking chess) is the board game of the Viking age, played across the North before chess arrived. It is the first game in the app with uneven armies on a square grid: a king and his few defenders in the middle try to break out, while twice as many attackers around them try to close in. Tiger & Goat players will know the feeling. Sixteen of the 17 launch games will then be built, with Pachisi the last.
+
+The old rules were never fully written down, so every modern version is a reconstruction. We use two that were tested in tournaments. Sources: the Copenhagen rules and balance figures (aagenielsen.dk/copenhagen_rules.php, copenhagen_summary.php) and the World Tafl Federation's Brandubh sheet (linked from aagenielsen.dk/historical_hnefatafl_rules.php), read on 2026-12-21, start positions and diagrams included. The app explains the rules in its own words.
+
+### Rules both boards share
+
+- **Sides:** the king's side is light, with the king in the centre; the attackers are dark, twice as many as the defenders. **The attackers move first.**
+- **Moving:** every piece, the king too, slides any number of empty squares along a row or column, like a rook. No jumping.
+- **Special squares:** the four corners and the throne (the centre). Only the king may stop on them. Any piece may slide across the empty throne.
+- **Capturing a piece:** sandwich it between two of yours, in a row or a column, not diagonally. One move can take several. Moving in between two enemy pieces is safe. The king helps to capture.
+- **Hostile squares:** a corner counts as an enemy piece for both sides. So does the throne, except that it doesn't count against a defender while the king is on it. The board's edge never counts.
+- **The king's side wins** when the king reaches a corner.
+- **The attackers win** by capturing the king, or by closing an unbroken ring around him and every defender left (the edge can't be part of the ring).
+- **No move:** a player who can't move loses.
+
+### Where the boards differ
+
+| | 11 × 11 (Copenhagen) | 7 × 7 (Brandubh) |
+|---|---|---|
+| Pieces | King and 12 defenders in a diamond; 24 attackers, six on each side | King and 4 defenders; 8 attackers, all in a cross |
+| Capturing the king | Attackers on all four sides; on three sides when the fourth is the throne. Never on the edge | Like any other piece, between two attackers or an attacker and a corner; on the throne, all four sides. The empty throne never counts against him |
+| Row on the edge (shieldwall) | Two or more pieces side by side on the edge are taken together when each has an enemy in front and both ends are closed (a corner can be one end). The move must close an end. The king isn't taken | Not used |
+| Fort on the edge (exit fort) | The king's side also wins when the king is on the edge, can still move, and nothing the attackers do could break in | Not used |
+| Measured balance | 130 king's-side wins per 100 attackers' wins | A lead for the king's side too: 136 per 100 on one page, +1.75 on another (the best of six set-ups tried) |
+
+### Decisions
+
+| # | Decision | Date |
+|---|---|---|
+| D117 | **Game 14 is Hnefatafl**, titled by its real name, with "Viking chess" in the line under it | 2026-12-21 |
+| D118 | **Two boards on one card: 11 × 11 and 7 × 7**, chosen with a chip as in Dots and Boxes, each with its own record | 2026-12-21 |
+| D119 | **11 × 11 uses the Copenhagen rules**, with the shieldwall, the exit fort and the ring | 2026-12-21 |
+
+**Settled in the plan, open to change:**
+
+- **7 × 7 follows the federation's sheet.** The site's general page says a king beside the throne needs three attackers on 7 × 7 as well; the sheet, and the tournaments that measured the balance, use two;
+- **repeating:** the third time a position comes up, the king's side loses, on both boards. The sources say so for Copenhagen, and "almost always" for Brandubh. The app warns before the move that would do it;
+- **draws:** the sources call a game that can't be ended a draw, without saying when. The app uses 50 moves each with nothing captured, as in Morris and Fanorona;
+- **the exit fort is judged strictly:** the app ends the game only when no attacker could ever get in or take any piece of the fort. When in doubt, play goes on, and the king can still walk to a corner;
+- **choosing a side:** Attackers, King's side or Coin toss, as with the tigers and goats; records are kept by side; an online rematch swaps sides, since the sides aren't equal;
+- **which board first:** the page opens on 7 × 7 for someone new, and afterwards on the board last played;
+- **tapping:** tap a piece, then the square it goes to; its squares show as dots. Squares on the 11 × 11 board are a little smaller than on 10 × 10 checkers, so a tap near a dot counts;
+- **the look:** a carved wooden board with knotwork on the corners and the throne; pale and dark pieces with a crowned king, easy to tell apart without colour;
+- **the computer:** Easy, Medium and Hard for both sides and both boards, each checked by its own ladder. 11 × 11 has over a hundred moves a turn, so Hard there will look less far ahead. It is the biggest risk in this game, so it is measured early;
+- **lessons on 7 × 7 and 11 × 11:** moving, capturing, the special squares, the king's escape, capturing the king; then the row on the edge and the fort, on 11 × 11 only;
+- **puzzles**, each proven: escape within a few moves, and capture the king within a few moves.
+
+### Plan (G14.1 to G14.7)
+
+- **G14.1 Rules** in one file for both boards, with tests: moves and special squares, sandwiches, both ways of capturing the king, shieldwall, ring, exit fort (the diagrams in the sources as test positions), repeating, no move, draws.
+- **G14.2 Board:** both sizes, pieces, tapping, captures, the king's end; pictures.
+- **G14.3 Computer:** three levels, both sides, both boards; ladder and time per move.
+- **G14.4 In the app**, **G14.5 online**, **G14.6 lessons**, **G14.7 puzzles**, as for the other two-player games.
+
+---
+
 ## Change log
 
 - **2026-11-14** — Document created from the first discussion.
@@ -2797,6 +2855,7 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-21** — Added section 41: Game 14 is Hnefatafl (D117–D119): 11 × 11 with the Copenhagen rules and 7 × 7 Brandubh on one card, the real name with "Viking chess" under it; G14.1 to G14.7 planned.
 - **2026-12-21** — Section 40: Fanorona puzzles (G13.7): 100, each proven (70 take the most this turn, 20 win in two, 10 win in three), a whole turn judged once it is over; pictures; 10 tests; Game 13 complete (15 of 17).
 - **2026-12-21** — Section 40: Fanorona lessons (G13.6): six on the real board (a step, moving closer, moving away, choosing the row, a chain of three, compulsory capture), offered once on first play; pictures; 7 tests.
 - **2026-12-21** — Section 40: connection notices in every online game: a "Connection lost" strip with the time left, "You're back", results missed while away kept and shown, waiting screens that carry on; a silent line is noticed in twelve seconds; 11 more tests.

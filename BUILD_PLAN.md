@@ -619,6 +619,17 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G13.6 Lessons (2026-12-21: six on the real board: a step, approach, withdrawal, which row, a chain of three steps told one by one, compulsory capture; the board keeps its size when the closing card appears; offered once on first play, from the page and the rules card; pictures in `docs/game13`; 7 tests)
 - [x] G13.7 Puzzles (2026-12-21: 100 in `games/fanorona/puzzles/fanorona_puzzle_data.gd` from `tools/make_fanorona_puzzles.gd`: 70 take the most this turn, 20 win in two turns, 10 win in three; each proven by `fanorona_puzzles.gd`, the "take" ones again on the plain rules; a whole turn judged once it is over; the answer ringed step by step; pictures in `docs/game13`; 10 tests)
 
+### Game 14 — Hnefatafl
+
+- [x] G14.0 Rules decided (2026-12-21: DISCUSSION.md section 41, D117–D119)
+- [ ] G14.1 Rules, both boards: moves, special squares, sandwiches, capturing the king, shieldwall, ring, exit fort, repeating, draws
+- [ ] G14.2 Board: 11 × 11 and 7 × 7, pieces, tapping, captures
+- [ ] G14.3 Computer: Easy, Medium and Hard for both sides and both boards; ladder
+- [ ] G14.4 In the app
+- [ ] G14.5 Online
+- [ ] G14.6 Lessons
+- [ ] G14.7 Puzzles: escape or capture the king within a few moves, each proven
+
 ### Phases 6 and 7 — closed test and release
 
 - [ ] 6.1 Release build
@@ -642,6 +653,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-21 | Game 14 planned | Hnefatafl chosen (D117), 11 × 11 and 7 × 7 on one card (D118), Copenhagen rules on 11 × 11 (D119), the federation's Brandubh sheet on 7 × 7; rules, start positions and balance checked at the source; G14.1 to G14.7 planned | G14.1 rules next |
 | 2026-12-21 | Game 13 puzzles (Game 13 complete) | 100 Fanorona puzzles, each with one proven first turn: 70 take the most stones this turn (2 to 14, chains of two to eight steps; in the medium ones the biggest first row is a trap), 20 win in two turns, 10 win in three. A turn is judged once it is over; Done ends a chain; Show answer rings the turn step by step; the computer plays its toughest defence. Pictures; 10 tests, 745 pass; 15 of the 17 launch games built | Game 14: Hnefatafl or Pachisi, to discuss and plan |
 | 2026-12-21 | Game 13 lessons | Six Fanorona lessons on the real board: a step; capturing by moving closer and by moving away; choosing the row; a chain of three steps taking five stones, the card saying what to do at each; capturing is compulsory. The board keeps its size when the closing card appears. Offered once on first play, and from the page and rules card; the last one leads into a game against Easy; pictures; 7 tests, 735 pass | G13.7 puzzles next |
 | 2026-12-21 | Connection notices | In every online game: a strip says "Connection lost" with the time left to come back, then "You're back"; no taps meanwhile; a silent line is noticed within twelve seconds; away for over a minute ends with its own reason, and the server keeps a missed result for an hour; a game lost to a server restart says so; leaving off line is honoured; searches and rooms carry on after a drop; pictures in `docs/connection`; 11 more tests, 728 pass | G13.6 lessons next |
