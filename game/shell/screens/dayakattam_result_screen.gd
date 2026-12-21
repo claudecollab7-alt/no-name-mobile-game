@@ -66,9 +66,9 @@ func _ready() -> void:
 	var h := Ui.heading(headline, 70)
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(h)
-	if online and reason in ["left", "timeout", "resign"] and final_state.places.size() >= 2:
+	if online and reason in ["left", "away", "timeout", "resign"] and final_state.places.size() >= 2:
 		var gone: int = final_state.places[final_state.places.size() - 1]
-		var why := {"left": "%s left the game.", "timeout": "%s ran out of time.", "resign": "%s gave up."}
+		var why := {"left": "%s left the game.", "away": "%s lost connection and didn't come back.", "timeout": "%s ran out of time.", "resign": "%s gave up."}
 		var sub := Ui.muted(tr(why[reason]) % names[gone], 30)
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(sub)
@@ -105,7 +105,7 @@ func _ready() -> void:
 		orow.add_child(Ui.button("Rules", func() -> void: Games.how_to_play(app, "dayakattam")))
 		col.add_child(orow)
 		_rematch_button = Ui.button("Rematch", _ask_rematch, true, 124)
-		_rematch_button.disabled = reason == "left"
+		_rematch_button.disabled = reason in ["left", "away"]
 		col.add_child(_rematch_button)
 		Online.message.connect(_on_online)
 		return

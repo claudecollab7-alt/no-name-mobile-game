@@ -12,6 +12,7 @@ func _init() -> void:
 
 ## Dimmed backdrop and a centred card that pops in; returns the card's column.
 func _popup() -> VBoxContainer:
+	Online.message.connect(_on_link)
 	var dim := ColorRect.new()
 	dim.color = Color(0.12, 0.17, 0.1, 0.45)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -37,6 +38,17 @@ func _popup() -> VBoxContainer:
 	tw.tween_property(card, "modulate:a", 1.0, 0.2).set_delay(0.6)
 	card.resized.connect(func() -> void: card.pivot_offset = card.size / 2.0)
 	return col
+
+
+## Your connection dropped with an online result on screen, and is back ("welcome"). The
+## finished game's room closed when you dropped, unless the server says otherwise.
+func _on_link(msg: Dictionary) -> void:
+	var again: Button = get("_rematch_button")
+	if msg.get("t") != "welcome" or bool(msg.get("resumed", true)) or again == null or not is_inside_tree():
+		return
+	again.disabled = true
+	again.text = "Rematch"
+	(get("_note") as Label).text = "Your connection dropped, so a rematch isn't possible."
 
 
 func _confetti() -> void:

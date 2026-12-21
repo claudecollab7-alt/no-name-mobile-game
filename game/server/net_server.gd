@@ -41,6 +41,7 @@ func _process(_delta: float) -> void:
 	while _tcp.is_connection_available() and _peers.size() < MAX_PEERS:
 		var ws := WebSocketPeer.new()
 		ws.inbound_buffer_size = 16384
+		ws.heartbeat_interval = 5.0  # A phone that vanished without a goodbye is noticed.
 		ws.accept_stream(_tcp.take_connection())
 		_peers[_next_id] = ws
 		_next_id += 1

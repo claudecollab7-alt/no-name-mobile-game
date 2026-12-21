@@ -38,6 +38,7 @@ func _open_play(mode: String, level := "easy") -> Node:
 	Store.set_last("level", level)
 	app.push(SowingGamePage.create("oware"))
 	await _frames(2)
+	Store.data["games"]["oware"]["tutorial_offered"] = true  # Skip the one-time lessons offer.
 	_top()._start()
 	await _frames(3)
 	return _top()

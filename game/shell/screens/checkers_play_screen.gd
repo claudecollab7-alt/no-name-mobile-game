@@ -118,6 +118,7 @@ func _ready() -> void:
 		row.add_child(Ui.button("Chat", _open_chat))
 		row.add_child(Ui.button("Resign", _confirm_resign))
 		Online.message.connect(_on_online)
+		OnlineLink.attach(self)
 	else:
 		row.add_child(Ui.button("Restart", _restart))
 	if mode == "computer":

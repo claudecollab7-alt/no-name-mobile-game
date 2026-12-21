@@ -21,6 +21,8 @@ var _offer: Control
 var _dots: Label
 var _elapsed := 0.0
 var _sent := false
+var _dropped := false  ## The connection was lost while waiting.
+var _renewed := false  ## The room had to be made again, with a new code.
 
 
 static func create(p_kind: String, p_arg: String, p_game := "aadupuli") -> AppScreen:
@@ -108,6 +110,9 @@ func on_show() -> void:
 func _on_status(s: String) -> void:
 	if s == "online" and not _sent:
 		_send_request()
+	elif s != "online" and _sent:
+		_dropped = true
+		_refresh_text()
 
 
 func _send_request() -> void:
@@ -123,17 +128,21 @@ func _process(delta: float) -> void:
 	var n := int(_elapsed * 2.0) % 4
 	_dots.text = ["•", "•  •", "•  •  •", ""][n]
 	if kind == "search":
-		_sub.text = tr("Searching for %d s") % int(_elapsed)
+		_sub.text = tr("Searching for %d s") % int(_elapsed) if not _dropped else tr("Trying to connect again…")
 		_offer.visible = _elapsed >= OFFER_AFTER
 
 
 func _refresh_text() -> void:
+	if _dropped:
+		_title.text = "Connection lost"
+		_sub.text = "Trying to connect again…"
+		return
 	match kind:
 		"search":
 			_title.text = "Looking for a player"
 		"room":
 			_title.text = "Waiting for your friend"
-			_sub.text = "Send them the code. The game starts when they join."
+			_sub.text = "Send them the code. The game starts when they join." if not _renewed else "Your connection dropped, so the code is new. Send it to them again."
 		"join":
 			_title.text = tr("Joining room %s") % arg
 			_sub.text = "Connecting you to your friend…"
@@ -143,6 +152,14 @@ func _on_message(msg: Dictionary) -> void:
 	if not is_inside_tree():
 		return
 	match str(msg.get("t", "")):
+		"welcome":
+			if _dropped:
+				_dropped = false
+				if not bool(msg.get("resumed", false)):  # The server let go of the search or the room.
+					_renewed = kind == "room"
+					_code_box.visible = false
+					_send_request()
+				_refresh_text()
 		"room":
 			if str(msg.get("game", "")) in ["ludo", "snakes", "dayakattam"]:  # A race-game room has seats to show: its own screen.
 				_sent = false  # Nothing to cancel here; the room screen leaves if need be.

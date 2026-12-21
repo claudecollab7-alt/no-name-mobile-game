@@ -25,6 +25,8 @@ var request := {}  ## The message to send once connected ("search" or "create"),
 var room := {}  ## The last "room" message from the server.
 var _sent := false
 var _started := false
+var _dropped := false  ## The connection was lost while waiting.
+var _renewed := false  ## The room had to be made again, with a new code.
 var _elapsed := 0.0
 var _title: Label
 var _sub: Label
@@ -132,8 +134,11 @@ func on_show() -> void:
 
 
 func _on_status(s: String) -> void:
-	if s == "online" and not _sent:
+	if s == "online" and not _sent and not _dropped:
 		_send_request()
+	elif s != "online" and not room.is_empty() and not _started:
+		_dropped = true
+		_refresh()
 
 
 func _send_request() -> void:
@@ -191,7 +196,10 @@ func _refresh() -> void:
 	if room.has("code"):
 		_code_label.text = str(room["code"])
 	var filled := _seats().filter(func(s: Dictionary) -> bool: return s.get("kind") != "empty").size()
-	if room.is_empty():
+	if _dropped:
+		_title.text = "Connection lost"
+		_sub.text = "Trying to connect again…"
+	elif room.is_empty():
 		_title.text = "Looking for players" if is_search() else "Making your room…"
 		_sub.text = ""
 	elif is_search():
@@ -200,11 +208,13 @@ func _refresh() -> void:
 	elif is_host():
 		_title.text = "Waiting for your friends" if _open() > 0 else "Everyone's here"
 		_sub.text = "Send them the code. The game starts when the last friend joins, or when you tap Start." if _open() > 0 else "Tap Start to begin."
+		if _renewed:
+			_sub.text = "Your connection dropped, so the code is new. Send it to them again."
 	else:
 		_title.text = "Waiting for the host"
 		_sub.text = "The host starts the game once everyone is here."
 	_start.visible = private and is_host()
-	_start.disabled = _open() > 0 or filled < 2
+	_start.disabled = _open() > 0 or filled < 2 or _dropped
 
 	for child in _seats_box.get_children():
 		child.queue_free()
@@ -261,6 +271,12 @@ func _on_message(msg: Dictionary) -> void:
 	if not is_inside_tree() or _started:
 		return
 	match str(msg.get("t", "")):
+		"welcome":
+			if _dropped:
+				_dropped = false
+				if not bool(msg.get("resumed", false)):
+					_come_back()
+				_refresh()
 		"room":
 			if str(msg.get("game", "")) in GAMES:
 				room = msg
@@ -275,8 +291,25 @@ func _on_message(msg: Dictionary) -> void:
 			Modal.show(app, "Room closed", [Modal.text("The host closed the room.")], [["OK", func() -> void: app.pop(), true]])
 		"error":
 			var texts := {"too_few": "Empty seats need at least two people here. Start with computers instead, or wait a little longer."}
-			if texts.has(msg.get("code")):
+			if msg.get("code") in ["no_room", "room_full"]:  # Coming back to a friend's room.
+				_started = true
+				Modal.show(app, "Room closed", [Modal.text("Your connection dropped, and the room has closed or filled up since.")], [["OK", func() -> void: app.pop(), true]])
+			elif texts.has(msg.get("code")):
 				Modal.show(app, "Can't start yet", [Modal.text(texts[msg.get("code")])], [["OK", func() -> void: pass, true]])
+
+
+## After a lost connection the server has let go of your seat: search again, make the room
+## again (it closed with you, so the code is new), or sit down again in the friend's room.
+func _come_back() -> void:
+	var host := is_host()
+	var code := str(room.get("code", ""))
+	if is_search() or (host and not request.is_empty()):
+		_renewed = host and not is_search()
+		room = {}
+		_sent = false
+		_send_request()
+	else:
+		Online.send({"t": "join", "code": code})
 
 
 func _copy_invite() -> void:

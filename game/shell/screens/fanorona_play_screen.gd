@@ -124,6 +124,7 @@ func _ready() -> void:
 		row.add_child(Ui.button("Chat", _open_chat))
 		row.add_child(Ui.button("Resign", _confirm_resign))
 		Online.message.connect(_on_online)
+		OnlineLink.attach(self)
 	else:
 		row.add_child(Ui.button("Restart", _restart))
 	if mode == "computer":
@@ -402,6 +403,7 @@ func _process(_delta: float) -> void:
 		return
 	if not _incoming.is_empty() and not board.busy:
 		_play_incoming(_incoming.pop_front())
+	_done.disabled = not board.can_stop()  # Also while your connection is lost.
 	var s := board.state
 	if F.result(s) == F.ONGOING:
 		(_panels[s.turn][1] as Label).text = _pill_text(s.turn, F.ONGOING)

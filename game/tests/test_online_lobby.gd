@@ -130,7 +130,7 @@ func test_player_who_never_returns_loses_after_a_minute() -> void:
 	_start_room("goats")
 	lobby.disconnected(1, now)
 	var out := lobby.tick(now + OnlineLobby.RECONNECT_MS)
-	assert_str(_to(out, 2, "end")["reason"]).is_equal("left")
+	assert_str(_to(out, 2, "end")["reason"]).is_equal("away")
 	assert_str(_to(out, 2, "end")["winner"]).is_equal("tigers")
 	assert_bool(lobby.rooms.is_empty()).is_true()
 

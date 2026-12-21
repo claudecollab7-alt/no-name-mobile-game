@@ -207,12 +207,14 @@ static func reconnect(lb: Object, room: Dictionary, old: int, peer: int, now: in
 		room["host"] = peer
 	room["timeouts"][peer] = room["timeouts"].get(old, 0)
 	room["timeouts"].erase(old)
-	room["away"].erase(old)
-	room["rematch"].erase(old)
+	var was_away: bool = room["away"].erase(old)
+	if room["rematch"].has(old):
+		room["rematch"][room["rematch"].find(old)] = peer
 	match str(room["status"]):
 		"playing":
 			lb._send(peer, _start_msg(lb, room, peer, now))
-			_broadcast(lb, room, {"t": "opponent_back", "colour": c}, peer)
+			if was_away:
+				_broadcast(lb, room, {"t": "opponent_back", "colour": c}, peer)
 		"waiting":
 			_send_room(lb, room)
 
@@ -263,7 +265,7 @@ static func tick(lb: Object, room: Dictionary, now: int) -> void:
 	for peer: int in room["away"].keys():
 		if now - int(room["away"][peer]) >= OnlineLobby.RECONNECT_MS:
 			room["away"].erase(peer)
-			_drop(lb, room, room["peers"].find(peer), "left", now)
+			_drop(lb, room, room["peers"].find(peer), "away", now)
 			lb._forget(peer)
 			return  # The room may be gone; the rest waits for the next tick.
 	if int(room["bot_at"]) > 0 and now >= int(room["bot_at"]):
@@ -386,7 +388,8 @@ static func _timeout(lb: Object, room: Dictionary, now: int) -> void:
 		_move(lb, room, moves[lb._rng.randi_range(0, moves.size() - 1)], now)
 
 
-## A person stops playing (left, timed out twice, resigned). In a 2-player game the other
+## A person stops playing (left, lost connection and stayed "away", timed out twice,
+## resigned). In a 2-player game the other
 ## wins; otherwise a computer takes over their seat. Someone who left is out of the room;
 ## someone who timed out or resigned stays in a finished 2-player room for a rematch.
 static func _drop(lb: Object, room: Dictionary, colour: int, reason: String, now: int) -> void:
@@ -395,16 +398,20 @@ static func _drop(lb: Object, room: Dictionary, colour: int, reason: String, now
 	var s: Variant = room["state"]
 	var peer: int = room["peers"][colour]
 	var players := _players(room)
+	var gone := reason in ["left", "away"]
+	var unheard: bool = reason == "away" or room["away"].has(peer)  # They can't be told now.
 	if s.places.has(colour):  # Already finished: nothing to hand over.
 		_unseat(lb, room, peer)
 		_broadcast(lb, room, {"t": "opponent_left", "colour": colour})
 	elif players.size() == 2:
-		if reason == "left":
+		if gone:
 			_unseat(lb, room, peer)
 		var other: int = players[0] if players[0] != colour else players[1]
 		s.places = [other, colour]
 		s.phase = OVER
-		_end(lb, room, reason)
+		var over := _end(lb, room, reason)
+		if reason == "away":
+			lb._remember(peer, over)
 		if room["players"].is_empty():
 			lb.rooms.erase(room["code"])
 		return
@@ -413,8 +420,11 @@ static func _drop(lb: Object, room: Dictionary, colour: int, reason: String, now
 		if not room["left"].has(colour):
 			room["left"].append(colour)
 		_unseat(lb, room, peer)
-		if reason != "left" and lb.players.has(peer):
-			lb._send(peer, {"t": "out", "colour": colour, "reason": reason})
+		var out := {"t": "out", "colour": colour, "reason": reason}
+		if unheard:
+			lb._remember(peer, out)
+		elif reason != "left" and lb.players.has(peer):
+			lb._send(peer, out)
 		_broadcast(lb, room, {"t": "taken_over", "colour": colour, "reason": reason})
 	if room["players"].is_empty():
 		lb.rooms.erase(room["code"])
@@ -425,14 +435,18 @@ static func _drop(lb: Object, room: Dictionary, colour: int, reason: String, now
 		_schedule(room, now)  # A computer plays this turn now.
 
 
-static func _end(lb: Object, room: Dictionary, reason: String) -> void:
+static func _end(lb: Object, room: Dictionary, reason: String) -> Dictionary:
 	var s: Variant = room["state"]
 	room["status"] = "finished"
 	room["deadline"] = 0
 	room["bot_at"] = 0
-	room["away"] = {}
 	var winner: int = s.places[0] if not s.places.is_empty() else -1
-	_broadcast(lb, room, {"t": "end", "reason": reason, "winner": winner, "places": s.places.duplicate(), "state": _dict(room)})
+	var msg := {"t": "end", "reason": reason, "winner": winner, "places": s.places.duplicate(), "state": _dict(room)}
+	for p: int in room["away"]:
+		lb._remember(p, msg)
+	room["away"] = {}
+	_broadcast(lb, room, msg)
+	return msg
 
 
 static func _check_rematch(lb: Object, room: Dictionary, now: int) -> void:

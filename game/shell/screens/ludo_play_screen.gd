@@ -183,6 +183,7 @@ func _ready() -> void:
 	col.add_child(row)
 	if online:
 		Online.message.connect(_on_online)
+		OnlineLink.attach(self)
 		board.set_state(L.from_dict(start_state))
 	else:
 		_new_game()
@@ -527,13 +528,16 @@ func _on_online(msg: Dictionary) -> void:
 			people[c] = {"kind": "computer", "took_over": true}
 			board.names = names()
 			board.queue_redraw()
-			var why := "%s ran out of time twice. A computer plays %s now." if str(msg.get("reason", "")) == "timeout" else "%s left. A computer plays %s now."
+			var why: String = {"timeout": "%s ran out of time twice. A computer plays %s now.", "away": "%s didn't come back. A computer plays %s now."} \
+				.get(str(msg.get("reason", "")), "%s left. A computer plays %s now.")
 			_show_notice(tr(why) % [who, tr(L.COLOUR_NAMES[c])])
 		"out":
 			_finished = true
 			board.interactive = false
 			Store.record_result("ludo", "online", "", "loss")
-			Modal.show(app, "Out of time", [Modal.text("Time ran out twice, so a computer took over your tokens. This game counts as a loss.")],
+			var away := str(msg.get("reason", "")) == "away"
+			var why := "You were away for more than a minute, so a computer took over your tokens. This game counts as a loss." if away else "Time ran out twice, so a computer took over your tokens. This game counts as a loss."
+			Modal.show(app, "You were away" if away else "Out of time", [Modal.text(why)],
 				[["OK", func() -> void: app.pop(), true]])
 
 

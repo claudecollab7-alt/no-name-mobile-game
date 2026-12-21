@@ -82,6 +82,7 @@ func _ready() -> void:
 			"resign": why = tr("%s resigned.") % whose
 			"timeout": why = tr("%s ran out of time twice.") % whose
 			"left": why = tr("%s left the game.") % whose
+			"away": why = tr("%s lost connection and didn't come back.") % whose
 	var w := Ui.muted(why, 30)
 	w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(w)
@@ -111,7 +112,7 @@ func _ready() -> void:
 		_rematch_button = Ui.button("Rematch", _ask_rematch, true)
 		orow.add_child(_rematch_button)
 		col.add_child(orow)
-		if reason == "left":
+		if reason in ["left", "away"]:
 			_rematch_button.disabled = true
 		Online.message.connect(_on_online)
 		return

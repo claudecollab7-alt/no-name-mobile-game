@@ -38,6 +38,13 @@ extends RefCounted
 ## The race games, Ludo ("ludo"), Snakes and Ladders ("snakes", with Paramapadham as its
 ## second board) and Dayakattam ("dayakattam"), seat two to four with dice rolled here: their rooms live in
 ## server/race_lobby.gd, which the entry points below hand them to.
+##
+## A player who loses connection has a minute to come back with their token: "welcome" then
+## says "resumed": true and what they need follows ("start" with the game as it is now).
+## Not back in time, the game ends with reason "away". An "end" (or a race game's "out")
+## that went out while they were gone is kept for them and sent on their next "hello".
+## "resumed": false means nothing is left of what they were doing. "hello" with "leave":
+## true gives up the old seat: they left the game while they had no connection.
 
 const R := preload("res://games/aadupuli/rules/aadupuli_rules.gd")
 const S := preload("res://games/sowing/sowing_rules.gd")
@@ -56,6 +63,7 @@ const TIGER_GAMES := ["aadupuli", "baghchal"]  ## Played on the tiger rules, eac
 const PROTOCOL := 1
 const TURN_MS := 45000
 const RECONNECT_MS := 60000
+const MISSED_MS := 3600000  ## How long a missed result is kept for a player who may come back.
 const CODE_LETTERS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # No 0/O or 1/I to misread.
 const CHAT_IDS := 14  ## Phrases and emotes are numbered 0..13 on the phone (shell/online_chat.gd).
 
@@ -63,10 +71,12 @@ var players := {}  ## peer -> {name, avatar, colour, token, room, chat_at}
 var rooms := {}  ## code -> room Dictionary
 var queue: Array = []  ## [{peer, side, game}] waiting for quick match
 var tokens := {}  ## token -> peer, for reconnecting
+var missed := {}  ## token -> {msg, at}: how a game ended while that player had no connection
 var ludo_ai: LudoOpponent  ## Plays the computer seats in Ludo rooms.
 var dayakattam_ai: DayakattamOpponent  ## And in Dayakattam rooms.
 var _rng := RandomNumberGenerator.new()
 var _out: Array = []
+var _now := 0
 
 
 func _init(seed_value := 0) -> void:
@@ -82,7 +92,11 @@ func _init(seed_value := 0) -> void:
 
 func handle(peer: int, msg: Dictionary, now: int) -> Array:
 	_out = []
+	_now = now
 	var t := str(msg.get("t", ""))
+	if t == "ping":  # The phone checking that the line is alive.
+		_send(peer, {"t": "pong"})
+		return _out
 	if t != "hello" and not players.has(peer):
 		_send(peer, {"t": "error", "code": "no_hello"})
 		return _out
@@ -127,6 +141,7 @@ func handle(peer: int, msg: Dictionary, now: int) -> Array:
 
 func disconnected(peer: int, now: int) -> Array:
 	_out = []
+	_now = now
 	_cancel_search(peer)
 	var room := _room_of(peer)
 	if room.is_empty():
@@ -148,6 +163,10 @@ func disconnected(peer: int, now: int) -> Array:
 ## computers in the race-game rooms (Ludo, Snakes and Ladders).
 func tick(now: int) -> Array:
 	_out = []
+	_now = now
+	for token: String in missed.keys():
+		if now - int(missed[token]["at"]) >= MISSED_MS:
+			missed.erase(token)
 	for code: String in rooms.keys():
 		if not rooms.has(code):
 			continue  # Closed while this tick ran.
@@ -159,7 +178,7 @@ func tick(now: int) -> Array:
 			continue
 		for peer: int in room["away"].keys():
 			if now - int(room["away"][peer]) >= RECONNECT_MS:
-				_end(room, _side_of(room, _opponent(room, peer)), "left")
+				_end(room, _side_of(room, _opponent(room, peer)), "away")
 				_leave(peer, now)
 				_forget(peer)
 				break
@@ -175,9 +194,15 @@ func _hello(peer: int, msg: Dictionary, now: int) -> void:
 		_send(peer, {"t": "error", "code": "update_needed"})
 		return
 	var token := str(msg.get("token", ""))
+	var gave_up := bool(msg.get("leave", false))
 	if token != "" and tokens.has(token) and tokens[token] != peer:
-		_reconnect(peer, int(tokens[token]), token, now)
-		return
+		var old := int(tokens[token])
+		if not gave_up:
+			_reconnect(peer, old, token, now)
+			return
+		_cancel_search(old)
+		_leave(old, now)
+		_forget(old)
 	if token == "":
 		token = "%08x%08x" % [_rng.randi(), _rng.randi()]
 	players[peer] = {
@@ -187,7 +212,24 @@ func _hello(peer: int, msg: Dictionary, now: int) -> void:
 		"token": token, "room": "", "chat_at": -100000,
 	}
 	tokens[token] = peer
-	_send(peer, {"t": "welcome", "token": token, "name": players[peer]["name"]})
+	var late := _take_missed(token)
+	if gave_up:
+		late = {}
+	_send(peer, {"t": "welcome", "token": token, "name": players[peer]["name"], "resumed": not late.is_empty()})
+	if not late.is_empty():
+		_send(peer, late)
+
+
+## Keeps the message that ended a game for a player who isn't connected to hear it.
+func _remember(peer: int, msg: Dictionary) -> void:
+	if players.has(peer):
+		missed[players[peer]["token"]] = {"msg": msg, "at": _now}
+
+
+func _take_missed(token: String) -> Dictionary:
+	var kept: Dictionary = missed.get(token, {})
+	missed.erase(token)
+	return kept.get("msg", {})
 
 
 ## Same player, new connection: move them into their old seat.
@@ -196,24 +238,37 @@ func _reconnect(peer: int, old: int, token: String, now: int) -> void:
 	players.erase(old)
 	players[peer] = p
 	tokens[token] = peer
-	_send(peer, {"t": "welcome", "token": token, "name": p.get("name", NameFilter.FALLBACK)})
+	var searching := false
+	for q: Dictionary in queue:
+		if q["peer"] == old:  # The old line wasn't seen to drop yet: still looking for a game.
+			q["peer"] = peer
+			searching = true
 	var room := _room_of(peer)
-	if room.is_empty():
-		return
+	var late := _take_missed(token)
+	_send(peer, {"t": "welcome", "token": token, "name": p.get("name", NameFilter.FALLBACK),
+		"resumed": searching or not room.is_empty() or not late.is_empty()})
 	if Race.is_race(room):
 		Race.reconnect(self, room, old, peer, now)
-		return
-	var i: int = room["players"].find(old)
-	room["players"][i] = peer
-	room["sides"][peer] = room["sides"][old]
-	room["sides"].erase(old)
-	room["timeouts"][peer] = room["timeouts"].get(old, 0)
-	room["timeouts"].erase(old)
-	room["away"].erase(old)
-	room["rematch"].erase(old)
+	elif not room.is_empty():
+		_reseat(room, old, peer, now)
+	if not late.is_empty():
+		_send(peer, late)
+
+
+## Puts a player who is back (`old` was their peer) into their seat of a two-player room.
+func _reseat(room: Dictionary, old: int, peer: int, now: int) -> void:
+	room["players"][room["players"].find(old)] = peer
+	for key: String in ["sides", "timeouts"]:  # Empty while the room waits for a second player.
+		if room[key].has(old):
+			room[key][peer] = room[key][old]
+			room[key].erase(old)
+	if room["rematch"].has(old):
+		room["rematch"][room["rematch"].find(old)] = peer
+	var was_away: bool = room["away"].erase(old)
 	if room["status"] == "playing":
 		_send(peer, _start_msg(room, peer, now))
-		_send(_opponent(room, peer), {"t": "opponent_back"})
+		if was_away:
+			_send(_opponent(room, peer), {"t": "opponent_back"})
 
 
 func _forget(peer: int) -> void:
@@ -447,10 +502,13 @@ func _resign(peer: int) -> void:
 
 func _end(room: Dictionary, winner: String, reason: String) -> void:
 	room["status"] = "finished"
-	room["away"] = {}
+	var msg := {"t": "end", "winner": winner, "reason": reason, "state": _dict(room)}
 	for p: int in room["players"]:
-		if players.has(p):
-			_send(p, {"t": "end", "winner": winner, "reason": reason, "state": _dict(room)})
+		if room["away"].has(p):
+			_remember(p, msg)
+		elif players.has(p):
+			_send(p, msg)
+	room["away"] = {}
 
 
 func _rematch(peer: int, now: int) -> void:

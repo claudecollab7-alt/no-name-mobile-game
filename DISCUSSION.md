@@ -2680,6 +2680,16 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **Computer:** Easy, Medium and Hard; ladder.
 - **In the app**, **online**, **lessons**, **puzzles**, as for the other two-player games.
 
+### Connection notices, every online game (2026-12-21)
+
+- **While you are off line,** a strip over the title says "Connection lost" with the time left to come back (a minute), and the board takes no taps. When the line is back it says "You're back". One shared piece, `shell/online_link.gd`, on all the online play screens.
+- **Noticing it.** A phone that loses its network is often not told, so the app asks the server for a sign of life every four seconds. Twelve seconds of silence counts as a lost connection. An attempt to connect gives up after eight seconds and tries again.
+- **Away for over a minute:** the game is lost, with its own reason, "away" ("You lost connection and didn't come back."). The server keeps the result for an hour, so you see it, and it goes on your record, when you are back. The same if the other player gave up meanwhile: you see your win. In a 3- or 4-player race game a card says a computer took over.
+- **If the server was restarted,** a card says the game is gone and counts for neither side.
+- **Leaving with no connection** is told to the server on the next connection, so you aren't pulled back into a game you left.
+- **Waiting screens:** a search carries on; a room for a friend is made again, and the screen points out the new code; a guest sits down again in a race room. With a result on screen, the rematch button says why it can't be used.
+- Pictures in `docs/connection`. **Tests (15, `tests/test_online_reconnect.gd`, port 9206),** dropping the line in all 16 online games.
+
 ### Online built (2026-12-21)
 
 - **Rooms:** "fanorona" in `server/lobby.gd`, with the sides "first" (light) and "second" (dark); a rematch swaps them.
@@ -2688,7 +2698,6 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **Ending:** with the rules' reason (no stones left, no move, a third repeat, 50 quiet moves each).
 - **On the phone:** Chat, Resign and Done under the board; the seconds left on the panel; the other player's steps queued and played out one by one ("Ben is capturing…", then "Ben took 2 stones."). Your own steps show at once and are checked against the server's position when they have all come back.
 - **Reconnecting, fixed for every game.** The phone never tried again after losing its connection, so a dropped player always lost after a minute. It now tries every three seconds, and all the play screens take the position the server sends when you are back, so a move missed while away shows. With no server to reach, the online screen now says so instead of staying on "Connecting…".
-- Still to do: nothing tells you that your own connection has dropped, or that you were away for more than a minute and the game is lost.
 - Pictures: `docs/game13/fanorona_online_page.png`, `fanorona_online_chain.png`.
 - **Tests:** 12 in `tests/test_online_fanorona.gd` (port 9205), with a whole game played to its end over the server; 4 in `tests/test_online_reconnect.gd` (port 9206), dropping the line in all 16 online games.
 
@@ -2756,6 +2765,7 @@ Decided 2026-12-10. Fanorona is Madagascar's national game, the first of the thr
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-21** — Section 40: connection notices in every online game: a "Connection lost" strip with the time left, "You're back", results missed while away kept and shown, waiting screens that carry on; a silent line is noticed in twelve seconds; 11 more tests.
 - **2026-12-21** — Section 40: Fanorona online (G13.5): a step at a time, the turn kept through a chain, Done to stop, time running out in a chain ends the turn; 12 tests. Reconnecting after a lost connection fixed for every online game; 4 tests.
 - **2026-12-20** — Section 40: Fanorona in the app (G13.4): card, page, play screen with a Done button that lights up during a chain, the computer's turn played step by step, undo a step at a time, result and records by seat; pictures; 13 tests.
 - **2026-12-16** — Section 40: Fanorona computer built (G13.3): whole turns, chains included, played step by step; follows forced captures at the end of its look-ahead; ladder Easy 18–2 greedy, Medium 19–1 Easy, Hard 20–0 Medium; 7 tests.
