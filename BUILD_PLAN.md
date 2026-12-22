@@ -623,7 +623,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 
 - [x] G14.0 Rules decided (2026-12-21: DISCUSSION.md section 41, D117–D119)
 - [x] G14.1 Rules, both boards (2026-12-21: `games/hnefatafl/hnefatafl_rules.gd`; moves, special squares, sandwiches, capturing the king, shieldwall, ring, exit fort, repeating with a warning, draws; 24 tests; captures checked against a second version on 188,000 moves, 20,000 forts attacked and none fell)
-- [ ] G14.2 Board: 11 × 11 and 7 × 7, pieces, tapping, captures
+- [x] G14.2 Board (2026-12-22: `games/hnefatafl/board/hnefatafl_board_view.gd` and a preview; carved board with knotwork on the corners and throne, dark and pale stones, a crowned king; tap a piece then a dot, a tap near a dot counts; captures lift away; each ending marked; 11 tests; pictures in `docs/game14`)
 - [ ] G14.3 Computer: Easy, Medium and Hard for both sides and both boards; ladder
 - [ ] G14.4 In the app
 - [ ] G14.5 Online
@@ -653,6 +653,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-22 | Game 14 board | Both sizes on one carved board view; knotwork on the corners and throne; the king larger and crowned; taps within three quarters of a square of a dot count; the end marked by how it came; 11 tests, full suite 780 passing | G14.3 computer next |
 | 2026-12-21 | Game 14 rules | Hnefatafl rules for 11 × 11 and 7 × 7 in one file, the diagrams in the sources used as tests; a random attack on forts found that a corner inside a fort is still hostile, now fixed; 24 tests, full suite 769 passing | G14.2 board next |
 | 2026-12-21 | Game 14 planned | Hnefatafl chosen (D117), 11 × 11 and 7 × 7 on one card (D118), Copenhagen rules on 11 × 11 (D119), the federation's Brandubh sheet on 7 × 7; rules, start positions and balance checked at the source; G14.1 to G14.7 planned | G14.1 rules next |
 | 2026-12-21 | Game 13 puzzles (Game 13 complete) | 100 Fanorona puzzles, each with one proven first turn: 70 take the most stones this turn (2 to 14, chains of two to eight steps; in the medium ones the biggest first row is a trap), 20 win in two turns, 10 win in three. A turn is judged once it is over; Done ends a chain; Show answer rings the turn step by step; the computer plays its toughest defence. Pictures; 10 tests, 745 pass; 15 of the 17 launch games built | Game 14: Hnefatafl or Pachisi, to discuss and plan |

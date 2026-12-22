@@ -2846,6 +2846,20 @@ The old rules were never fully written down, so every modern version is a recons
 - **Wider checks, run once:** a second, separately written version of the capture rules agreed on 136,000 random moves and on 52,000 more built around rows on the edge (482 rows taken). 20,000 accepted forts were attacked at random and none fell.
 - **Random play is no guide to balance:** on 11 × 11, 14 of 20 random games ran out in the 50-move draw. Real balance is measured with the computer in G14.3.
 
+### G14.2 Board (built 2026-12-22)
+
+`game/games/hnefatafl/board/hnefatafl_board_view.gd`, with `hnefatafl_preview.gd` for the home card and game page.
+
+- **The look:** a carved wooden board in the meadow, the squares cut into a honey-coloured surface. The corners and the throne are a shade darker, with knotwork carved in them (four loops woven through a ring, and a second ring on the throne).
+- **The pieces:** the attackers are dark stones, the king's side pale ones. The king is a larger pale piece with a gold crown, so he stands out by size and shape as well as colour.
+- **The board never turns round:** it looks the same from both sides, with the attackers all round the edge.
+- **Playing:** tap a piece, then its square. Pieces that can move glow when hints are on, and a picked piece shows dots where it can stop (a corner or the throne only for the king). Tap it again to put it back, or another of yours to swap. The last move's two squares are tinted and the piece ringed.
+- **A tap near a dot counts:** a tap within three quarters of a square of a dot is taken as that dot, unless it lands on one of your own pieces. On the 11 × 11 board, a phone 540 points wide gives squares of about 44 points.
+- **Moves play out:** the piece slides, then the pieces it took lift away. A tap skips to the end, and the capture is still told for its sound.
+- **The end is marked by how it came:** a gold ring on the king in his corner or fort, with the fort's inside tinted gold; a red ring on a taken king and the attackers round him; a red ring on a ringed-in king.
+- **Tests (11, `tests/test_hnefatafl_board.gd`):** both sizes fit and map taps back; picking and the squares shown; the king's special squares; a tap near a dot; refusals; a real tap event; captures lifting away; skipping; each ending marked; lessons limiting moves; the preview.
+- Pictures: `docs/game14/hnefatafl_*.png` (both starts, a picked piece, a double capture mid-way, the king escaped, taken, in a fort and ringed in), from `tools/shot_hnefatafl.tscn`.
+
 ---
 
 ## Change log
@@ -2867,6 +2881,7 @@ The old rules were never fully written down, so every modern version is a recons
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-22** — Section 41: Hnefatafl board (G14.2): the carved board with knotwork on the special squares, crowned king, taps near a dot counting, endings marked; pictures; 11 tests.
 - **2026-12-21** — Section 41: Hnefatafl rules built for both boards (G14.1), with how rings and forts are judged; 24 tests, and captures checked against a second version.
 - **2026-12-21** — Added section 41: Game 14 is Hnefatafl (D117–D119): 11 × 11 with the Copenhagen rules and 7 × 7 Brandubh on one card, the real name with "Viking chess" under it; G14.1 to G14.7 planned.
 - **2026-12-21** — Section 40: Fanorona puzzles (G13.7): 100, each proven (70 take the most this turn, 20 win in two, 10 win in three), a whole turn judged once it is over; pictures; 10 tests; Game 13 complete (15 of 17).
