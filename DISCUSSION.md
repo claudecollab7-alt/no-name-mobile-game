@@ -3099,6 +3099,21 @@ The computer is `games/pachisi/ai/pachisi_opponent.gd`, adapted from Dayakattam'
 - **Pictures:** `docs/game15/pachisi_app_home.png`, `pachisi_app_page.png`, `pachisi_app_play.png`, `pachisi_app_result.png`.
 - **Tests (11, `tests/test_pachisi_app.gd`):** the home card and saved seats and mode, Partners and Alone on the page, You playing both colours, your arm at the bottom and your pad throwing, the computer throwing and moving, the computer passing on a castle, a single choice played for you but not from a castle, Pass, a team win and an alone win recorded, the throw history, and the rules card and profile.
 
+### G15.5 Online (built 2026-12-23)
+
+Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes and Ladders and Dayakattam, with the same online page, room and waiting screens.
+
+- **Partners or Alone** is chosen on the online page, as on the game page, and is sent as "mode". Quick match keeps the two apart, and apart from the other race games.
+- **Partner seats online:** in Partners all four colours play. A seat left empty reads **Partner** and is played by whoever plays its partner, so two friends can each play a team. The room shows it as "Same player as Red". A team with no seat that plays can't be made: the page says so, and the server refuses the seat change.
+- **Quick match in Partners:** with 2 players, one person sits on each team (Red and Yellow) and each plays both colours. With 4, people sit in the order they come, so the first two are on opposite teams. A 4-player room that doesn't fill can start with computers in the open seats or with them empty (Partner).
+- **The server throws** the six cowries (D122), sending how many fell mouth up, and checks every move and **pass**: "pass" from the player to move, answered with "passed" to everyone (a grace still throws again). Computers throw, move and pass on the server. A throw with one choice is played at once, except from a castle on the loop, as offline.
+- **Leaving:** in Partners, if nobody is left on your team, the other team wins and the result says who left. If a teammate is still here, a computer plays on for you. Alone, it works as in Ludo. Time-outs as in every race game: the first plays the turn for you, the second counts as leaving.
+- **Once every person has finished:** Alone, the computers' places are played out at once. In Partners the computers race on quickly (a step every 0.3 seconds), since the team's result is still to come.
+- **On the phone:** the play screen shows the server's throws, moves and passes in order, with Chat, Pass and Throws below the cloth. When you play two colours the hint says which ("Your turn with Green"). The result shows the team or the places, with Rematch. Online results count in the records like every online game.
+- **Tests (13):**
+  - `tests/test_online_pachisi.gd` (11): Partner seats and all four colours playing, Alone with only the seats taken, quick match kept apart, one person playing both colours, the cowries and a checked move, passing (and no passing in other games), computers passing on a castle and throwing, leaving with and without a teammate, the host's seat change refused, and whole games in both modes.
+  - `tests/test_online_pachisi_ui.gd` (2): the page's online card, Partners and Alone with the Partner chip, a room with a Partner seat, your turn with your partner's colour, a throw and a pass through the server, the team result and record, and joining a friend's Alone room.
+
 ---
 
 ## Change log
@@ -3120,6 +3135,7 @@ The computer is `games/pachisi/ai/pachisi_opponent.gd`, adapted from Dayakattam'
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-23** — Section 42: Pachisi online (G15.5): Partners and Alone matched apart, Partner seats played by their partner's player, passing through the server, a team losing when its only person leaves; 13 tests.
 - **2026-12-23** — Section 42: Pachisi in the app (G15.4): home card, a page with Partners / Alone and a Partner seat, play with Pass, results and records; 11 tests.
 - **2026-12-23** — Section 42: Pachisi computer (G15.3): three levels in both modes, team play in Partners, passing to wait on castles, the castle bonus tuned down; 7 tests.
 - **2026-12-23** — Section 42: Pachisi board (G15.2): the cloth cross, waiting pieces in the Charkoni, pads in the corners with team signs, tumbling cowries; 11 tests.

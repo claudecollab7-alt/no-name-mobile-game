@@ -3,12 +3,15 @@ extends AppScreen
 ## sections 34 to 36, D85, D91, D96): find players for a 2- or 4-player game, invite friends to a room whose
 ## seats you set (You, Friend, Computer or Empty for each colour), or join a friend's room
 ## with its code. The variant applies to both: Ludo's Classic or Quick, or the Snakes board
-## (Classic or Paramapadham); Dayakattam has one way to play. Ludo and Dayakattam have a
-## computer level; in Snakes and Ladders the roll decides every move. Rooms and quick match are on the server (server/race_lobby.gd);
+## (Classic or Paramapadham); Dayakattam has one way to play; Pachisi is Partners or Alone
+## (D121), and in Partners a seat's fourth choice reads "Partner": that colour is played by
+## whoever plays its partner. Ludo, Dayakattam and Pachisi have a computer level; in Snakes and Ladders the roll decides every move. Rooms and quick match are on the server (server/race_lobby.gd);
 ## the waiting happens on the room screen (ludo_room_screen.gd).
 
 const L := preload("res://games/ludo/ludo_rules.gd")
 const Board := preload("res://games/ludo/board/ludo_board_view.gd")
+const PachisiBoard := preload("res://games/pachisi/board/pachisi_board_view.gd")
+const P := preload("res://games/pachisi/pachisi_rules.gd")
 const RoomScreen := preload("res://shell/screens/ludo_room_screen.gd")
 const WaitingScreen := preload("res://shell/screens/waiting_screen.gd")
 
@@ -20,11 +23,12 @@ const VARIANTS := {
 	"ludo": {"label": "Game", "key": "length", "options": [["classic", "Classic"], ["quick", "Quick"]]},
 	"snakes": {"label": "Board", "key": "board", "options": [["classic", "Classic"], ["paramapadham", "Paramapadham"]]},
 	"dayakattam": {"label": "", "key": "", "options": []},
+	"pachisi": {"label": "Game", "key": "mode", "options": [["partners", "Partners"], ["alone", "Alone"]]},
 }
 
-var game := "ludo"  ## "ludo" or "snakes"
+var game := "ludo"  ## "ludo", "snakes", "dayakattam" or "pachisi"
 var players := 2  ## Quick match: 2 or 4.
-var length := "classic"  ## The variant: Ludo's length or the Snakes board.
+var length := "classic"  ## The variant: Ludo's length, the Snakes board or Pachisi's mode.
 var seats: Array = DEFAULT_SEATS.duplicate()  ## The room you would create.
 var level := "medium"
 
@@ -40,6 +44,7 @@ var _length_chips := {}
 var _players_chips := {}
 var _seat_chips := []
 var _level_chips := {}
+var _partners_note: Label
 
 
 static func create(p_game := "ludo") -> AppScreen:
@@ -55,11 +60,20 @@ static func seats_from(text: String) -> Array:
 	return parts
 
 
-## Why a room with these seats can't be made, or "".
-static func problem(p_seats: Array, p_game := "ludo") -> String:
+## Why a room with these seats can't be made, or "". `variant` is Pachisi's mode.
+static func problem(p_seats: Array, p_game := "ludo", variant := "") -> String:
 	if not p_seats.has("friend"):
 		return TranslationServer.translate("Add at least one Friend seat. To play only computers, use Play on the %s page.") % TranslationServer.translate(Games.title(p_game))
+	if p_game == "pachisi" and variant == "partners":
+		for team in 2:
+			if p_seats[team] == "empty" and p_seats[team + 2] == "empty":
+				return TranslationServer.translate("Each team needs a player: choose who plays %s or %s.") % [TranslationServer.translate(P.COLOUR_NAMES[team]), TranslationServer.translate(P.COLOUR_NAMES[team + 2])]
 	return ""
+
+
+## A colour's disc: Pachisi's colours are red, yellow, green and black.
+static func tones(p_game: String, colour: int) -> Array:
+	return PachisiBoard.TONES[colour] if p_game == "pachisi" else Board.TONES[colour]
 
 
 ## The saved choices are kept per game: "ludo_players", "snakes_players"…
@@ -80,7 +94,9 @@ func _ready() -> void:
 	var ids: Array = VARIANTS[game]["options"].map(func(o: Array) -> String: return o[0])
 	length = str(saved.get(_key("variant") if game != "ludo" else "ludo_length", "classic"))
 	if length not in ids:
-		length = "classic"
+		length = str(ids[0]) if not ids.is_empty() else "classic"
+		if game == "pachisi":
+			length = str(Store.last("pachisi_mode"))  # As last chosen on the game page.
 	seats = seats_from(str(saved.get(_key("seats"), "")))
 	level = str(saved.get(_key("level"), "medium"))
 	if level not in ["easy", "medium", "hard"]:
@@ -115,6 +131,9 @@ func _ready() -> void:
 	# Find players.
 	var quick := _card("search", "Find players", "Play people online right now.")
 	quick.get_meta("body").add_child(_chips([[2, "2 players"], [4, "4 players"]], _players_chips, _set_players))
+	_partners_note = Ui.muted("In Partners with 2 players, each of you plays a team's two colours.", 24)
+	_partners_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quick.get_meta("body").add_child(_partners_note)
 	quick.get_meta("body").add_child(Ui.button("Find players", _find, true, 108))
 	col.add_child(quick)
 
@@ -126,7 +145,8 @@ func _ready() -> void:
 		var disc := PanelContainer.new()
 		disc.custom_minimum_size = Vector2(48, 48)
 		disc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		disc.add_theme_stylebox_override("panel", Ui.box(Board.TONES[c][0], Board.TONES[c][1], 24, 4, 0))
+		var tone := tones(game, c)
+		disc.add_theme_stylebox_override("panel", Ui.box(tone[0], tone[1], 24, 4, 0))
 		row.add_child(disc)
 		var chips := {}
 		row.add_child(_chips(KINDS.map(func(k: String) -> Array: return [k, KIND_NAMES[k]]), chips, _set_seat.bind(c)))
@@ -250,7 +270,11 @@ func _refresh() -> void:
 	for c in L.COLOURS:
 		_style_all(_seat_chips[c], seats[c])
 	_level_row.visible = seats.has("computer") and game != "snakes"
-	var why := problem(seats, game)
+	var partners := game == "pachisi" and length == "partners"
+	_partners_note.visible = partners and players == 2
+	for c in L.COLOURS:  # In Partners an empty seat is played by its partner's player.
+		((_seat_chips[c]["empty"] as PanelContainer).get_child(0) as Label).text = tr("Partner") if partners else tr("Empty")
+	var why := problem(seats, game, length)
 	_problem.text = why
 	_problem.visible = why != ""
 	_create_button.disabled = why != ""
@@ -307,7 +331,7 @@ func _find() -> void:
 
 
 func _create() -> void:
-	if problem(seats, game) != "" or not _ready_to_send():
+	if problem(seats, game, length) != "" or not _ready_to_send():
 		return
 	_save()
 	app.push(RoomScreen.create_request(_with_variant({"t": "create", "game": game, "seats": seats.duplicate(), "level": level})))

@@ -161,7 +161,7 @@ func _on_message(msg: Dictionary) -> void:
 					_send_request()
 				_refresh_text()
 		"room":
-			if str(msg.get("game", "")) in ["ludo", "snakes", "dayakattam"]:  # A race-game room has seats to show: its own screen.
+			if str(msg.get("game", "")) in ["ludo", "snakes", "dayakattam", "pachisi"]:  # A race-game room has seats to show: its own screen.
 				_sent = false  # Nothing to cancel here; the room screen leaves if need be.
 				app.replace(load("res://shell/screens/ludo_room_screen.gd").create_room(msg))
 				return
@@ -175,6 +175,8 @@ func _on_message(msg: Dictionary) -> void:
 				app.replace(load("res://shell/screens/snakes_play_screen.gd").create_online(msg))
 			elif game == "dayakattam":
 				app.replace(load("res://shell/screens/dayakattam_play_screen.gd").create_online(msg))
+			elif game == "pachisi":
+				app.replace(load("res://shell/screens/pachisi_play_screen.gd").create_online(msg))
 			elif Games.is_tiger(game):
 				app.replace(PlayScreen.create_online(msg))
 			elif game == "fourinrow":

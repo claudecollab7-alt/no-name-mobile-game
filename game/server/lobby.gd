@@ -42,7 +42,7 @@ extends RefCounted
 ## "fort", "king", "ring", "blocked", "repeat", "quiet".
 ##
 ## The race games, Ludo ("ludo"), Snakes and Ladders ("snakes", with Paramapadham as its
-## second board) and Dayakattam ("dayakattam"), seat two to four with dice rolled here: their rooms live in
+## second board), Dayakattam ("dayakattam") and Pachisi ("pachisi"), seat two to four with dice rolled here: their rooms live in
 ## server/race_lobby.gd, which the entry points below hand them to.
 ##
 ## A player who loses connection has a minute to come back with their token: "welcome" then
@@ -62,7 +62,7 @@ const D := preload("res://games/dots/dots_rules.gd")
 const Fan := preload("res://games/fanorona/fanorona_rules.gd")
 const Taf := preload("res://games/hnefatafl/hnefatafl_rules.gd")
 const Race := preload("res://server/race_lobby.gd")
-const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "morris", "fanorona", "dots3", "dots5", "hnefatafl7", "hnefatafl11", "ludo", "snakes", "dayakattam"]
+const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "morris", "fanorona", "dots3", "dots5", "hnefatafl7", "hnefatafl11", "ludo", "snakes", "dayakattam", "pachisi"]
 const CHECKERS_GAMES := ["checkers", "checkers_intl"]
 const DOTS_GAMES := ["dots3", "dots5"]  ## Dots and Boxes, one game per board size.
 const TAFL_GAMES := ["hnefatafl7", "hnefatafl11"]  ## Hnefatafl, one game per board size.
@@ -82,6 +82,7 @@ var tokens := {}  ## token -> peer, for reconnecting
 var missed := {}  ## token -> {msg, at}: how a game ended while that player had no connection
 var ludo_ai: LudoOpponent  ## Plays the computer seats in Ludo rooms.
 var dayakattam_ai: DayakattamOpponent  ## And in Dayakattam rooms.
+var pachisi_ai: PachisiOpponent  ## And in Pachisi rooms.
 var _rng := RandomNumberGenerator.new()
 var _out: Array = []
 var _now := 0
@@ -94,6 +95,7 @@ func _init(seed_value := 0) -> void:
 		_rng.randomize()
 	ludo_ai = LudoOpponent.new(seed_value)
 	dayakattam_ai = DayakattamOpponent.new(seed_value)
+	pachisi_ai = PachisiOpponent.new(seed_value)
 
 
 # ---------- Entry points ----------
@@ -129,6 +131,7 @@ func handle(peer: int, msg: Dictionary, now: int) -> Array:
 			else:
 				_move(peer, msg.get("m", -1), now)
 		"roll": Race.roll(self, peer, now)
+		"pass": Race.pass_move(self, peer, now)
 		"seat": Race.set_seat(self, peer, msg)
 		"begin": Race.begin(self, peer, now)
 		"fill": Race.fill(self, peer, str(msg.get("with", "")), now)

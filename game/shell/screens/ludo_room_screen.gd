@@ -1,7 +1,9 @@
 extends AppScreen
-## A race-game room filling up, Ludo or Snakes and Ladders (D85, D91): the code to share
+## A race-game room filling up, Ludo, Snakes and Ladders, Dayakattam or Pachisi (D85, D91,
+## D121): the code to share
 ## in a private room, every colour's seat
-## (who sits there, open, a computer or empty), and what happens next.
+## (who sits there, open, a computer or empty; in Pachisi Partners an empty seat is played
+## by its partner's player), and what happens next.
 ## - The host of a private room can change any seat nobody sits in (Friend, Computer or
 ##   Empty) and starts once no seat is open. Friends wait for the host.
 ## - Quick match: "Found 2 of 4". A 2-player search offers the computer after 20 seconds,
@@ -15,7 +17,10 @@ const Board := preload("res://games/ludo/board/ludo_board_view.gd")
 const PlayScreen := preload("res://shell/screens/ludo_play_screen.gd")
 const SnakesPlay := preload("res://shell/screens/snakes_play_screen.gd")
 const DayakattamPlay := preload("res://shell/screens/dayakattam_play_screen.gd")
-const GAMES := ["ludo", "snakes", "dayakattam"]
+const PachisiPlay := preload("res://shell/screens/pachisi_play_screen.gd")
+const P := preload("res://games/pachisi/pachisi_rules.gd")
+const OnlineScreen := preload("res://shell/screens/ludo_online_screen.gd")
+const GAMES := ["ludo", "snakes", "dayakattam", "pachisi"]
 
 const OFFER_AFTER := 20.0  ## 2-player quick match: offer the computer (D5).
 const FILL_AFTER := 30.0  ## 4-player quick match: offer to start with the seats filled.
@@ -54,9 +59,14 @@ static func create_room(msg: Dictionary) -> AppScreen:
 	return s
 
 
-## "ludo" or "snakes": the game asked for, or the room's own.
+## "ludo", "snakes", "dayakattam" or "pachisi": the game asked for, or the room's own.
 func game() -> String:
 	return str(room.get("game", request.get("game", "ludo")))
+
+
+## Pachisi played as Partners.
+func is_partners() -> bool:
+	return game() == "pachisi" and str(room.get("mode", request.get("mode", "partners"))) == "partners"
 
 
 func is_search() -> bool:
@@ -229,9 +239,10 @@ func _seat_row(c: int, seat: Dictionary, mine: bool) -> Control:
 	var disc := PanelContainer.new()
 	disc.custom_minimum_size = Vector2(52, 52)
 	disc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	disc.add_theme_stylebox_override("panel", Ui.box(Board.TONES[c][0], Board.TONES[c][1], 26, 4, 0))
+	var tone := OnlineScreen.tones(game(), c)
+	disc.add_theme_stylebox_override("panel", Ui.box(tone[0], tone[1], 26, 4, 0))
 	row.add_child(disc)
-	var colour := Ui.label(L.COLOUR_NAMES[c], 28, Ui.INK, "bold")
+	var colour := Ui.label(P.COLOUR_NAMES[c] if game() == "pachisi" else L.COLOUR_NAMES[c], 28, Ui.INK, "bold")
 	colour.custom_minimum_size.x = 110
 	row.add_child(colour)
 	var kind := str(seat.get("kind", "empty"))
@@ -243,6 +254,8 @@ func _seat_row(c: int, seat: Dictionary, mine: bool) -> Control:
 			who = tr("Waiting for a friend…") if not is_search() else tr("Waiting for a player…")
 		"computer":
 			who = tr("Computer")
+		"partner":
+			who = tr("Same player as %s") % tr(P.COLOUR_NAMES[P.partner(c)])
 		_:
 			who = tr("Empty")
 	var w := Ui.label(who, 28, Ui.INK if kind == "person" else Ui.MUTED, "bold" if mine else "body")
@@ -254,11 +267,12 @@ func _seat_row(c: int, seat: Dictionary, mine: bool) -> Control:
 	if is_host() and not is_search() and kind != "person":
 		var chips := Ui.hbox(10)
 		for k: Array in SEAT_KINDS:
-			var on: bool = (k[0] == "friend" and kind == "open") or k[0] == kind
+			var on: bool = (k[0] == "friend" and kind == "open") or k[0] == kind or (k[0] == "empty" and kind == "partner")
 			var chip := PanelContainer.new()
 			chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			chip.add_theme_stylebox_override("panel", Ui.box(Ui.ACCENT_TINT if on else Ui.WHITE, Ui.ACCENT if on else Ui.LINE, 22, 3, 10))
-			var l := Ui.label(k[1], 24, Color("#B5501A") if on else Ui.INK, "bold")
+			var label: String = "Partner" if k[0] == "empty" and is_partners() else k[1]
+			var l := Ui.label(label, 24, Color("#B5501A") if on else Ui.INK, "bold")
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			chip.add_child(l)
 			Ui.on_tap(chip, func() -> void: Online.send({"t": "seat", "colour": c, "kind": k[0]}))
@@ -284,13 +298,14 @@ func _on_message(msg: Dictionary) -> void:
 		"start":
 			if str(msg.get("game", "")) in GAMES:
 				_started = true
-				var screens := {"snakes": SnakesPlay, "dayakattam": DayakattamPlay}
+				var screens := {"snakes": SnakesPlay, "dayakattam": DayakattamPlay, "pachisi": PachisiPlay}
 				app.replace((screens.get(msg["game"], PlayScreen) as Script).create_online(msg))
 		"room_closed":
 			_started = true  # Nothing to leave any more.
 			Modal.show(app, "Room closed", [Modal.text("The host closed the room.")], [["OK", func() -> void: app.pop(), true]])
 		"error":
-			var texts := {"too_few": "Empty seats need at least two people here. Start with computers instead, or wait a little longer."}
+			var texts := {"too_few": "Empty seats need at least two people here. Start with computers instead, or wait a little longer.",
+				"no_seat": "Each team needs a player, so both of its colours can't be Partner."}
 			if msg.get("code") in ["no_room", "room_full"]:  # Coming back to a friend's room.
 				_started = true
 				Modal.show(app, "Room closed", [Modal.text("Your connection dropped, and the room has closed or filled up since.")], [["OK", func() -> void: app.pop(), true]])
@@ -338,6 +353,10 @@ func _play_computer() -> void:
 		return
 	if game() == "dayakattam":
 		app.replace(DayakattamPlay.create(["you", "empty", "computer", "empty"], Store.last("level")))
+		return
+	if game() == "pachisi":
+		var four := ["you", "computer", "computer", "computer"] if is_partners() else ["you", "empty", "computer", "empty"]
+		app.replace(PachisiPlay.create(four, is_partners(), Store.last("level")))
 		return
 	var length := str(request.get("length", "classic"))
 	app.replace(PlayScreen.create(["you", "empty", "computer", "empty"], length, Store.last("level")))

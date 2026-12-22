@@ -1,14 +1,23 @@
 extends RefCounted
 ## Race-game rooms in the online lobby: Ludo (DISCUSSION.md section 34, D83, D85), Snakes
-## and Ladders with Paramapadham (section 35, D91) and Dayakattam (section 36, D96–D100).
-## Stateless: every function takes the
+## and Ladders with Paramapadham (section 35, D91), Dayakattam (section 36, D96–D100) and
+## Pachisi (section 42, D120–D124). Stateless: every function takes the
 ## lobby (OnlineLobby) and works on its players, rooms and outgoing messages, so the
 ## two-player games keep their own simpler code.
 ##
 ## A room plays one game ("ludo", "snakes" or "dayakattam") and one variant: Ludo's length
 ## ("classic" or "quick", sent as "length"), the Snakes board ("classic" or "paramapadham",
 ## sent as "board"); Dayakattam has none. Ludo and Dayakattam play alike (a throw, then a
-## token to move); Dayakattam's throw is two stick dice, sent with the sticks' faces. It has a seat per colour (0 red, 1 green, 2 yellow, 3 blue): "person" (a peer,
+## token to move); Dayakattam's throw is two stick dice, sent with the sticks' faces.
+## Pachisi is played as Partners or Alone ("partners" or "alone", sent as "mode"), and quick
+## match keeps the two apart. Its throw is six cowries, sent with how many fell mouth up, and
+## a player may "pass" instead of moving. In Partners all four colours play: an "empty" seat
+## (sent to the phones as "partner") is played by whoever plays its partner, so two people
+## can each play a team, and each team needs a seat that isn't empty. A Partners quick match
+## seats two people red and yellow, one on each team, or four in the order they come. If
+## someone leaves Partners and nobody is left on their team, the other team wins; with a
+## teammate still here, a computer plays on for them. Pachisi's colours are 0 red, 1 yellow,
+## 2 green, 3 black. Every room has a seat per colour (0 red, 1 green, 2 yellow, 3 blue): "person" (a peer,
 ## or open while waiting), "computer" or "empty".
 ## - Private rooms: the host sets the seats when creating ({"seats": ["you", "friend",
 ##   "computer", "empty"]}) and may change any seat nobody sits in ("seat"). Friends join
@@ -31,9 +40,11 @@ extends RefCounted
 const L := preload("res://games/ludo/ludo_rules.gd")
 const S := preload("res://games/snakes/snakes_rules.gd")
 const D := preload("res://games/dayakattam/dayakattam_rules.gd")
+const P := preload("res://games/pachisi/pachisi_rules.gd")
 
-const GAMES := ["ludo", "snakes", "dayakattam"]
+const GAMES := ["ludo", "snakes", "dayakattam", "pachisi"]
 const BOT_MS := 1200  ## Between a computer's steps (roll, move), so the dice can be followed.
+const QUICK_MS := 300  ## Pachisi Partners once every person has finished: the computers race on.
 const KINDS := ["you", "friend", "computer", "empty"]
 const DEFAULT_SEATS := ["you", "empty", "friend", "empty"]
 const OVER := "over"  ## The finished phase, the same in both games' rules.
@@ -51,14 +62,48 @@ static func _dayakattam(room: Dictionary) -> bool:
 	return str(room.get("game", "")) == "dayakattam"
 
 
-## The rules of a token game (Ludo or Dayakattam): both have roll, legal_moves and move.
+static func _pachisi(room: Dictionary) -> bool:
+	return str(room.get("game", "")) == "pachisi"
+
+
+static func _partners(room: Dictionary) -> bool:
+	return _pachisi(room) and str(room.get("variant", "")) == "partners"
+
+
+## The rules of a token game (Ludo, Dayakattam or Pachisi): all have roll, legal_moves and move.
 static func _rules(room: Dictionary) -> Script:
+	if _pachisi(room):
+		return P
 	return D if _dayakattam(room) else L
 
 
 ## The computer for a token game.
 static func _ai(lb: Object, room: Dictionary) -> Object:
+	if _pachisi(room):
+		return lb.pachisi_ai
 	return lb.dayakattam_ai if _dayakattam(room) else lb.ludo_ai
+
+
+## Who plays colour `c`: its own seat, or in Pachisi Partners an empty seat's partner.
+static func _kind(room: Dictionary, c: int) -> String:
+	if _partners(room) and room["seats"][c] == "empty":
+		return str(room["seats"][P.partner(c)])
+	return str(room["seats"][c])
+
+
+## The peer playing colour `c` (0 for none), with an empty Partners seat played by its partner's.
+static func _peer(room: Dictionary, c: int) -> int:
+	if _partners(room) and room["seats"][c] == "empty":
+		return int(room["peers"][P.partner(c)])
+	return int(room["peers"][c])
+
+
+## Pachisi Partners: whether a team would have no seat that plays (both empty).
+static func _team_missing(kinds: Array) -> bool:
+	for team in 2:
+		if str(kinds[team]) == "empty" and str(kinds[team + 2]) == "empty":
+			return true
+	return false
 
 
 # ---------- Rooms ----------
@@ -67,9 +112,10 @@ static func create(lb: Object, peer: int, msg: Dictionary, now: int) -> void:
 	lb._leave(peer, now)
 	lb._cancel_search(peer)
 	var wanted: Array = msg.get("seats") if msg.get("seats") is Array else []
-	if wanted.size() != L.COLOURS or wanted.count("you") != 1 or wanted.any(func(k: Variant) -> bool: return str(k) not in KINDS):
-		wanted = DEFAULT_SEATS
 	var room := _new_room(lb, true, msg)
+	if wanted.size() != L.COLOURS or wanted.count("you") != 1 or wanted.any(func(k: Variant) -> bool: return str(k) not in KINDS) \
+			or (_partners(room) and _team_missing(wanted)):
+		wanted = ["you", "friend", "empty", "empty"] if _partners(room) else DEFAULT_SEATS
 	for c in L.COLOURS:
 		var k := str(wanted[c])
 		room["seats"][c] = "person" if k == "you" or k == "friend" else k
@@ -103,6 +149,9 @@ static func set_seat(lb: Object, peer: int, msg: Dictionary) -> void:
 			or kind not in ["friend", "computer", "empty"] or room["peers"][c] != 0:
 		lb._send(peer, {"t": "error", "code": "no_seat"})
 		return
+	if _partners(room) and kind == "empty" and room["seats"][P.partner(c)] == "empty":
+		lb._send(peer, {"t": "error", "code": "no_seat"})  # Each team needs a seat that plays.
+		return
 	room["seats"][c] = "person" if kind == "friend" else kind
 	_send_room(lb, room)
 
@@ -133,7 +182,8 @@ static func search(lb: Object, peer: int, msg: Dictionary, now: int) -> void:
 			return
 	var room := _new_room(lb, false, msg)
 	room["match"] = key
-	for c: int in ([0, 2] if size == 2 else [0, 1, 2, 3]):
+	var two := [0, 1] if _partners(room) else [0, 2]  # Partners: one person on each team.
+	for c: int in (two if size == 2 else [0, 1, 2, 3]):
 		room["seats"][c] = "person"
 	_sit(lb, room, peer, 0)
 	_send_room(lb, room)
@@ -227,6 +277,16 @@ static func roll(lb: Object, peer: int, now: int) -> void:
 		_roll(lb, room, now)
 
 
+## Pachisi only: decline the throw instead of moving.
+static func pass_move(lb: Object, peer: int, now: int) -> void:
+	var room: Dictionary = lb._room_of(peer)
+	if not _pachisi(room):
+		lb._send(peer, {"t": "error", "code": "not_playing"})
+		return
+	if _may_act(lb, room, peer, L.MOVE, now):
+		_pass(lb, room, now)
+
+
 ## Ludo and Dayakattam: the token to move with the throw.
 static func move(lb: Object, peer: int, m: Variant, now: int) -> void:
 	var room: Dictionary = lb._room_of(peer)
@@ -278,7 +338,7 @@ static func _begin(lb: Object, room: Dictionary, now: int) -> void:
 	var seats := []
 	var playing := []
 	for c in L.COLOURS:
-		seats.append(room["seats"][c] != "empty")
+		seats.append(room["seats"][c] != "empty" or _partners(room))  # Partners: all four play.
 		if seats[c]:
 			playing.append(c)
 	var first: int = playing[lb._rng.randi() % playing.size()]  # Drawn at random each game.
@@ -286,6 +346,8 @@ static func _begin(lb: Object, room: Dictionary, now: int) -> void:
 		room["state"] = S.new_game(room["variant"], seats, first)
 	elif _dayakattam(room):
 		room["state"] = D.new_game(seats, first)
+	elif _pachisi(room):
+		room["state"] = P.new_game(_partners(room), seats, first)
 	else:
 		room["state"] = L.new_game(seats, 2 if room["variant"] == "quick" else 4, first)
 	room["status"] = "playing"
@@ -304,7 +366,7 @@ static func _may_act(lb: Object, room: Dictionary, peer: int, phase: String, now
 		lb._send(peer, {"t": "error", "code": "not_playing"})
 		return false
 	var s: Variant = room["state"]
-	if room["peers"][s.turn] != peer or s.phase != phase:
+	if _peer(room, s.turn) != peer or s.phase != phase:
 		_sync(lb, room, peer, now)
 		return false
 	return true
@@ -318,6 +380,13 @@ static func _roll(lb: Object, room: Dictionary, now: int) -> void:
 		var b: int = lb._rng.randi_range(0, 3)
 		var throw := D.throw_value(a, b)
 		_after(lb, room, {"t": "rolled", "colour": colour, "value": throw, "sticks": [a, b], "result": D.roll(s, throw)}, now)
+		return
+	if _pachisi(room):
+		var up := 0
+		for k in 6:
+			up += lb._rng.randi_range(0, 1)
+		var value := P.shells_value(up)
+		_after(lb, room, {"t": "rolled", "colour": colour, "value": value, "up": up, "result": P.roll(s, value)}, now)
 		return
 	var value: int = lb._rng.randi_range(1, 6)
 	if _snakes(room):
@@ -334,6 +403,14 @@ static func _move(lb: Object, room: Dictionary, token: int, now: int) -> void:
 	_after(lb, room, {"t": "moved", "colour": colour, "m": token, "captured": what["captured"], "home": what["home"]}, now)
 
 
+## Pachisi: the player to move declines the throw (a grace still throws again).
+static func _pass(lb: Object, room: Dictionary, now: int) -> void:
+	var s: P.State = room["state"]
+	var colour := s.turn
+	var again := P.pass_throw(s)
+	_after(lb, room, {"t": "passed", "colour": colour, "again": again}, now)
+
+
 ## After a roll or a move: tell everyone, then end the game, play out the computers' race,
 ## or (Ludo) play a move that is the only choice.
 static func _after(lb: Object, room: Dictionary, msg: Dictionary, now: int) -> void:
@@ -344,10 +421,10 @@ static func _after(lb: Object, room: Dictionary, msg: Dictionary, now: int) -> v
 	_broadcast(lb, room, msg)
 	if s.phase == OVER:
 		_end(lb, room, "finished")
-	elif _people_done(room):
+	elif _people_done(room) and not _partners(room):  # Partners: the team's result is still to come.
 		_play_out(lb, room)
 		_end(lb, room, "finished")
-	elif not _snakes(room) and s.phase == L.MOVE and room["seats"][s.turn] == "person" and _single_choice(room):
+	elif not _snakes(room) and s.phase == L.MOVE and _kind(room, s.turn) == "person" and _single_choice(room):
 		_move(lb, room, _rules(room).legal_moves(s)[0], now)
 
 
@@ -357,28 +434,32 @@ static func _schedule(room: Dictionary, now: int) -> void:
 	room["bot_at"] = 0
 	if s.phase == OVER:
 		return
-	if room["seats"][s.turn] == "person":
+	if _kind(room, s.turn) == "person":
 		room["deadline"] = now + OnlineLobby.TURN_MS
 	else:
-		room["bot_at"] = now + BOT_MS
+		room["bot_at"] = now + (QUICK_MS if _partners(room) and _people_done(room) else BOT_MS)
 
 
 static func _bot_step(lb: Object, room: Dictionary, now: int) -> void:
 	var s: Variant = room["state"]
 	if s.phase == L.ROLL:
 		_roll(lb, room, now)
+		return
+	var t: int = _ai(lb, room).choose_token(s, room["level"])
+	if _pachisi(room) and t == PachisiOpponent.PASS:
+		_pass(lb, room, now)
 	else:
-		_move(lb, room, _ai(lb, room).choose_token(s, room["level"]), now)
+		_move(lb, room, t, now)
 
 
 ## The first time-out plays the turn for them and warns; the second counts as leaving.
 static func _timeout(lb: Object, room: Dictionary, now: int) -> void:
 	var s: Variant = room["state"]
 	var colour: int = s.turn
-	var peer: int = room["peers"][colour]
+	var peer: int = _peer(room, colour)
 	room["timeouts"][peer] = int(room["timeouts"].get(peer, 0)) + 1
 	if room["timeouts"][peer] >= 2:
-		_drop(lb, room, colour, "timeout", now)
+		_drop(lb, room, room["peers"].find(peer), "timeout", now)
 		return
 	_broadcast(lb, room, {"t": "timeout", "colour": colour})
 	if s.phase == L.ROLL:
@@ -400,6 +481,17 @@ static func _drop(lb: Object, room: Dictionary, colour: int, reason: String, now
 	var players := _players(room)
 	var gone := reason in ["left", "away"]
 	var unheard: bool = reason == "away" or room["away"].has(peer)  # They can't be told now.
+	if _partners(room) and not _teammate_here(room, colour):  # Nobody left on the team: the other team wins.
+		if gone:
+			_unseat(lb, room, peer)
+		s.team_won = 1 - P.team(colour)
+		s.phase = OVER
+		var ended := _end(lb, room, reason, colour)
+		if reason == "away":
+			lb._remember(peer, ended)
+		if room["players"].is_empty():
+			lb.rooms.erase(room["code"])
+		return
 	if s.places.has(colour):  # Already finished: nothing to hand over.
 		_unseat(lb, room, peer)
 		_broadcast(lb, room, {"t": "opponent_left", "colour": colour})
@@ -431,17 +523,29 @@ static func _drop(lb: Object, room: Dictionary, colour: int, reason: String, now
 	elif _people_done(room):
 		_play_out(lb, room)
 		_end(lb, room, "finished")
-	elif s.turn == colour:
+	elif _kind(room, s.turn) != "person" or s.turn == colour:
 		_schedule(room, now)  # A computer plays this turn now.
 
 
-static func _end(lb: Object, room: Dictionary, reason: String) -> Dictionary:
+## Pachisi Partners: another person still plays on `colour`'s team.
+static func _teammate_here(room: Dictionary, colour: int) -> bool:
+	var other := P.partner(colour)
+	return room["seats"][other] == "person" and int(room["peers"][other]) != 0 and room["peers"][other] != room["peers"][colour]
+
+
+## `gone`: in Pachisi Partners, the colour whose player left and lost the game for their team.
+static func _end(lb: Object, room: Dictionary, reason: String, gone := -1) -> Dictionary:
 	var s: Variant = room["state"]
 	room["status"] = "finished"
 	room["deadline"] = 0
 	room["bot_at"] = 0
 	var winner: int = s.places[0] if not s.places.is_empty() else -1
 	var msg := {"t": "end", "reason": reason, "winner": winner, "places": s.places.duplicate(), "state": _dict(room)}
+	if _pachisi(room):
+		msg["winner"] = P.winner(s)
+		msg["team_won"] = s.team_won
+		if gone >= 0:
+			msg["gone"] = gone
 	for p: int in room["away"]:
 		lb._remember(p, msg)
 	room["away"] = {}
@@ -465,7 +569,7 @@ static func _people_done(room: Dictionary) -> bool:
 	var s: Variant = room["state"]
 	var any := false
 	for c in L.COLOURS:
-		if room["seats"][c] == "person" and room["peers"][c] != 0:
+		if s.seats[c] and _kind(room, c) == "person" and _peer(room, c) != 0:
 			any = true
 			if not s.places.has(c):
 				return false
@@ -480,7 +584,14 @@ static func _play_out(lb: Object, room: Dictionary) -> void:
 		if _snakes(room):
 			S.roll(s, lb._rng.randi_range(1, 6))
 		elif s.phase == L.ROLL:
-			var value: int = D.throw_value(lb._rng.randi_range(0, 3), lb._rng.randi_range(0, 3)) if _dayakattam(room) else lb._rng.randi_range(1, 6)
+			var value: int = lb._rng.randi_range(1, 6)
+			if _dayakattam(room):
+				value = D.throw_value(lb._rng.randi_range(0, 3), lb._rng.randi_range(0, 3))
+			elif _pachisi(room):
+				var up := 0
+				for k in 6:
+					up += lb._rng.randi_range(0, 1)
+				value = P.shells_value(up)
 			_rules(room).roll(s, value)
 		else:
 			_rules(room).move(s, _ai(lb, room).choose_token(s, "easy"))
@@ -494,6 +605,10 @@ static func _single_choice(room: Dictionary) -> bool:
 	for t in moves:
 		if s.tokens[s.turn][t] != s.tokens[s.turn][moves[0]]:
 			return false
+	if _pachisi(room):  # Not from a castle on the loop, where the player might rather wait.
+		var pos: int = s.tokens[s.turn][moves[0]]
+		if pos >= P.TIP and pos <= P.BACK and P.is_castle(P.cell(s.turn, pos)):
+			return false
 	return true
 
 
@@ -506,6 +621,8 @@ static func _game_of(msg: Dictionary) -> String:
 
 ## Ludo's length ("classic" or "quick") or the Snakes board ("classic" or "paramapadham").
 static func _variant_of(game: String, msg: Dictionary) -> String:
+	if game == "pachisi":
+		return "alone" if str(msg.get("mode", "")) == "alone" else "partners"
 	if game == "dayakattam":
 		return "classic"  # One way to play.
 	if game == "snakes":
@@ -515,6 +632,8 @@ static func _variant_of(game: String, msg: Dictionary) -> String:
 
 ## The variant as the phones read it: {"length": …} for Ludo, {"board": …} for Snakes.
 static func _variant_fields(room: Dictionary) -> Dictionary:
+	if _pachisi(room):
+		return {"mode": room["variant"]}
 	if _dayakattam(room):
 		return {}
 	return {"board": room["variant"]} if _snakes(room) else {"length": room["variant"]}
@@ -529,6 +648,8 @@ static func _players(room: Dictionary) -> Array:
 
 
 static func _dict(room: Dictionary) -> Dictionary:
+	if _pachisi(room):
+		return P.to_dict(room["state"])
 	if _dayakattam(room):
 		return D.to_dict(room["state"])
 	return S.to_dict(room["state"]) if _snakes(room) else L.to_dict(room["state"])
@@ -604,7 +725,7 @@ static func _seat_list(lb: Object, room: Dictionary) -> Array:
 			"computer":
 				out.append({"kind": "computer", "took_over": room["left"].has(c)})
 			_:
-				out.append({"kind": "empty"})
+				out.append({"kind": "partner" if _partners(room) else "empty"})
 	return out
 
 

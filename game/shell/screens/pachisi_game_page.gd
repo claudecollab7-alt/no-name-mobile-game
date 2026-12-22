@@ -5,7 +5,8 @@ extends AppScreen
 ## play, so the fourth choice reads "Partner": that colour is played by whoever plays its
 ## partner, so two people can each play a team's two colours, and You alone can play both
 ## of yours. The computer's level applies to every computer seat. The first player is drawn
-## at random.
+## at random. Play online opens the race-game online page for Pachisi, where Partners or
+## Alone is chosen again.
 
 const P := preload("res://games/pachisi/pachisi_rules.gd")
 const Board := preload("res://games/pachisi/board/pachisi_board_view.gd")
@@ -127,7 +128,24 @@ func _ready() -> void:
 	col.add_child(_problem)
 	_play = Ui.button("Play", _start, true, 124)
 	col.add_child(_play)
+	col.add_child(_online_card())
 	_refresh()
+
+
+## Play online: find players, or invite friends with a code.
+func _online_card() -> PanelContainer:
+	var c := Ui.card(Ui.PANEL, Ui.LINE, 26)
+	var row := Ui.hbox(24)
+	row.add_child(Ui.icon("world", 60, Ui.MUTED))
+	var words := Ui.vbox(12)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(Ui.heading("Play online", 36))
+	words.add_child(Ui.muted("Find players, or invite friends with a code", 26))
+	row.add_child(words)
+	row.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
+	c.add_child(row)
+	Ui.on_tap(c, func() -> void: app.push(load("res://shell/screens/ludo_online_screen.gd").create("pachisi")))
+	return c
 
 
 func _chip(text: String) -> PanelContainer:
