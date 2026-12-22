@@ -153,7 +153,6 @@ const GRID := {
 		"short": "Viking chess: help the king escape",
 		"about": "The board game of the Vikings. The king and his defenders start in the middle, surrounded by twice as many attackers. The king wins by reaching a corner; the attackers win by capturing him. The full game on the big board, with the Copenhagen rules.",
 		"lessons": false,
-		"online": false,
 		"rules": [
 			["Two sides", "The attackers (dark) move first and try to capture the king. The king's side (light) tries to get him to a corner."],
 			["Move", "Every piece, the king too, slides any number of empty squares along a row or column, like a rook in chess. Nothing jumps."],
@@ -173,7 +172,6 @@ const GRID := {
 		"short": "Viking chess: help the king escape",
 		"about": "The board game of the Vikings. The king and his defenders start in the middle, surrounded by twice as many attackers. The king wins by reaching a corner; the attackers win by capturing him. A quick game on the small board, known as Brandubh.",
 		"lessons": false,
-		"online": false,
 		"rules": [
 			["Two sides", "The attackers (dark) move first and try to capture the king. The king's side (light) tries to get him to a corner."],
 			["Move", "Every piece, the king too, slides any number of empty squares along a row or column, like a rook in chess. Nothing jumps."],

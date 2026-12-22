@@ -34,6 +34,12 @@ extends RefCounted
 ## seconds. Running out of time in the middle of a chain ends the turn where it stands
 ## ("timeout" then has "chain": true) instead of playing a random step. The game ends with
 ## the rules' reason: "pieces", "blocked", "repeat", "quiet".
+## Hnefatafl is played on two boards, "hnefatafl7" and "hnefatafl11", matched apart like
+## Dots and Boxes. "first" is the attackers, who always move first, and "second" the king's
+## side; a rematch swaps them. A move is one number (HnefataflRules encode). A move played
+## for a side whose time ran out never repeats a position a third time if it can help it,
+## as that loses for the king's side. The game ends with the rules' reason: "escaped",
+## "fort", "king", "ring", "blocked", "repeat", "quiet".
 ##
 ## The race games, Ludo ("ludo"), Snakes and Ladders ("snakes", with Paramapadham as its
 ## second board) and Dayakattam ("dayakattam"), seat two to four with dice rolled here: their rooms live in
@@ -54,10 +60,12 @@ const K := preload("res://games/checkers/checkers_rules.gd")
 const N := preload("res://games/morris/morris_rules.gd")
 const D := preload("res://games/dots/dots_rules.gd")
 const Fan := preload("res://games/fanorona/fanorona_rules.gd")
+const Taf := preload("res://games/hnefatafl/hnefatafl_rules.gd")
 const Race := preload("res://server/race_lobby.gd")
-const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "morris", "fanorona", "dots3", "dots5", "ludo", "snakes", "dayakattam"]
+const GAMES := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "morris", "fanorona", "dots3", "dots5", "hnefatafl7", "hnefatafl11", "ludo", "snakes", "dayakattam"]
 const CHECKERS_GAMES := ["checkers", "checkers_intl"]
 const DOTS_GAMES := ["dots3", "dots5"]  ## Dots and Boxes, one game per board size.
+const TAFL_GAMES := ["hnefatafl7", "hnefatafl11"]  ## Hnefatafl, one game per board size.
 const TIGER_GAMES := ["aadupuli", "baghchal"]  ## Played on the tiger rules, each on its own board.
 
 const PROTOCOL := 1
@@ -456,6 +464,8 @@ func _apply(room: Dictionary, m: Variant, by: int, now: int) -> void:
 		room["state"] = Fan.after(room["state"], m)
 	elif room["game"] in DOTS_GAMES:
 		room["state"] = D.after(room["state"], m)
+	elif room["game"] in TAFL_GAMES:
+		room["state"] = Taf.after(room["state"], m)
 	else:
 		var played: Array = S.apply(room["state"], m, false)
 		room["state"] = played[0]
@@ -491,6 +501,13 @@ func _timeout(room: Dictionary, now: int) -> void:
 		_apply(room, Array((options[_rng.randi_range(0, options.size() - 1)] as K.Move).path), peer, now)
 		return
 	var moves := _legal(room)
+	if room["game"] in TAFL_GAMES:  # Not a move that repeats a position a third time.
+		var safe := PackedInt32Array()
+		for m in moves:
+			if Taf.after(room["state"], m).reason != Taf.REPEAT:
+				safe.append(m)
+		if not safe.is_empty():
+			moves = safe
 	_apply(room, moves[_rng.randi_range(0, moves.size() - 1)], peer, now)
 
 
@@ -601,6 +618,8 @@ func _new_state(game: String) -> Variant:
 		return Fan.new_game()
 	if game in DOTS_GAMES:
 		return D.new_game(5 if game == "dots5" else 3)
+	if game in TAFL_GAMES:
+		return Taf.new_game(11 if game == "hnefatafl11" else 7)
 	if game in CHECKERS_GAMES:
 		return K.new_game(K.INTERNATIONAL if game == "checkers_intl" else K.ENGLISH)
 	return S.new_game(S.config_for(game), 0)
@@ -619,6 +638,8 @@ func _turn_side(room: Dictionary) -> String:
 		return "first" if (room["state"] as Fan.State).turn == 0 else "second"
 	if room["game"] in DOTS_GAMES:
 		return "first" if (room["state"] as D.State).turn == 0 else "second"
+	if room["game"] in TAFL_GAMES:
+		return "first" if (room["state"] as Taf.State).turn == Taf.ATTACKERS else "second"
 	if room["game"] in CHECKERS_GAMES:
 		return "first" if (room["state"] as K.State).turn == 0 else "second"
 	return "first" if (room["state"] as S.State).turn == 0 else "second"
@@ -637,6 +658,8 @@ func _legal(room: Dictionary) -> PackedInt32Array:
 		return Fan.legal_moves(room["state"])
 	if room["game"] in DOTS_GAMES:
 		return D.legal_moves(room["state"])
+	if room["game"] in TAFL_GAMES:
+		return Taf.legal_moves(room["state"])
 	return S.legal_moves(room["state"])
 
 
@@ -653,6 +676,8 @@ func _dict(room: Dictionary) -> Dictionary:
 		return Fan.to_dict(room["state"])
 	if room["game"] in DOTS_GAMES:
 		return D.to_dict(room["state"])
+	if room["game"] in TAFL_GAMES:
+		return Taf.to_dict(room["state"])
 	if room["game"] in CHECKERS_GAMES:
 		return K.to_dict(room["state"])
 	return S.to_dict(room["state"])
@@ -702,6 +727,16 @@ func _outcome(room: Dictionary) -> Array:
 				return ["second", fs.reason]
 			Fan.DRAW:
 				return ["draw", fs.reason]
+		return []
+	if room["game"] in TAFL_GAMES:
+		var ts: Taf.State = room["state"]
+		match Taf.result(ts):
+			Taf.WIN_0:
+				return ["first", ts.reason]
+			Taf.WIN_1:
+				return ["second", ts.reason]
+			Taf.DRAW:
+				return ["draw", ts.reason]
 		return []
 	if room["game"] in DOTS_GAMES:
 		match D.result(room["state"]):

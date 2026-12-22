@@ -129,9 +129,9 @@ func test_the_home_card_opens_the_page_with_the_board_and_side_choices() -> void
 	assert_str(page.get_script().resource_path).ends_with("hnefatafl_game_page.gd")
 	assert_str(page.game_id).is_equal("hnefatafl7")
 	var texts := _texts(page)
-	for t in ["7 × 7", "11 × 11", "Against the computer", "Pass and play", "Attackers", "King's side", "Coin toss"]:
+	for t in ["7 × 7", "11 × 11", "Against the computer", "Pass and play", "Play online", "Attackers", "King's side", "Coin toss"]:
 		assert_bool(texts.has(t)).override_failure_message(t).is_true()
-	for t in ["Play online", "Learn to play", "Puzzles"]:  # Not built yet.
+	for t in ["Learn to play", "Puzzles"]:  # Not built yet.
 		assert_bool(texts.has(t)).override_failure_message(t).is_false()
 	assert_bool(page._about.text.contains("Brandubh")).is_true()
 	page._set_board("hnefatafl11")

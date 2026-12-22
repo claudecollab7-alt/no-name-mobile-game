@@ -4,9 +4,11 @@ extends AppScreen
 ## left, and a one-line hint that follows the game: what each side is trying to do, what
 ## the other side just took, and a warning when the king has a clear way to a corner.
 ## The attackers (player 0) always move first; against the computer you chose a side.
-## Modes: "computer" and "pass" (two people, one phone; Player 1 attacks). Before a move
-## by the king's side that could let a position come up a third time (which loses), you
-## are asked first. Undo, against the computer, takes back your last move and the reply.
+## Modes: "computer", "pass" (two people, one phone; Player 1 attacks) and "online"
+## (through the server, which checks every move; 45 seconds a move, set phrases and faces
+## for chat; "first" is the attackers). Before a move by the king's side that could let a
+## position come up a third time (which loses), you are asked first. Undo, against the
+## computer, takes back your last move and the reply.
 
 const H := preload("res://games/hnefatafl/hnefatafl_rules.gd")
 const Board := preload("res://games/hnefatafl/board/hnefatafl_board_view.gd")
@@ -22,6 +24,8 @@ var mode := "computer"
 var level := "medium"
 var me := 0  ## Your player number: 0 attacking, 1 the king's side.
 var tossed := false  ## Your side was decided by a coin toss.
+var opponent := {}  ## Online: {name, avatar, colour}
+var start_state := {}  ## Online: position sent by the server
 
 var board: Board
 var _ai := AI.new()
@@ -33,6 +37,8 @@ var _finished := false
 var _game_id := 0  ## Bumps on restart and undo, so a pending computer move is dropped.
 var _threads: Array[Thread] = []
 var _lead := ""  ## What the other side took with its last move, said when yours begins.
+var _deadline := 0  ## Online: when the current move runs out (ticks msec)
+var _notice_until := 0  ## Online: a notice shows in the hint line until then
 
 
 static func create(id: String, p_mode: String, p_level: String, p_attacking := true, p_tossed := false) -> AppScreen:
@@ -45,6 +51,18 @@ static func create(id: String, p_mode: String, p_level: String, p_attacking := t
 	return s
 
 
+## An online game, from the server's "start" message.
+static func create_online(msg: Dictionary) -> AppScreen:
+	var s: AppScreen = load("res://shell/screens/hnefatafl_play_screen.gd").new()
+	s.game_id = str(msg.get("game", "hnefatafl7"))
+	s.mode = "online"
+	s.me = H.ATTACKERS if str(msg.get("you", "first")) == "first" else H.KINGS_SIDE
+	s.opponent = msg.get("opponent", {})
+	s.start_state = msg.get("state", {})
+	s._deadline = Time.get_ticks_msec() + int(msg.get("turn_ms", 45000))
+	return s
+
+
 static func size_of(id: String) -> int:
 	return 11 if id == "hnefatafl11" else 7
 
@@ -52,8 +70,18 @@ static func size_of(id: String) -> int:
 func _ready() -> void:
 	var col := page(false, 64, 40)
 	var help := Ui.icon_button("help-circle", func() -> void: Games.how_to_play(app, game_id))
-	var title := "Pass and play" if mode == "pass" else tr("vs Computer · %s") % tr(LEVEL_NAMES.get(level, "Medium"))
-	col.add_child(top_bar(title, help))
+	if mode == "online":
+		var bar := Ui.hbox(24)
+		bar.add_child(Ui.icon_button("arrow-left", _confirm_leave))
+		var t := Ui.heading(tr("vs %s") % _them(), 48)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.clip_text = true
+		bar.add_child(t)
+		bar.add_child(help)
+		col.add_child(bar)
+	else:
+		var title := "Pass and play" if mode == "pass" else tr("vs Computer · %s") % tr(LEVEL_NAMES.get(level, "Medium"))
+		col.add_child(top_bar(title, help))
 	_panels.resize(2)
 	_panels[1 - me] = _player_panel(1 - me)
 	col.add_child(_panels[1 - me][0])
@@ -74,6 +102,9 @@ func _ready() -> void:
 		if mode == "computer":
 			_history.append(s))
 	board.check_move = _check_move
+	board.human_moved.connect(func(m: int) -> void:
+		if mode == "online":
+			Online.send({"t": "move", "m": m}))
 
 	_panels[me] = _player_panel(me)
 	col.add_child(_panels[me][0])
@@ -85,17 +116,32 @@ func _ready() -> void:
 	col.add_child(_hint)
 
 	var row := Ui.hbox(18)
-	row.add_child(Ui.button("Restart", _restart))
+	if mode == "online":
+		row.add_child(Ui.button("Chat", _open_chat))
+		row.add_child(Ui.button("Resign", _confirm_resign))
+		Online.message.connect(_on_online)
+		OnlineLink.attach(self)
+	else:
+		row.add_child(Ui.button("Restart", _restart))
 	if mode == "computer":
 		row.add_child(Ui.button("Undo", _undo))
 	col.add_child(row)
-	board.new_game(size_of(game_id))
+	if mode == "online":
+		board.set_state(H.from_dict(start_state))
+	else:
+		board.new_game(size_of(game_id))
+
+
+func _them() -> String:
+	return str(opponent.get("name", "Player"))
 
 
 func _player_name(p: int) -> String:
 	if mode == "pass":
 		return tr("Player %d") % (p + 1)
-	return tr("You") if p == me else tr("Computer")
+	if p == me:
+		return tr("You")
+	return _them() if mode == "online" else tr("Computer")
 
 
 func _player_panel(p: int) -> Array:
@@ -113,6 +159,8 @@ func _player_panel(p: int) -> Array:
 		row.add_child(bot)
 	elif mode == "pass":
 		row.add_child(Ui.avatar("goat" if p == 0 else "tiger", p, 84))
+	elif mode == "online" and p != me:
+		row.add_child(Ui.avatar(str(opponent.get("avatar", "goat")), int(opponent.get("colour", 0)), 84))
 	else:
 		row.add_child(Ui.avatar(Store.avatar(), Store.avatar_colour(), 84))
 	var text := Ui.vbox(0)
@@ -177,7 +225,10 @@ func _pill_text(p: int, res: int) -> String:
 		return "Winner"
 	if mode == "pass":
 		return "To move"
-	return "Your turn" if p == me else "Thinking…"
+	if mode == "computer":
+		return "Your turn" if p == me else "Thinking…"
+	var left := maxi(0, ceili((_deadline - Time.get_ticks_msec()) / 1000.0))
+	return (tr("Your turn · %d") if p == me else tr("Their turn · %d")) % left
 
 
 ## How many corners the king could slide into now.
@@ -242,6 +293,16 @@ func _on_changed() -> void:
 	board.interactive = not over and _human_turn() and not _finished
 	# What the last move took, said to the side that lost the pieces.
 	_lead = _took_line(1 - s.turn, board.last_taken)
+	if mode == "online":
+		if over:
+			_hint.text = ResultScreen.end_line(s, _names())
+		elif Time.get_ticks_msec() < _notice_until:
+			pass
+		elif s.turn != me:
+			_hint.text = _lead + tr("Waiting for %s…") % _them()
+		else:
+			_hint.text = _line_now(s)
+		return
 	if over:
 		_hint.text = ResultScreen.end_line(s, _names())
 		_finish(res)
@@ -260,7 +321,8 @@ func _on_changed() -> void:
 func _names() -> Array:
 	if mode == "pass":
 		return [_player_name(0), _player_name(1)]
-	return ["You", "The computer"] if me == 0 else ["The computer", "You"]
+	var them := _them() if mode == "online" else "The computer"
+	return ["You", them] if me == 0 else [them, "You"]
 
 
 func _computer_move() -> void:
@@ -337,7 +399,118 @@ func _finish(res: int) -> void:
 	app.push(ResultScreen.create(board.state, game_id, mode, level, me, tossed))
 
 
+# ---------- Online ----------
+
+func _process(_delta: float) -> void:
+	if mode != "online" or _finished or board == null or board.state == null:
+		return
+	var s := board.state
+	if H.result(s) == H.ONGOING:
+		(_panels[s.turn][1] as Label).text = _pill_text(s.turn, H.ONGOING)
+	if _notice_until != 0 and Time.get_ticks_msec() >= _notice_until:
+		_notice_until = 0
+		_on_changed()
+
+
+func _notice(text: String) -> void:
+	_hint.text = text
+	_notice_until = Time.get_ticks_msec() + 3500
+
+
+func _my_side() -> String:
+	return "first" if me == H.ATTACKERS else "second"
+
+
+func _on_online(msg: Dictionary) -> void:
+	if not is_inside_tree() or _finished:
+		return
+	match str(msg.get("t", "")):
+		"moved":
+			var server := H.from_dict(msg.get("state", {}))
+			var m := int(msg.get("m", -1))
+			# Their moves play out here; your own taps have already been shown.
+			if str(msg.get("by", "")) != _my_side() and H.is_legal(board.state, m):
+				board.play_move(m)
+			if H.to_dict(board.state) != H.to_dict(server):
+				board.set_state(server)
+			_deadline = Time.get_ticks_msec() + int(msg.get("turn_ms", 45000))
+		"sync", "start":  # "start" again: back after a lost connection.
+			board.set_state(H.from_dict(msg.get("state", {})))
+			_deadline = Time.get_ticks_msec() + int(msg.get("turn_ms", 45000))
+		"timeout":
+			if str(msg.get("side", "")) == _my_side():
+				_notice("Time ran out, so a move was played for you. Next time the game is lost.")
+			else:
+				_notice(tr("%s ran out of time. A move was played for them.") % _them())
+		"chat":
+			if not bool(Store.data["online"]["muted"]):
+				_bubble(false, int(msg.get("id", -1)))
+		"opponent_away":
+			_notice(tr("%s lost connection. Waiting up to a minute for them…") % _them())
+			_notice_until = Time.get_ticks_msec() + 60000
+		"opponent_back":
+			_notice(tr("%s is back.") % _them())
+		"end":
+			_finish_online(msg)
+
+
+func _finish_online(msg: Dictionary) -> void:
+	_finished = true
+	board.interactive = false
+	var final_state := H.from_dict(msg.get("state", {}))
+	var winner := str(msg.get("winner", ""))
+	var outcome := "draw" if winner == "draw" else ("win" if winner == _my_side() else "loss")
+	Store.record_tafl_game(game_id, "online", me == H.ATTACKERS, "", outcome)
+	if board.busy:
+		await board.changed  # Let the last piece land before the result pops up.
+	if not is_inside_tree():
+		return
+	if H.to_dict(board.state) != H.to_dict(final_state):
+		board.set_state(final_state)
+	if H.result(final_state) != H.ONGOING:
+		await get_tree().create_timer(END_PAUSE).timeout
+	if not is_inside_tree():
+		return
+	var r: AppScreen = ResultScreen.create(final_state, game_id, "online", "", me, false)
+	r.set("opponent", opponent)
+	r.set("winner", winner)
+	r.set("reason", str(msg.get("reason", "")))
+	app.push(r)
+
+
+func _confirm_leave() -> void:
+	if _finished:
+		app.pop()
+		return
+	Modal.show(app, "Leave this game?", [Modal.text("Leaving counts as a loss, and your opponent wins.")], [
+		["Stay", func() -> void: pass, true],
+		["Leave", func() -> void:
+			Online.send({"t": "leave"})
+			_finished = true
+			app.pop()],
+	])
+
+
+func _confirm_resign() -> void:
+	Modal.show(app, "Resign?", [Modal.text(tr("%s wins this game.") % _them())], [
+		["Keep playing", func() -> void: pass, true],
+		["Resign", func() -> void: Online.send({"t": "resign"})],
+	])
+
+
+func _open_chat() -> void:
+	OnlineChat.open_picker(app, _them(), func(id: int) -> void:
+		Online.send({"t": "chat", "id": id})
+		_bubble(true, id))
+
+
+func _bubble(mine: bool, id: int) -> void:
+	OnlineChat.bubble(self, _panels[me if mine else 1 - me][0], mine, id)
+
+
 func _exit_tree() -> void:
 	for t in _threads:
 		if t.is_started():
 			t.wait_to_finish()
+	if mode == "online" and not _finished:
+		Online.send({"t": "leave"})

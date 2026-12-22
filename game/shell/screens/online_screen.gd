@@ -26,7 +26,11 @@ static func create(id: String) -> AppScreen:
 
 
 func _seats() -> bool:
-	return game_id in ["fourinrow", "reversi", "checkers", "checkers_intl", "morris", "fanorona", "dots3", "dots5"]
+	return game_id in ["fourinrow", "reversi", "checkers", "checkers_intl", "morris", "fanorona", "dots3", "dots5", "hnefatafl7", "hnefatafl11"]
+
+
+func _tafl() -> bool:
+	return game_id in ["hnefatafl7", "hnefatafl11"]
 
 
 func _ready() -> void:
@@ -34,7 +38,7 @@ func _ready() -> void:
 	_room_side = str(Store.data["online"]["room_seat" if _seats() else "room_side"])
 	var col := page(true, 64, 40)
 	var title := tr(Games.title(game_id))
-	if game_id in ["dots3", "dots5"]:  # Each board is matched apart, so say which.
+	if game_id in ["dots3", "dots5", "hnefatafl7", "hnefatafl11"]:  # Each board is matched apart, so say which.
 		title += " " + str(Games.info(game_id)["rules_name"])
 	col.add_child(top_bar("Play online" if game_id == "aadupuli" else tr("%s online") % title))
 
@@ -55,6 +59,8 @@ func _ready() -> void:
 	var quick := _card("search", "Find a player", "Play someone online right now.")
 	if Games.is_tiger(game_id):
 		quick.get_meta("body").add_child(_chips([["any", "Any side"], ["tigers", "Tigers"], ["goats", "Goats"]], _search_chips, _set_search_side))
+	elif _tafl():  # The attackers move first.
+		quick.get_meta("body").add_child(_chips([["any", "Either"], ["first", "Attackers"], ["second", "King's side"]], _search_chips, _set_search_side))
 	elif _seats():
 		quick.get_meta("body").add_child(_chips([["any", "Either"], ["first", "Move first"], ["second", "Move second"]], _search_chips, _set_search_side))
 	quick.get_meta("body").add_child(Ui.button("Find a player", _find, true, 108))
@@ -64,6 +70,8 @@ func _ready() -> void:
 	var invite := _card("users", "Invite a friend", "Get a code and send it to a friend.")
 	if Games.is_tiger(game_id):
 		invite.get_meta("body").add_child(_chips([["random", "Random"], ["tigers", "I'm tigers"], ["goats", "I'm goats"]], _room_chips, _set_room_side))
+	elif _tafl():
+		invite.get_meta("body").add_child(_chips([["random", "Random"], ["first", "I attack"], ["second", "I'm the king"]], _room_chips, _set_room_side))
 	elif _seats():
 		invite.get_meta("body").add_child(_chips([["random", "Random"], ["first", "I go first"], ["second", "I go second"]], _room_chips, _set_room_side))
 	invite.get_meta("body").add_child(Ui.button("Create a room", _create, false, 108))

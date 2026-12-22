@@ -2896,6 +2896,18 @@ Hnefatafl is now on the home screen, after Dots and Boxes, with the 11 × 11 boa
 - **Rules cards** are separate for each board: 11 × 11 has the shieldwall and the exit fort; 7 × 7 explains that the king is captured like any other piece except on his throne.
 - **Tests (11, `tests/test_hnefatafl_app.gd`):** the card and page, the board remembered, the pictures being real games, both sides against the computer with undo, the coin toss, pass and play's hints, the repeat warning, the king escaping and the result, a full game recorded by side, every ending's line, and the rules cards and profile. Pictures: `docs/game14/hnefatafl_app_*.png`.
 
+### G14.5 Online (built 2026-12-22)
+
+Hnefatafl plays online on both boards, through the same server as the other games.
+
+- **Each board is its own game on the server,** "hnefatafl7" and "hnefatafl11", so quick match never pairs a 7 × 7 player with an 11 × 11 one. The online page's title says which board.
+- **Sides:** the server's "first" seat is the attackers, who always move first, and "second" the king's side. The online page names them: "Attackers" and "King's side" for finding a player, "I attack" and "I'm the king" for inviting a friend. A rematch swaps the sides, and the result card says so while it waits.
+- **The server checks every move** with the same rules as the app, and ends the game with the rules' reason (escaped, fort, king, ring, blocked, repeat, quiet), or resign, timeout, left or away.
+- **Running out of time:** as in the other games, the first time a move is played for you and you are warned, and the second time the game is lost. The move played for you never repeats a position a third time if any other move is possible, since that would lose for the king's side.
+- **The repeat warning works online too:** the move is held on your phone and only sent once you choose "Move anyway".
+- **On the phone:** the other player's moves slide across and their captures are told ("Ben took a piece."), with the time left on each turn, chat, resign, and the strip for a lost connection. Online results count in the board's record, but not in the wins and losses by side, which are kept against the computer only (as for the tigers and goats).
+- **Tests:** 10 in `tests/test_online_hnefatafl.gd` (rooms on both boards, quick match, moves checked, the move played on a timeout, endings, a room through the screens with resign and rematch, a whole game over the server, the repeat warning, captures and timeouts told, a win on 11 × 11). The reconnect tests now cover both boards too.
+
 ---
 
 ## Change log
@@ -2917,6 +2929,7 @@ Hnefatafl is now on the home screen, after Dots and Boxes, with the 11 × 11 boa
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-22** — Section 41: Hnefatafl online (G14.5): both boards matched apart, attackers as the first seat, sides swapped on a rematch, a timed-out move never a third repeat, the repeat warning held on the phone; 10 tests.
 - **2026-12-22** — Section 41: Hnefatafl in the app (G14.4): card, page with the board and side choices, play screen with the king's way to a corner told, a warning before a third repeat, result, records by board and side; pictures; 11 tests.
 - **2026-12-22** — Section 41: Hnefatafl computer (G14.3): Easy, Medium and Hard for both sides and boards; ladders; 7 × 7 well balanced, the 11 × 11 attackers weak; 6 tests.
 - **2026-12-22** — Section 41: Hnefatafl board (G14.2): the carved board with knotwork on the special squares, crowned king, taps near a dot counting, endings marked; pictures; 11 tests.

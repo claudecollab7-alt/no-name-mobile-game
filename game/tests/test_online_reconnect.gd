@@ -8,7 +8,7 @@ extends GdUnitTestSuite
 
 const K := preload("res://games/checkers/checkers_rules.gd")
 const PORT := 9206
-const TWO_PLAYER := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "morris", "fanorona", "dots3", "dots5"]
+const TWO_PLAYER := ["aadupuli", "baghchal", "kalah", "pallanguzhi", "oware", "fourinrow", "reversi", "checkers", "checkers_intl", "morris", "fanorona", "dots3", "dots5", "hnefatafl7", "hnefatafl11"]
 const RACE := ["ludo", "snakes", "dayakattam"]
 
 var server: NetServer

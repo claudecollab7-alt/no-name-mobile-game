@@ -189,6 +189,8 @@ func _on_message(msg: Dictionary) -> void:
 				app.replace(load("res://shell/screens/fanorona_play_screen.gd").create_online(msg))
 			elif game in ["dots3", "dots5"]:
 				app.replace(load("res://shell/screens/dots_play_screen.gd").create_online(msg))
+			elif game in ["hnefatafl7", "hnefatafl11"]:
+				app.replace(load("res://shell/screens/hnefatafl_play_screen.gd").create_online(msg))
 			else:
 				app.replace(SowingPlayScreen.create_online(msg))
 		"error":
@@ -227,6 +229,9 @@ func _play_computer() -> void:
 		return
 	if game_id in ["dots3", "dots5"]:
 		app.replace(load("res://shell/screens/dots_play_screen.gd").create(game_id, "computer", Store.last("level"), arg != "second"))
+		return
+	if game_id in ["hnefatafl7", "hnefatafl11"]:  # "first" is attacking.
+		app.replace(load("res://shell/screens/hnefatafl_play_screen.gd").create(game_id, "computer", Store.last("level"), arg != "second"))
 		return
 	if not Games.is_tiger(game_id):
 		app.replace(SowingPlayScreen.create(game_id, "computer", Store.last("level")))
