@@ -20,6 +20,7 @@ var _saved_stats := {}
 func before_test() -> void:
 	for id: String in IDS:
 		_saved[id] = (Store.data["games"][id] as Dictionary).duplicate(true)
+		Store.data["games"][id]["tutorial_offered"] = true  # The lessons offer: test_hnefatafl_tutorial.gd
 	_saved_last = (Store.data["last"] as Dictionary).duplicate(true)
 	_saved_stats = (Store.data["stats"] as Dictionary).duplicate(true)
 	app = auto_free(load("res://main.tscn").instantiate())
@@ -129,9 +130,9 @@ func test_the_home_card_opens_the_page_with_the_board_and_side_choices() -> void
 	assert_str(page.get_script().resource_path).ends_with("hnefatafl_game_page.gd")
 	assert_str(page.game_id).is_equal("hnefatafl7")
 	var texts := _texts(page)
-	for t in ["7 × 7", "11 × 11", "Against the computer", "Pass and play", "Play online", "Attackers", "King's side", "Coin toss"]:
+	for t in ["7 × 7", "11 × 11", "Against the computer", "Pass and play", "Play online", "Learn to play", "Attackers", "King's side", "Coin toss"]:
 		assert_bool(texts.has(t)).override_failure_message(t).is_true()
-	for t in ["Learn to play", "Puzzles"]:  # Not built yet.
+	for t in ["Puzzles"]:  # Not built yet.
 		assert_bool(texts.has(t)).override_failure_message(t).is_false()
 	assert_bool(page._about.text.contains("Brandubh")).is_true()
 	page._set_board("hnefatafl11")
@@ -339,7 +340,7 @@ func test_the_rules_cards_and_the_profile() -> void:
 	assert_bool(texts.has("How to play Hnefatafl")).is_true()
 	for t in ["Two sides", "Capture", "Special squares", "Shieldwall", "Exit fort", "Ring"]:
 		assert_bool(texts.has(t)).override_failure_message(t).is_true()
-	assert_bool(_buttons(app).has("Try the tutorial")).is_false()
+	assert_bool(_buttons(app).has("Try the tutorial")).is_true()
 	Modal.close_top(app)
 	await _frames(1)
 	Games.how_to_play(app, "hnefatafl7")

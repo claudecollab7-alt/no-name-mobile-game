@@ -2908,6 +2908,26 @@ Hnefatafl plays online on both boards, through the same server as the other game
 - **On the phone:** the other player's moves slide across and their captures are told ("Ben took a piece."), with the time left on each turn, chat, resign, and the strip for a lost connection. Online results count in the board's record, but not in the wins and losses by side, which are kept against the computer only (as for the tigers and goats).
 - **Tests:** 10 in `tests/test_online_hnefatafl.gd` (rooms on both boards, quick match, moves checked, the move played on a timeout, endings, a room through the screens with resign and rematch, a whole game over the server, the repeat warning, captures and timeouts told, a win on 11 × 11). The reconnect tests now cover both boards too.
 
+### G14.6 Lessons (built 2026-12-22)
+
+"Learn to play" on the game page, and "Try the tutorial" on the rules card, open lessons on the board chosen. Lesson data is in `games/hnefatafl/tutorial/hnefatafl_tutorial.gd`, and `shell/screens/hnefatafl_tutorial_screen.gd` runs it.
+
+- **Five lessons on both boards:** sliding like a rook (from the starting position), capturing a defender, capturing against a corner (with the throne explained), the king's escape, and capturing the king. Each board's version follows its own rule: two attackers on 7 × 7, four sides on 11 × 11.
+- **Two more on 11 × 11:** the shieldwall, where two defenders on the edge are taken at once, and the exit fort, where you close the last gap in the wall round the king.
+- **Lessons for both sides:** some are played as the attackers and some as the king's side. The card shows a piece in the colour you play.
+- **The escape lesson teaches the fork:** the king slides to an edge square with both corners open, the attackers block one (played for them after a moment, with "Now the attackers answer…"), and the king escapes through the other.
+- **As in the other games,** each lesson accepts only the moves that teach it, and says what happened once the pieces settle. The last lesson leads into a first game against Easy on the king's side.
+- **The lessons count for both boards,** so the first-play offer comes once, and finishing either board's lessons marks both done.
+- **Tests (7, `tests/test_hnefatafl_tutorial.gd`):**
+  - Every lesson is a live position for its side.
+  - Each lesson's moves do what the lesson says: the capture, the corner, the escape through a true fork, the king taken, two taken by the shieldwall, and a fort that wasn't one before.
+  - The lessons play through by tapping on both boards and lead into a game.
+  - The other side's answer comes before the next step.
+  - Moves that don't teach the lesson are refused.
+  - The first-play offer comes once for both boards.
+  - The rules card opens the lessons for its board.
+- **Pictures:** `docs/game14/hnefatafl_lesson*.png`.
+
 ---
 
 ## Change log
@@ -2929,6 +2949,7 @@ Hnefatafl plays online on both boards, through the same server as the other game
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-22** — Section 41: Hnefatafl lessons (G14.6): five on both boards and two more on 11 × 11 (shieldwall, exit fort), for either side, the escape lesson teaching the fork with the attackers' answer played for them; pictures; 7 tests.
 - **2026-12-22** — Section 41: Hnefatafl online (G14.5): both boards matched apart, attackers as the first seat, sides swapped on a rematch, a timed-out move never a third repeat, the repeat warning held on the phone; 10 tests.
 - **2026-12-22** — Section 41: Hnefatafl in the app (G14.4): card, page with the board and side choices, play screen with the king's way to a corner told, a warning before a third repeat, result, records by board and side; pictures; 11 tests.
 - **2026-12-22** — Section 41: Hnefatafl computer (G14.3): Easy, Medium and Hard for both sides and boards; ladders; 7 × 7 well balanced, the 11 × 11 attackers weak; 6 tests.
