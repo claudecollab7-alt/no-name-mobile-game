@@ -3039,6 +3039,21 @@ The rules are in `games/pachisi/pachisi_rules.gd`, on Dayakattam's pattern: no s
   About 10% of throws can't be used. In Partners each team won about half the games. That is shorter than Ludo Classic for four (about 25 minutes), so **no Quick option is needed**; the rules still take fewer pieces, for lessons and tests.
 - **Tests (15, `tests/test_pachisi_rules.gd`):** a new game in both modes, the shells and their odds, the route (84 steps, one square or one corner at a time, every colour round the same loop the same way), the 12 castles and the 25-step ones, the first throw and graces, a lost throw and a grace throwing again, a grace taking a piece home from one short, capturing a pile and throwing again (partners share squares, alone they don't), castles safe and closed to rivals, passing, turn order, partners winning together with a finished player skipped, places alone, saving, and random games that end.
 
+### G15.2 Board (built 2026-12-23)
+
+The board is `games/pachisi/board/pachisi_board_view.gd`, with the same API as the Ludo and Dayakattam boards so the screens can follow theirs.
+
+- **The cloth cross** on the meadow: a maroon hem, linen squares stitched in gold, each colour's middle column tinted in its colour (faintly for an empty seat). An arrow on your first square shows where your pieces set off, and one just past the end of your column shows the way round. The twelve castles carry an embroidered cross in a ring of stitches. The Charkoni is maroon with a gold rosette. The board turns so your arm is at the bottom.
+- **Pieces** are beehive-shaped pawns. Red, yellow, green and black (black has grey lights so it reads on the cloth). Pieces sharing a square sit together, as in Ludo.
+- **Waiting pieces sit in the Charkoni**, a short row on the side of their own arm. Any of them can be tapped: they all stand for the one piece the rules bring out.
+- **Pads fill the four corners** of the cross, each to the left of its arm (yours bottom left). A pad shows the player's name, the team's sign in Partners (a sun for red and green, a moon for yellow and black, so teams read without colour), the six cowries on the pad of the player to move with the throw in a badge, and the pieces that are home. A finished player gets a medal; in Partners both winners get "Won".
+- **The cowries:** mouth up shows the toothed slit, mouth down the speckled back. Tapping your pad throws; the shells tumble, then settle into the throw (none up for 25, one for 10, otherwise as many as the throw).
+- **Moving:** pieces that can move glow, with a dot where each would land; tap the piece or its dot. A piece hops square by square, and a long throw's hops speed up so no move takes more than 1.8 seconds. Captured pieces slide back to the Charkoni, and pass_move() declines a throw.
+- **Unlike Ludo and Dayakattam,** whose pads sit above and below the board, the pads sit in the corners the cross leaves empty, so the board fills the width of a phone.
+- **Colours checked:** red, yellow, green and black all read on the linen and on the maroon Charkoni, where waiting pieces sit on small linen spots. The pads' sun and moon mark the teams without colour.
+- **Pictures:** `docs/game15/pachisi_start.png`, `pachisi_move.png`, `pachisi_throw.png`, `pachisi_capture.png` (from `tools/shot_pachisi.tscn`).
+- **Tests (11, `tests/test_pachisi_board.gd`):** turning, the shells for every throw, tapping your pad, the first throw out of the Charkoni, a lost throw and a grace, a long throw's hops, a grace taking a piece home onto its pad, a capture sliding a pile back, passing, tapping a landing dot, where waiting pieces and pads sit, and the preview.
+
 ---
 
 ## Change log
@@ -3060,6 +3075,7 @@ The rules are in `games/pachisi/pachisi_rules.gd`, on Dayakattam's pattern: no s
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-23** — Section 42: Pachisi board (G15.2): the cloth cross, waiting pieces in the Charkoni, pads in the corners with team signs, tumbling cowries; 11 tests.
 - **2026-12-22** — Section 42: Pachisi rules (G15.1): both modes; a grace takes a piece home from one step short (no throw is 1); turns pass to the right; games measured at about 17 minutes for Partners, so no Quick option; 15 tests.
 - **2026-12-22** — Added section 42: Game 15 is Pachisi (D120–D124): Partners or Alone chosen on the page, six cowries, first piece free and then graces, own pieces only; G15.1 to G15.7 planned.
 - **2026-12-22** — Section 41: Hnefatafl puzzles (G14.7): 42 on 7 × 7 and 30 on 11 × 11, escapes and captures within one to three moves, each with one proven first move; Hnefatafl complete; 13 tests.
