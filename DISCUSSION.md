@@ -3054,6 +3054,31 @@ The board is `games/pachisi/board/pachisi_board_view.gd`, with the same API as t
 - **Pictures:** `docs/game15/pachisi_start.png`, `pachisi_move.png`, `pachisi_throw.png`, `pachisi_capture.png` (from `tools/shot_pachisi.tscn`).
 - **Tests (11, `tests/test_pachisi_board.gd`):** turning, the shells for every throw, tapping your pad, the first throw out of the Charkoni, a lost throw and a grace, a long throw's hops, a grace taking a piece home onto its pad, a capture sliding a pile back, passing, tapping a landing dot, where waiting pieces and pads sit, and the preview.
 
+### G15.3 Computer (built 2026-12-23)
+
+The computer is `games/pachisi/ai/pachisi_opponent.gd`, adapted from Dayakattam's and weighing the real shell odds.
+
+- **Easy** plays like a beginner: it takes a capture, brings a piece out or takes one home when it sees one, otherwise moves any piece, and 30% of the time just moves any piece. It never passes.
+- **Medium** scores the position after each move, and after passing: how far each piece has come, coming out, being back in its own column where no rival can reach it, home, castles, and the chance of being captured before its next turn. The rivals' pieces count against it, and an extra throw counts. A quarter of the time it slips and moves any piece.
+- **Hard** also looks a throw ahead: every throw the next player might make, weighted by the shell odds, and their best answer to it (or its own extra throw).
+- **Team play:** in Partners the partner's pieces count as its own and both rivals count against it. So it won't leave its partner's pieces open to no purpose, values capturing the pieces that threaten them, and a team win counts for both.
+- **Passing:** Medium and Hard pass when every move is worse, mostly to wait on a castle rather than step in front of rivals. Declining costs a little, so it passes only for a reason. A Hard that never passed won only 44% against the normal Hard (98 games), so passing stays.
+- **The danger guess** follows each rival's own route: a throw, or a grace and then the next throw. A piece still in the Charkoni needs a grace to come out first. Partners are no danger, and castles and a piece's own column are safe.
+- **Tuning** (`tools/pachisi_ladder.gd`, Medium against Medium with one setting changed):
+  - The castle bonus came down from 5 to 1.5. At 5, Hard waited on a castle even with no rival near, passing 35 to 50 times a game. At 1.5 it is as strong or slightly stronger in every mode and passes 8 to 15 times; at 0 it was weaker in Partners (38%).
+  - Counting the team's slower player extra made no difference (45 to 57% over 360 games), so it is left out.
+  - Weighing risk more was noise across modes.
+- **Ladder** (final weights; Alone with 4, one seat against three of the other level, so 25% is even):
+
+| Pairing | Alone, 2 | Alone, 4 | Partners |
+|---|---|---|---|
+| Easy vs random moves | 69% | 40% | 60% |
+| Medium vs Easy | 84% | 70% | 94% |
+| Hard vs Medium | 76% | 56% | 85% |
+
+- **Speed:** Hard takes about 30 to 90 milliseconds a move here.
+- **Tests (7, `tests/test_pachisi_opponent.gd`):** a legal piece or pass at every level in both modes, a free capture taken, Easy usually but not always capturing, staying on a castle with rivals close behind but moving on when none are near, the partner's pieces counting as its own, the danger guess, and Hard's speed.
+
 ---
 
 ## Change log
@@ -3075,6 +3100,7 @@ The board is `games/pachisi/board/pachisi_board_view.gd`, with the same API as t
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-23** — Section 42: Pachisi computer (G15.3): three levels in both modes, team play in Partners, passing to wait on castles, the castle bonus tuned down; 7 tests.
 - **2026-12-23** — Section 42: Pachisi board (G15.2): the cloth cross, waiting pieces in the Charkoni, pads in the corners with team signs, tumbling cowries; 11 tests.
 - **2026-12-22** — Section 42: Pachisi rules (G15.1): both modes; a grace takes a piece home from one step short (no throw is 1); turns pass to the right; games measured at about 17 minutes for Partners, so no Quick option; 15 tests.
 - **2026-12-22** — Added section 42: Game 15 is Pachisi (D120–D124): Partners or Alone chosen on the page, six cowries, first piece free and then graces, own pieces only; G15.1 to G15.7 planned.
