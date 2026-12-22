@@ -22,6 +22,7 @@ func defaults() -> Dictionary:
 		"profile": {"name": "", "avatar": "goat", "colour": 1, "since": "%04d-%02d" % [now["year"], now["month"]]},
 		"settings": {"sound": true, "vibration": true, "hints": true, "reduce_motion": false, "theme": "meadow"},
 		"last": {"mode": "computer", "level": "medium", "side": "goats", "seat": "first", "checkers": "checkers", "dots": "dots3",
+			"hnefatafl": "hnefatafl7", "tafl_side": "kings",
 			"ludo_seats": "you,empty,computer,empty", "ludo_length": "classic",
 			"snakes_seats": "you,empty,computer,empty", "snakes_board": "classic",
 			"dayakattam_seats": "you,empty,computer,empty"},
@@ -60,6 +61,13 @@ func defaults() -> Dictionary:
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			"dots5": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
 				"first_wins": 0, "first_losses": 0, "second_wins": 0, "second_losses": 0,
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
+			# Hnefatafl keeps each board apart (D118), with wins and losses by side.
+			"hnefatafl11": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
+				"attack_wins": 0, "attack_losses": 0, "defend_wins": 0, "defend_losses": 0,
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
+			"hnefatafl7": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
+				"attack_wins": 0, "attack_losses": 0, "defend_wins": 0, "defend_losses": 0,
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			# Checkers keeps each rule set apart (D80): "checkers" is English, "checkers_intl" International.
 			"checkers": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0,
@@ -244,6 +252,15 @@ func record_tiger_game(game: String, mode: String, side: String, level: String, 
 func record_seat_game(game: String, mode: String, moved_first: bool, level: String, outcome: String) -> void:
 	if mode == "computer" and outcome != "draw":
 		var key := ("first_" if moved_first else "second_") + ("wins" if outcome == "win" else "losses")
+		data["games"][game][key] += 1
+	record_result(game, mode, level, outcome)
+
+
+## Hnefatafl: the overall record plus wins and losses attacking and defending (vs the
+## computer). outcome: "win", "loss" or "draw".
+func record_tafl_game(game: String, mode: String, attacking: bool, level: String, outcome: String) -> void:
+	if mode == "computer" and outcome != "draw":
+		var key := ("attack_" if attacking else "defend_") + ("wins" if outcome == "win" else "losses")
 		data["games"][game][key] += 1
 	record_result(game, mode, level, outcome)
 

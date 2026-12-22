@@ -57,7 +57,11 @@ var show_hints := true
 var reduce_motion := false
 var only_moves := PackedInt32Array()  ## When set, only these moves may be played (lessons).
 var focus_points := PackedInt32Array()  ## Squares ringed in orange (lessons, puzzles).
+## Asked before a tapped move is played; returning false holds it (the piece stays picked)
+## so the screen can ask first and then call commit(). Used for the repeat warning.
+var check_move := Callable()
 var busy := false  ## A move is playing out.
+var last_taken := 0  ## How many pieces the last move played here took (0 after set_state).
 var compact := false  ## Small previews: just the board, no grass around it.
 var cell := 80.0  ## Width of one square in pixels; everything is sized from it.
 var frame := Rect2()  ## The whole board, border included.
@@ -89,6 +93,7 @@ func set_state(s: H.State) -> void:
 		if _area != Vector2.ZERO:
 			layout(_area)
 	busy = false
+	last_taken = 0
 	_picked = -1
 	_anim_from = -1
 	_moves = H.legal_moves(s)
@@ -227,10 +232,9 @@ func _tap(c: int) -> void:
 			return
 		if targets().has(c):
 			var m := H.encode(size, _picked, c)
-			_picked = -1
-			before_move.emit(state)
-			_play(m)
-			human_moved.emit(m)
+			if check_move.is_valid() and not bool(check_move.call(m)):
+				return
+			commit(m)
 			return
 	if movable().has(c):
 		_picked = c
@@ -238,6 +242,16 @@ func _tap(c: int) -> void:
 		queue_redraw()
 		return
 	played.emit("nope")
+
+
+## Plays a move the player chose (after the screen has asked about it, if it held it).
+func commit(m: int) -> void:
+	if busy or not H.is_legal(state, m):
+		return
+	_picked = -1
+	before_move.emit(state)
+	_play(m)
+	human_moved.emit(m)
 
 
 # ---------- Animation ----------
@@ -253,6 +267,7 @@ func _play(m: int) -> void:
 	for c in state.board.size():
 		if before[c] != H.EMPTY and state.board[c] == H.EMPTY and c != _anim_from:
 			_anim_taken.append([c, before[c]])
+	last_taken = _anim_taken.size()
 	var speed := 0.5 if reduce_motion else 1.0
 	var steps := square_pos(_anim_from).distance_to(square_pos(_anim_to)) / cell
 	_anim_slide = SLIDE_LEN * sqrt(maxf(1.0, steps)) * speed

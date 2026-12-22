@@ -112,6 +112,18 @@ func on_show() -> void:
 	dots.add_child(dv)
 	_col.add_child(dots)
 
+	var tafl := Ui.card(Ui.PANEL, Ui.LINE, 28)
+	var tv := Ui.vbox(14)
+	tv.add_child(Ui.heading("Hnefatafl", 36))
+	for id: String in ["hnefatafl7", "hnefatafl11"]:
+		var name := str(Games.info(id)["rules_name"])
+		tv.add_child(_line(tr("%s attacking") % name, "%d – %d" % [Store.game_stat(id, "attack_wins"), Store.game_stat(id, "attack_losses")]))
+		tv.add_child(_line(tr("%s king's side") % name, "%d – %d" % [Store.game_stat(id, "defend_wins"), Store.game_stat(id, "defend_losses")]))
+		if Store.game_stat(id, "draws") > 0:
+			tv.add_child(_line(tr("%s drawn") % name, str(Store.game_stat(id, "draws"))))
+	tafl.add_child(tv)
+	_col.add_child(tafl)
+
 	var ludo := Ui.card(Ui.PANEL, Ui.LINE, 28)
 	var lv := Ui.vbox(14)
 	lv.add_child(Ui.heading("Ludo", 36))

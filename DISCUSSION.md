@@ -2882,6 +2882,20 @@ The old rules were never fully written down, so every modern version is a recons
 - **Many 11 × 11 games between computers end in the 50-move draw** (no capture for 50 moves each), especially at shallow depth. Copenhagen itself has no such rule; whether to keep ours is worth deciding once people play.
 - **Tests (6, `tests/test_hnefatafl_opponent.gd`):** its moves and captures agree with the rules and are undone exactly; it takes a win (escape, taking the king, a ring); the attackers block an open line; the king finds a fork; the king's side avoids a third repeat; every level answers legally and in time on both boards, for both sides, and with a browser's time cap.
 
+### G14.4 In the app (built 2026-12-22)
+
+Hnefatafl is now on the home screen, after Dots and Boxes, with the 11 × 11 board as its picture and "Viking chess: help the king escape" under the name.
+
+- **The game page** (`shell/screens/hnefatafl_game_page.gd`) has the board chips 7 × 7 and 11 × 11 (D118). Someone new starts on 7 × 7; after that the page opens on the board last played. The text under the board changes with it: "known as Brandubh" for 7 × 7 and "with the Copenhagen rules" for 11 × 11.
+- **Choosing a side:** against the computer you play as Attackers, King's side or Coin toss, as with the tigers and goats. In pass and play Player 1 attacks, since the attackers move first. Online, lessons and puzzles are left off the page until they are built (G14.5 to G14.7).
+- **The play screen** (`hnefatafl_play_screen.gd`) shows each side's panel with the pieces left (the king's side counts the king), the board, and a hint line. The hint says what each side is after, what the other side just took, and when the king has an open line to a corner: "The king has a clear way to a corner!" to his side, "Block his way!" to the attackers. The computer thinks on its own thread, as in the other games.
+- **The repeat warning:** before a move by the king's side that could let a position come up a third time (which loses), the app asks "Repeat the position?", with "Choose again" as the main button. The piece stays picked up while it asks. The attackers are never asked, since the repeat doesn't cost them.
+- **Undo** against the computer takes back your last move and its reply.
+- **The result** says who won and why in one line, one for each ending: escaped, fort, king captured, ring, no move, third repeat, 50 moves with nothing captured. Against the computer you can play again on the same side or switch ("Play the king" or "Attack").
+- **Records** are kept for each board, with wins and losses attacking and on the king's side. The profile has a Hnefatafl card with both boards and both sides.
+- **Rules cards** are separate for each board: 11 × 11 has the shieldwall and the exit fort; 7 × 7 explains that the king is captured like any other piece except on his throne.
+- **Tests (11, `tests/test_hnefatafl_app.gd`):** the card and page, the board remembered, the pictures being real games, both sides against the computer with undo, the coin toss, pass and play's hints, the repeat warning, the king escaping and the result, a full game recorded by side, every ending's line, and the rules cards and profile. Pictures: `docs/game14/hnefatafl_app_*.png`.
+
 ---
 
 ## Change log
@@ -2903,6 +2917,7 @@ The old rules were never fully written down, so every modern version is a recons
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-22** — Section 41: Hnefatafl in the app (G14.4): card, page with the board and side choices, play screen with the king's way to a corner told, a warning before a third repeat, result, records by board and side; pictures; 11 tests.
 - **2026-12-22** — Section 41: Hnefatafl computer (G14.3): Easy, Medium and Hard for both sides and boards; ladders; 7 × 7 well balanced, the 11 × 11 attackers weak; 6 tests.
 - **2026-12-22** — Section 41: Hnefatafl board (G14.2): the carved board with knotwork on the special squares, crowned king, taps near a dot counting, endings marked; pictures; 11 tests.
 - **2026-12-21** — Section 41: Hnefatafl rules built for both boards (G14.1), with how rings and forts are judged; 24 tests, and captures checked against a second version.
