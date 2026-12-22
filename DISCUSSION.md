@@ -2978,6 +2978,7 @@ There is no single rulebook: sources agree on the board, the route and the shell
 - **Coming out (D123):** each player's first piece comes out with their first throw. After that, a grace can bring a piece out instead of moving one.
 - **Moving:** one throw moves one piece. A throw can't be split.
 - **Capturing:** landing on a square with rival pieces, off a castle, sends them all back to the Charkoni, and earns another throw. Your own pieces, and your partner's, may share a square.
+- **Home:** the exact throw. No throw is 1, so a piece one step short goes home with any grace.
 - **Partners (D121, D124):** in a Partners game, red and green play against yellow and black, partners sitting opposite. You move only your own pieces. A team wins when all eight of its pieces are home. A player whose pieces are all home stops throwing, and the partner plays on.
 - **Alone (D121):** 2 to 4 players, each for themselves, as in Ludo; the others play on for the places.
 
@@ -2993,13 +2994,14 @@ There is no single rulebook: sources agree on the board, the route and the shell
 
 **Settled in the plan, open to change** (tested by simulation in G15.1):
 
-- **The first throw:** your first piece comes out onto its first square and the throw moves it on from there, so the opening throw is never wasted;
+- **The first throw:** it counts the step out of the Charkoni, so the opening throw is never wasted;
 - **a grace:** you choose either to move a piece by it or to bring a new piece out onto its first square; either way you throw again. No limit on throwing again;
 - **passing:** both sources let a player decline to move, for example to wait on a castle for the exact throw home. The app offers **Pass** only when a move is possible but you'd rather not; a throw no piece can use passes by itself;
 - **captures:** all rival pieces on the square are taken (Wikipedia's rule; the other source needs at least as many pieces to take a pile);
 - **no blockades:** pieces of one side never stop others passing;
 - **colours:** the traditional red and green against yellow and black, checked for clarity on the board in G15.2. Partners are also marked by their pads, so teams read without colour;
-- **game length:** four pieces each over 84 steps makes a long game (the sources say 30 to 60 minutes). G15.1 measures it; if it is too long, a Quick option like Ludo's (two pieces each, D87) is decided then;
+- **game length:** measured in G15.1 at about 17 minutes for Partners and 7 for two players alone, so there is no Quick option;
+- **turns pass to the right,** anticlockwise, as the source says;
 - **seats:** as in Ludo (You, Player, Computer, Empty). In Partners all four seats play, so an empty one is filled by a computer;
 - **the look:** an embroidered cloth cross on the meadow, with cowrie shells tumbling onto the cloth and the throw shown beside them;
 - **the computer:** Easy, Medium and Hard adapted from Ludo's and Dayakattam's, weighing the real shell odds. In Partners it plays for the team: it won't land where it leaves its partner's pieces open to no purpose, and it values capturing pieces that threaten its partner;
@@ -3014,6 +3016,28 @@ There is no single rulebook: sources agree on the board, the route and the shell
 - **G15.4 In the app:** home card, page with the Partners / Alone chip and seats, play screen, result (team or places), records and profile, rules card.
 - **G15.5 Online** on the race-game rooms, both modes, matched apart; partners online.
 - **G15.6 Lessons**, **G15.7 Puzzles**, as for the other race games.
+
+### G15.1 Rules (built 2026-12-22)
+
+The rules are in `games/pachisi/pachisi_rules.gd`, on Dayakattam's pattern: no shells inside, so the screen or the server throws and passes the value in (`shells_value(up)` turns the shells mouth up into a throw). Partners and Alone are one flag on the game.
+
+- **The board** is a 19 by 19 grid: each arm three columns of eight, the Charkoni the 3 by 3 middle. Each colour's route is red's turned round the board. Red sits at the bottom, yellow on the left, green at the top, black on the right, so partners face each other.
+- **The route** is 84 steps, the step out of the Charkoni included: 7 squares down your middle column, its end, the 68-square loop, the end again, 7 squares back up, home. From one arm to the next the loop cuts across the corner of the Charkoni. The two castle kinds check out against the sources: the ends of the middle columns are exactly 25 steps from the Charkoni going out and coming back.
+- **Settled while building:**
+  - **A grace takes a piece home from one step short.** No throw of six cowries is 1, so a piece on the last square could never finish. One source gives this rule: when a 1 is needed, any grace does. The first simulation found the problem: 99% of throws had no move.
+  - **The first throw counts the step out of the Charkoni,** so a first throw of 3 puts the piece on the third square. A grace that brings a piece out puts it on the first square.
+  - **Turns pass to the right,** anticlockwise, the way the pieces go (red, black, green, yellow), as the source says. Ludo and Dayakattam go the other way; the play screen will make whose turn it is plain.
+  - **The pieces waiting in the Charkoni count as one choice,** since they all go to the same square.
+- **Game length** (`tools/pachisi_sim.gd`, 200 games each, fair shells, simple players that capture when they can, bring a piece out on a grace while fewer than two are out, and keep away from rivals close behind):
+
+| Game | Throws (mean) | About | Captures a game |
+|---|---|---|---|
+| Partners, 4 pieces each | 425 | 17 minutes | 4.3 |
+| Alone, 2 players | 184 | 7 minutes | 0.8 |
+| Alone, 4 players | 476 | 19 minutes | 7.8 |
+
+  About 10% of throws can't be used. In Partners each team won about half the games. That is shorter than Ludo Classic for four (about 25 minutes), so **no Quick option is needed**; the rules still take fewer pieces, for lessons and tests.
+- **Tests (15, `tests/test_pachisi_rules.gd`):** a new game in both modes, the shells and their odds, the route (84 steps, one square or one corner at a time, every colour round the same loop the same way), the 12 castles and the 25-step ones, the first throw and graces, a lost throw and a grace throwing again, a grace taking a piece home from one short, capturing a pile and throwing again (partners share squares, alone they don't), castles safe and closed to rivals, passing, turn order, partners winning together with a finished player skipped, places alone, saving, and random games that end.
 
 ---
 
@@ -3036,6 +3060,7 @@ There is no single rulebook: sources agree on the board, the route and the shell
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-22** — Section 42: Pachisi rules (G15.1): both modes; a grace takes a piece home from one step short (no throw is 1); turns pass to the right; games measured at about 17 minutes for Partners, so no Quick option; 15 tests.
 - **2026-12-22** — Added section 42: Game 15 is Pachisi (D120–D124): Partners or Alone chosen on the page, six cowries, first piece free and then graces, own pieces only; G15.1 to G15.7 planned.
 - **2026-12-22** — Section 41: Hnefatafl puzzles (G14.7): 42 on 7 × 7 and 30 on 11 × 11, escapes and captures within one to three moves, each with one proven first move; Hnefatafl complete; 13 tests.
 - **2026-12-22** — Section 41: Hnefatafl lessons (G14.6): five on both boards and two more on 11 × 11 (shieldwall, exit fort), for either side, the escape lesson teaching the fork with the attackers' answer played for them; pictures; 7 tests.

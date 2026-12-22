@@ -633,7 +633,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 ### Game 15 — Pachisi
 
 - [x] G15.0 Rules decided (2026-12-22: DISCUSSION.md section 42, D120–D124)
-- [ ] G15.1 Rules for Partners and Alone, with a simulation for game length
+- [x] G15.1 Rules (2026-12-22: `games/pachisi/pachisi_rules.gd` for Partners and Alone; the 84-step route on a 19 by 19 grid, 12 castles, six cowries, the first piece out on the first throw, graces, captures, passing, a grace taking a piece home from one step short; `tools/pachisi_sim.gd`: Partners about 425 throws (17 minutes), two alone 184 (7 minutes), so no Quick option; 15 tests)
 - [ ] G15.2 Board: the cloth cross, cowrie shells, pads that show teams
 - [ ] G15.3 Computer: three levels in both modes, team play in Partners
 - [ ] G15.4 In the app: card, page with Partners / Alone and seats, play, result, records
@@ -664,6 +664,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-22 | Game 15 rules | Pachisi rules for Partners and Alone on a 19 by 19 grid: the 84-step route (down your column, round the 68-square loop, back up), 12 castles, six cowries, the first piece out on the first throw, graces, captures of a whole pile, passing, turns to the right. The first simulation stuck at 99% unused throws: no cowrie throw is 1, so a piece one short could never finish; a grace now takes it home, as one source says. Games then about 17 minutes for Partners and 7 for two alone, so no Quick option; 15 tests, full suite 842 passing | G15.2 board next |
 | 2026-12-22 | Game 15 planned | Pachisi chosen (D120), the last launch game: Partners or Alone chosen on the page (D121), six cowrie shells with graces on 6, 10 and 25 (D122), the first piece free and then graces (D123), own pieces only (D124); the board, route, castles and captures from the sources, the rest to be tested by simulation; G15.1 to G15.7 planned | G15.1 rules next |
 | 2026-12-22 | Game 14 puzzles (Game 14 complete) | 42 Hnefatafl puzzles on 7 × 7 and 30 on 11 × 11, each with exactly one proven first move and no quicker win: get the king out within one, two or three moves, capture him within one or two. The proof only tries moves that could win at once (a ring needs a square that cuts the open ground in two), which made it fast enough for phones; capture positions are rare in play, so the generator also moves an attacker or two in close; puzzles where a piece already sits between two enemies are left out. Pictures; 13 tests, full suite 827 passing; 16 of the 17 launch games built | Game 15: Pachisi, to discuss and plan |
 | 2026-12-22 | Game 14 lessons | Five Hnefatafl lessons on each board and two more on 11 × 11, some as the attackers and some as the king's side; the escape teaches the fork, with the attackers' block played for them; the fort lesson's gap had to move, since the first position was already a fort; 7 tests, full suite 814 passing | G14.7 puzzles next |
