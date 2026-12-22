@@ -5,7 +5,7 @@ extends AppScreen
 ## and afterwards the page opens on the board last played. The sides aren't equal, so
 ## against the computer you choose a side, as with the tigers and goats: Attackers, King's
 ## side or Coin toss. In pass and play Player 1 attacks (the attackers move first).
-## Online, lessons and puzzles appear once they are built.
+## Below come the lessons and the puzzles, each board's own puzzle list.
 
 const H := preload("res://games/hnefatafl/hnefatafl_rules.gd")
 const PlayScreen := preload("res://shell/screens/hnefatafl_play_screen.gd")

@@ -368,6 +368,10 @@ static func puzzles(id: String) -> Array:
 		return DotsPuzzleData.THREE
 	if id == "dots5":
 		return DotsPuzzleData.FIVE
+	if id == "hnefatafl7":
+		return HnefataflPuzzleData.SEVEN
+	if id == "hnefatafl11":
+		return HnefataflPuzzleData.ELEVEN
 	return SowingPuzzleData.PUZZLES.get(id, [])
 
 

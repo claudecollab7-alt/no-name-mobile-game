@@ -2887,7 +2887,7 @@ The old rules were never fully written down, so every modern version is a recons
 Hnefatafl is now on the home screen, after Dots and Boxes, with the 11 × 11 board as its picture and "Viking chess: help the king escape" under the name.
 
 - **The game page** (`shell/screens/hnefatafl_game_page.gd`) has the board chips 7 × 7 and 11 × 11 (D118). Someone new starts on 7 × 7; after that the page opens on the board last played. The text under the board changes with it: "known as Brandubh" for 7 × 7 and "with the Copenhagen rules" for 11 × 11.
-- **Choosing a side:** against the computer you play as Attackers, King's side or Coin toss, as with the tigers and goats. In pass and play Player 1 attacks, since the attackers move first. Online, lessons and puzzles are left off the page until they are built (G14.5 to G14.7).
+- **Choosing a side:** against the computer you play as Attackers, King's side or Coin toss, as with the tigers and goats. In pass and play Player 1 attacks, since the attackers move first. Online, lessons and puzzles were added in G14.5 to G14.7.
 - **The play screen** (`hnefatafl_play_screen.gd`) shows each side's panel with the pieces left (the king's side counts the king), the board, and a hint line. The hint says what each side is after, what the other side just took, and when the king has an open line to a corner: "The king has a clear way to a corner!" to his side, "Block his way!" to the attackers. The computer thinks on its own thread, as in the other games.
 - **The repeat warning:** before a move by the king's side that could let a position come up a third time (which loses), the app asks "Repeat the position?", with "Choose again" as the main button. The piece stays picked up while it asks. The attackers are never asked, since the repeat doesn't cost them.
 - **Undo** against the computer takes back your last move and its reply.
@@ -2928,6 +2928,39 @@ Hnefatafl plays online on both boards, through the same server as the other game
   - The rules card opens the lessons for its board.
 - **Pictures:** `docs/game14/hnefatafl_lesson*.png`.
 
+### G14.7 Puzzles (built 2026-12-22)
+
+Each board has its own puzzle list on the game page, easiest first: **42 on 7 × 7** and **30 on 11 × 11**. You play the side to move: "Get the king out" for the king's side, "Capture the king" for the attackers, within one, two or three of your moves, whatever the other side does.
+
+- **Every puzzle is proven:** exactly one first move wins, and nothing wins sooner. `games/hnefatafl/puzzles/hnefatafl_puzzles.gd` searches every reply, and counts every way the rules give a win: the corner, an exit fort or no move left for the attackers; the king taken, a ring or no move left for the king's side.
+- **The kinds:**
+
+  | | 7 × 7 | 11 × 11 |
+  |---|---|---|
+  | Get the king out in one (Gentle) | 6 | 8 |
+  | Capture the king in one (Gentle) | 8 | 8 |
+  | Get the king out within two (Easy) | 10 | 14 |
+  | Capture the king within two (Medium) | 10 | — |
+  | Get the king out within three (Tricky) | 8 | — |
+
+- **Why 11 × 11 stops at two moves:** proving three moves there takes minutes, and a phone has to judge your second move and pick its reply in a second or two. Captures within two hardly ever come up on 11 × 11, where the king needs four attackers round him, and captures within three hardly ever come up on either board.
+- **Where they come from:** `tools/make_hnefatafl_puzzles.gd` plays computer games with one side playing loosely, so the other gets chances, and tests each position. Positions where the king is pressed are rare in play, so for captures it also tries the same board with one or two attackers moved in close to the king. Puzzles where a piece already sits between two enemies are left out: that is legal (only a move captures), but it reads as a mistake.
+- **Making the proofs quick:** the search plays moves on the computer opponent's fast board. To see whether the side to move wins at once, it only tries moves that could: for a ring, the square must cut the open ground in two (checked on its eight neighbours); for leaving the other side no move, the square must be near every piece of theirs that can still move. All the proofs together take about two seconds.
+- **The puzzle screen** (`shell/screens/hnefatafl_puzzle_screen.gd`) works like the other games' puzzles. A wrong move is explained ("the king isn't out yet", "that doesn't take the king", or "they can hold out") and costs a try. The computer answers with the reply that leaves you the fewest winning moves. "Show answer" rings the piece and its square at each move.
+- **Tests (13, `tests/test_hnefatafl_puzzles.gd`):**
+  - Each board has its own list, easiest first, with both sides.
+  - Every puzzle has exactly one right first move and no quicker win.
+  - On the plain game rules: every one-move puzzle, and every two-move answer on 7 × 7 (two of those checked against every other first move too).
+  - The quick search sees a ring closed away from the king, and an exit fort.
+  - The page card opens the board's first unsolved puzzle, and each board keeps its own record.
+  - A wrong move costs a try; a later move that lets them off is refused.
+  - Show answer rings each right move.
+  - Longer wins are played out against the toughest defence.
+  - Leaving while the computer thinks is safe.
+- **Pictures:** `docs/game14/hnefatafl_puzzle*.png`.
+
+With this, Hnefatafl is complete: 16 of the 17 launch games are built, and Pachisi is the last.
+
 ---
 
 ## Change log
@@ -2949,6 +2982,7 @@ Hnefatafl plays online on both boards, through the same server as the other game
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-22** — Section 41: Hnefatafl puzzles (G14.7): 42 on 7 × 7 and 30 on 11 × 11, escapes and captures within one to three moves, each with one proven first move; Hnefatafl complete; 13 tests.
 - **2026-12-22** — Section 41: Hnefatafl lessons (G14.6): five on both boards and two more on 11 × 11 (shieldwall, exit fort), for either side, the escape lesson teaching the fork with the attackers' answer played for them; pictures; 7 tests.
 - **2026-12-22** — Section 41: Hnefatafl online (G14.5): both boards matched apart, attackers as the first seat, sides swapped on a rematch, a timed-out move never a third repeat, the repeat warning held on the phone; 10 tests.
 - **2026-12-22** — Section 41: Hnefatafl in the app (G14.4): card, page with the board and side choices, play screen with the king's way to a corner told, a warning before a third repeat, result, records by board and side; pictures; 11 tests.
