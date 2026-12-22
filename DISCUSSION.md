@@ -2860,6 +2860,28 @@ The old rules were never fully written down, so every modern version is a recons
 - **Tests (11, `tests/test_hnefatafl_board.gd`):** both sizes fit and map taps back; picking and the squares shown; the king's special squares; a tap near a dot; refusals; a real tap event; captures lifting away; skipping; each ending marked; lessons limiting moves; the preview.
 - Pictures: `docs/game14/hnefatafl_*.png` (both starts, a picked piece, a double capture mid-way, the king escaped, taken, in a fort and ringed in), from `tools/shot_hnefatafl.tscn`.
 
+### G14.3 Computer (built 2026-12-22)
+
+`game/games/hnefatafl/ai/hnefatafl_opponent.gd` plays either side on either board, built like the other games' computers: a look-ahead search with a position table, and levels that differ in how far they look, how long they think and how often they slip.
+
+- **Its own fast board,** with the same moves and captures as the rules (sandwiches, corners and throne, the shieldwall, the king taken by each board's rule), each move undone exactly. A test checks it against the rules on over 3,000 moves on both boards.
+- **What the search knows:** a game ends when the king reaches a corner, is taken, or a side can't move. A king's side to move with a clear line to a corner has won. One that can slide to an edge square with two corners open (a fork) has nearly won, since only one can be shut.
+- **Checked with the rules at the first move:** every move that ends the game at once (a ring, a fort, a blocked side, a repeat) is seen. The king's side also never lets the attackers repeat a position a third time; a quick comparison with the positions already seen twice does this within the time.
+- **Scoring:** pieces left (a defender is worth almost two attackers), the king's open and two-move ways to the corners, how freely he moves, how close he is to a corner, attackers beside him, and attackers on the squares that close off the corners.
+- **Levels:** Easy looks one move ahead and slips three times in ten; Medium looks two ahead and slips one time in ten; Hard looks as far as it can in 1.5 seconds (4 moves on 7 × 7, 3 on 11 × 11) and never slips. A slip never picks a move already seen to lose.
+
+**Ladder** (`tools/hnefatafl_ladder.gd`, each pairing playing both sides; Hard's time capped at 0.4 to 0.7 seconds to keep the runs short):
+
+| Board | Easy vs random | Medium vs Easy | Hard vs Medium | Hard vs Hard |
+|---|---|---|---|---|
+| 7 × 7 | 12 of 12 | 12 of 12 | 9 of 12 | King's side 13 of 20 |
+| 11 × 11 | 6 of 6 | 5 of 6 | 2 of 4 (1 draw, 1 loss) | King's side 7 of 8 (1 draw) |
+
+- **7 × 7 is in good shape:** each level beats the one below, and Hard against Hard gives the king's side 65%, close to the 58% the tournaments measured.
+- **11 × 11 has a weak point: the computer's attackers.** The king's side plays well at this depth, but the attackers have no long-term plan. They let a wing thin out or wander, and once a whole edge is empty the king forks two corners. Hard's attackers never beat Hard's king's side, and Medium's king's side once escaped them. Against a person: the computer is a fair king's side on 11 × 11, but a strong player taking the king's side will find its attackers easy. Two scoring changes (guarding the corners harder, hemming the king in) made no difference, so this needs a different approach rather than tuning.
+- **Many 11 × 11 games between computers end in the 50-move draw** (no capture for 50 moves each), especially at shallow depth. Copenhagen itself has no such rule; whether to keep ours is worth deciding once people play.
+- **Tests (6, `tests/test_hnefatafl_opponent.gd`):** its moves and captures agree with the rules and are undone exactly; it takes a win (escape, taking the king, a ring); the attackers block an open line; the king finds a fork; the king's side avoids a third repeat; every level answers legally and in time on both boards, for both sides, and with a browser's time cap.
+
 ---
 
 ## Change log
@@ -2881,6 +2903,7 @@ The old rules were never fully written down, so every modern version is a recons
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-22** — Section 41: Hnefatafl computer (G14.3): Easy, Medium and Hard for both sides and boards; ladders; 7 × 7 well balanced, the 11 × 11 attackers weak; 6 tests.
 - **2026-12-22** — Section 41: Hnefatafl board (G14.2): the carved board with knotwork on the special squares, crowned king, taps near a dot counting, endings marked; pictures; 11 tests.
 - **2026-12-21** — Section 41: Hnefatafl rules built for both boards (G14.1), with how rings and forts are judged; 24 tests, and captures checked against a second version.
 - **2026-12-21** — Added section 41: Game 14 is Hnefatafl (D117–D119): 11 × 11 with the Copenhagen rules and 7 × 7 Brandubh on one card, the real name with "Viking chess" under it; G14.1 to G14.7 planned.

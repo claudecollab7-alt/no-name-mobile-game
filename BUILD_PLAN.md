@@ -624,7 +624,7 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G14.0 Rules decided (2026-12-21: DISCUSSION.md section 41, D117–D119)
 - [x] G14.1 Rules, both boards (2026-12-21: `games/hnefatafl/hnefatafl_rules.gd`; moves, special squares, sandwiches, capturing the king, shieldwall, ring, exit fort, repeating with a warning, draws; 24 tests; captures checked against a second version on 188,000 moves, 20,000 forts attacked and none fell)
 - [x] G14.2 Board (2026-12-22: `games/hnefatafl/board/hnefatafl_board_view.gd` and a preview; carved board with knotwork on the corners and throne, dark and pale stones, a crowned king; tap a piece then a dot, a tap near a dot counts; captures lift away; each ending marked; 11 tests; pictures in `docs/game14`)
-- [ ] G14.3 Computer: Easy, Medium and Hard for both sides and both boards; ladder
+- [x] G14.3 Computer (2026-12-22: `games/hnefatafl/ai/hnefatafl_opponent.gd`, `tools/hnefatafl_ladder.gd`; Easy, Medium and Hard for both sides and boards, each beating the one below; 7 × 7 Hard against Hard gives the king's side 65%, near the measured 58%; on 11 × 11 the computer's attackers are weak, see DISCUSSION.md section 41; 6 tests)
 - [ ] G14.4 In the app
 - [ ] G14.5 Online
 - [ ] G14.6 Lessons
@@ -653,6 +653,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-22 | Game 14 computer | One computer for both sides and boards, with its own fast board checked against the rules; at the first move the rules judge rings, forts, blocks and repeats; a fork check gives the attackers two more moves of warning; ladders: each level beats the one below; 7 × 7 balanced, 11 × 11 attackers weak (Hard's king's side won 7 of 8 against Hard's attackers); 6 tests, full suite 786 passing | G14.4 in the app next; 11 × 11 attackers to improve |
 | 2026-12-22 | Game 14 board | Both sizes on one carved board view; knotwork on the corners and throne; the king larger and crowned; taps within three quarters of a square of a dot count; the end marked by how it came; 11 tests, full suite 780 passing | G14.3 computer next |
 | 2026-12-21 | Game 14 rules | Hnefatafl rules for 11 × 11 and 7 × 7 in one file, the diagrams in the sources used as tests; a random attack on forts found that a corner inside a fort is still hostile, now fixed; 24 tests, full suite 769 passing | G14.2 board next |
 | 2026-12-21 | Game 14 planned | Hnefatafl chosen (D117), 11 × 11 and 7 × 7 on one card (D118), Copenhagen rules on 11 × 11 (D119), the federation's Brandubh sheet on 7 × 7; rules, start positions and balance checked at the source; G14.1 to G14.7 planned | G14.1 rules next |
