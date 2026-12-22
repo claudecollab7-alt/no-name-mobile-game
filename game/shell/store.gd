@@ -25,7 +25,8 @@ func defaults() -> Dictionary:
 			"hnefatafl": "hnefatafl7", "tafl_side": "kings",
 			"ludo_seats": "you,empty,computer,empty", "ludo_length": "classic",
 			"snakes_seats": "you,empty,computer,empty", "snakes_board": "classic",
-			"dayakattam_seats": "you,empty,computer,empty"},
+			"dayakattam_seats": "you,empty,computer,empty",
+			"pachisi_seats": "you,computer,computer,computer", "pachisi_mode": "partners"},
 		"seen_rules": false,
 		"tutorial_done": false,
 		"stats": {"played": 0, "wins": 0, "losses": 0, "streak": 0, "best_streak": 0,
@@ -79,6 +80,11 @@ func defaults() -> Dictionary:
 			# Ludo: places counts how often you came 1st, 2nd, 3rd and 4th against the computer.
 			# Dayakattam (D96): places as for Ludo.
 			"dayakattam": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0, "places": [0, 0, 0, 0],
+				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
+			# Pachisi (D120): places alone as for Ludo, and team results against the computer
+			# kept apart from alone ones.
+			"pachisi": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0, "places": [0, 0, 0, 0],
+				"partners_wins": 0, "partners_losses": 0, "alone_wins": 0, "alone_losses": 0,
 				"tutorial_done": false, "tutorial_offered": false, "puzzles_solved": []},
 			# Snakes and Ladders, per board (D91): places as for Ludo.
 			"snakes": {"played": 0, "wins": 0, "losses": 0, "draws": 0, "pass_games": 0, "places": [0, 0, 0, 0],
@@ -278,6 +284,18 @@ func record_race_game(game: String, mode: String, level: String, place: int) -> 
 		var places: Array = data["games"][game]["places"]
 		places[clampi(place, 0, 3)] = int(places[clampi(place, 0, 3)]) + 1
 	record_result(game, mode, level, "win" if place == 0 else "loss")
+
+
+## A Pachisi game: a team result in Partners, a place alone (-1 if You didn't play).
+func record_pachisi_game(partners: bool, mode: String, level: String, won: bool, place: int) -> void:
+	if mode == "computer":
+		var g: Dictionary = data["games"]["pachisi"]
+		var key := ("partners_" if partners else "alone_") + ("wins" if won else "losses")
+		g[key] = int(g[key]) + 1
+	if partners:
+		record_result("pachisi", mode, level, "win" if won else "loss")
+	else:
+		record_race_game("pachisi", mode, level, place)
 
 
 func game_stat(game: String, key: String) -> int:

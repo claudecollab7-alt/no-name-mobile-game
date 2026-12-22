@@ -163,6 +163,19 @@ func on_show() -> void:
 	dk.add_child(dkv)
 	_col.add_child(dk)
 
+	var pc := Ui.card(Ui.PANEL, Ui.LINE, 28)
+	var pcv := Ui.vbox(14)
+	pcv.add_child(Ui.heading("Pachisi", 36))
+	pcv.add_child(_line("Partners", "%d – %d" % [Store.game_stat("pachisi", "partners_wins"), Store.game_stat("pachisi", "partners_losses")]))
+	pcv.add_child(_line("Alone", "%d – %d" % [Store.game_stat("pachisi", "alone_wins"), Store.game_stat("pachisi", "alone_losses")]))
+	var pc_places: Array = Store.data["games"]["pachisi"]["places"]
+	var pc_counts := []
+	for i in 4:
+		pc_counts.append("%s %d" % [tr(["1st", "2nd", "3rd", "4th"][i]), int(pc_places[i])])
+	pcv.add_child(_line("Places", "  ·  ".join(pc_counts)))
+	pc.add_child(pcv)
+	_col.add_child(pc)
+
 	var seeds := Ui.card(Ui.PANEL, Ui.LINE, 28)
 	var sv := Ui.vbox(14)
 	sv.add_child(Ui.heading("Seed games", 36))

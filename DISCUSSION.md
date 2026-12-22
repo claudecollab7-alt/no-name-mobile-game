@@ -3079,6 +3079,26 @@ The computer is `games/pachisi/ai/pachisi_opponent.gd`, adapted from Dayakattam'
 - **Speed:** Hard takes about 30 to 90 milliseconds a move here.
 - **Tests (7, `tests/test_pachisi_opponent.gd`):** a legal piece or pass at every level in both modes, a free capture taken, Easy usually but not always capturing, staying on a castle with rivals close behind but moving on when none are near, the partner's pieces counting as its own, the danger guess, and Hard's speed.
 
+### G15.4 In the app (built 2026-12-23)
+
+- **Home card:** Pachisi after Dayakattam, with a Partners game a little way in on the cloth.
+- **The game page:** the board, what Pachisi is, the rules card, and the game to set up.
+  - **Partners or Alone** is a pair of chips (D121), remembered with the seats.
+  - **Seats** are You, Player, Computer or Empty, as in Ludo. In Partners the fourth choice reads **Partner**: that colour is played by whoever plays its partner. So two people can each play a team's two colours, You alone can play both of yours, and a team with no player can't start.
+  - The level applies to every computer, and the page gives the length: about 17 minutes for Partners, 7, 13 or 19 alone.
+- **Playing:** the cloth with your arm at the bottom.
+  - Tap your pad to throw. A one-line hint says what happened: a grace or a capture throwing again, a lost throw, the computer passing, and whose turn it is when You play two colours.
+  - **Pass** sits between Restart and Throws, and works only when you have a throw to use.
+  - A throw with only one choice is played for you, except from a castle on the loop, where you might rather wait and Pass.
+  - The computer throws, moves and passes by itself. A computer on your team is called **Partner** on its pad.
+  - Alone, once only computers are left, their places are played out at once. In Partners the game plays on quickly, since your team's result is still to come.
+  - The throw history shows every value, with the graces in orange.
+- **Result:** in Partners "Your team wins!" (or the team's name in pass and play), with both teams and who played each colour. Alone, the places as in Ludo. Play again keeps the seats, mode and level.
+- **Records:** against the computer, Partners and Alone results are kept apart, with places alone as in Ludo; the profile shows both and the places.
+- **Not yet:** online (G15.5), lessons (G15.6) and puzzles (G15.7). The rules card offers no tutorial until the lessons exist.
+- **Pictures:** `docs/game15/pachisi_app_home.png`, `pachisi_app_page.png`, `pachisi_app_play.png`, `pachisi_app_result.png`.
+- **Tests (11, `tests/test_pachisi_app.gd`):** the home card and saved seats and mode, Partners and Alone on the page, You playing both colours, your arm at the bottom and your pad throwing, the computer throwing and moving, the computer passing on a castle, a single choice played for you but not from a castle, Pass, a team win and an alone win recorded, the throw history, and the rules card and profile.
+
 ---
 
 ## Change log
@@ -3100,6 +3120,7 @@ The computer is `games/pachisi/ai/pachisi_opponent.gd`, adapted from Dayakattam'
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-23** — Section 42: Pachisi in the app (G15.4): home card, a page with Partners / Alone and a Partner seat, play with Pass, results and records; 11 tests.
 - **2026-12-23** — Section 42: Pachisi computer (G15.3): three levels in both modes, team play in Partners, passing to wait on castles, the castle bonus tuned down; 7 tests.
 - **2026-12-23** — Section 42: Pachisi board (G15.2): the cloth cross, waiting pieces in the Charkoni, pads in the corners with team signs, tumbling cowries; 11 tests.
 - **2026-12-22** — Section 42: Pachisi rules (G15.1): both modes; a grace takes a piece home from one step short (no throw is 1); turns pass to the right; games measured at about 17 minutes for Partners, so no Quick option; 15 tests.

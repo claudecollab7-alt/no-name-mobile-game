@@ -253,6 +253,25 @@ const TRACK := {
 			["Winning", "The first to bring all four tokens to the centre wins; it takes the exact throw to get there. The others play on for the places."],
 		],
 	},
+	# Pachisi (D120): India's cross-and-circle race game, with six cowries, Partners or Alone.
+	"pachisi": {
+		"title": "Pachisi",
+		"line": "Throw the cowries, race in teams  ·  2 to 4 players  ·  7 to 19 min",
+		"short": "Throw the cowries, race in teams",
+		"about": "India's great race game, played on an embroidered cloth cross. Throw six cowrie shells and race your pieces round the cross and home, with a partner sitting opposite or each for yourself.",
+		"lessons": false,
+		"rules": [
+			["Throw the shells", "Throw six cowries and count the ones that land mouth up: two to six count as themselves, one is 10 and none is 25. A 3 comes up most; 6 and 25 are rare."],
+			["Graces", "A 6, 10 or 25 is a grace: throw again. A capture earns another throw too."],
+			["Coming out", "Every piece starts in the Charkoni, the big square in the middle. Your first throw brings your first piece out; after that, a grace can bring out another instead of moving."],
+			["The route", "Go down your own middle column, all the way round the cross anticlockwise, and back up your column. Home needs the exact throw; one square short, any grace takes you home."],
+			["Castles", "The crossed squares are castles. Pieces there can't be captured, and no rival may stop on one you hold."],
+			["Capture", "Land on rival pieces off a castle to send them all back to the Charkoni."],
+			["Pass", "You may choose not to move, for example to wait on a castle."],
+			["Partners", "Red and Green play against Yellow and Black. You move only your own pieces; your team wins when all eight are home."],
+			["Alone", "Each for themselves: the first with every piece home wins, and the others play on for the places."],
+		],
+	},
 	# Snakes and Ladders (D91): one card, with Paramapadham as its second board. Records are
 	# kept per board, so each board has its own entry.
 	"snakes": {
