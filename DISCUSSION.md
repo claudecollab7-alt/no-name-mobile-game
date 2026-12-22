@@ -2963,6 +2963,60 @@ With this, Hnefatafl is complete: 16 of the 17 launch games are built, and Pachi
 
 ---
 
+## 42. Game 15: Pachisi
+
+Decided 2026-12-22. Pachisi ("twenty-five", after its highest throw) is the cross-and-circle race game of India, played on an embroidered cloth with cowrie shells for dice. It is the ancestor of Ludo and of the trademarked games sold in the West, and the fifth game on the track-and-dice engine, after Ludo, Snakes and Ladders, Paramapadham and Dayakattam. What sets it apart is **partners**: four players in two teams, partners sitting opposite, a team winning only when both of them are home. It reuses the race-game rooms, seats, throw history, online screens and the Ludo and Dayakattam computers as a starting point. It is the last of the 17 launch games.
+
+There is no single rulebook: sources agree on the board, the route and the shells, and differ on entering, captures and partners. Sources read on 2026-12-22: [Wikipedia: Pachisi](https://en.wikipedia.org/wiki/Pachisi) and [Board and Pieces: Pachisi](https://sites.google.com/site/boardandpieces/list-of-games/pachisi). The app explains the rules in its own words.
+
+### The rules (as decided)
+
+- **Board:** a cross of four arms around a large centre square, the **Charkoni**, where every piece starts and finishes. Each arm has three columns of eight squares.
+- **Route (84 steps):** a piece comes out onto the first square of the middle column of its own arm, goes down it, then anticlockwise all the way round the outer columns of the four arms (68 squares), and back up its own middle column into the Charkoni. Reaching the Charkoni needs the exact throw.
+- **Castles (12):** the square at the end of each middle column, and on every outer column the fourth square from its end. A piece on a castle can't be captured, and no piece may stop on a castle held by an opponent.
+- **Shells (D122):** six cowries. Count the ones landing mouth up: none is 25, one is 10, two to six count as themselves. **A 6, 10 or 25 is a grace** and earns another throw. With fair shells, 3 comes up most often (31%), and 25 and 6 about 1 throw in 64 each.
+- **Coming out (D123):** each player's first piece comes out with their first throw. After that, a grace can bring a piece out instead of moving one.
+- **Moving:** one throw moves one piece. A throw can't be split.
+- **Capturing:** landing on a square with rival pieces, off a castle, sends them all back to the Charkoni, and earns another throw. Your own pieces, and your partner's, may share a square.
+- **Partners (D121, D124):** in a Partners game, red and green play against yellow and black, partners sitting opposite. You move only your own pieces. A team wins when all eight of its pieces are home. A player whose pieces are all home stops throwing, and the partner plays on.
+- **Alone (D121):** 2 to 4 players, each for themselves, as in Ludo; the others play on for the places.
+
+### Decisions
+
+| # | Decision | Date |
+|---|---|---|
+| D120 | **Game 15 is Pachisi**, its own home card, under its own name | 2026-12-22 |
+| D121 | **Partners or Alone, chosen on the game page.** Partners: two teams of two opposite colours. With two people, each plays one team's two colours; empty seats are computers. Alone: 2 to 4 players, as in Ludo. Online, the two are matched apart | 2026-12-22 |
+| D122 | **Six cowrie shells:** 25, 10, then 2 to 6 by the shells mouth up; a 6, 10 or 25 is a grace and earns another throw | 2026-12-22 |
+| D123 | **First piece free, then graces:** each player's first piece comes out with their first throw; after that a grace brings a piece out | 2026-12-22 |
+| D124 | **Own pieces only:** each throw moves one of your own pieces, never your partner's | 2026-12-22 |
+
+**Settled in the plan, open to change** (tested by simulation in G15.1):
+
+- **The first throw:** your first piece comes out onto its first square and the throw moves it on from there, so the opening throw is never wasted;
+- **a grace:** you choose either to move a piece by it or to bring a new piece out onto its first square; either way you throw again. No limit on throwing again;
+- **passing:** both sources let a player decline to move, for example to wait on a castle for the exact throw home. The app offers **Pass** only when a move is possible but you'd rather not; a throw no piece can use passes by itself;
+- **captures:** all rival pieces on the square are taken (Wikipedia's rule; the other source needs at least as many pieces to take a pile);
+- **no blockades:** pieces of one side never stop others passing;
+- **colours:** the traditional red and green against yellow and black, checked for clarity on the board in G15.2. Partners are also marked by their pads, so teams read without colour;
+- **game length:** four pieces each over 84 steps makes a long game (the sources say 30 to 60 minutes). G15.1 measures it; if it is too long, a Quick option like Ludo's (two pieces each, D87) is decided then;
+- **seats:** as in Ludo (You, Player, Computer, Empty). In Partners all four seats play, so an empty one is filled by a computer;
+- **the look:** an embroidered cloth cross on the meadow, with cowrie shells tumbling onto the cloth and the throw shown beside them;
+- **the computer:** Easy, Medium and Hard adapted from Ludo's and Dayakattam's, weighing the real shell odds. In Partners it plays for the team: it won't land where it leaves its partner's pieces open to no purpose, and it values capturing pieces that threaten its partner;
+- **lessons:** the shells and graces, coming out, the route, castles, capturing, partners, and the exact throw home;
+- **puzzles:** "which piece?", as in Ludo and Dayakattam, with goals such as capture, escape, capture safely, and in Partners, protecting your partner.
+
+### Plan (G15.1 to G15.7)
+
+- **G15.1 Rules** for both Partners and Alone, with tests: the route and castles, the shells and their odds, coming out, graces, captures, passing, teams and finishing; a simulation for game length and how often each throw helps.
+- **G15.2 Board:** the cloth cross, pieces, pads that show teams, tumbling cowries, moves and captures; pictures.
+- **G15.3 Computer:** three levels in both modes, team play in Partners; ladder for each mode.
+- **G15.4 In the app:** home card, page with the Partners / Alone chip and seats, play screen, result (team or places), records and profile, rules card.
+- **G15.5 Online** on the race-game rooms, both modes, matched apart; partners online.
+- **G15.6 Lessons**, **G15.7 Puzzles**, as for the other race games.
+
+---
+
 ## Change log
 
 - **2026-11-14** — Document created from the first discussion.
@@ -2982,6 +3036,7 @@ With this, Hnefatafl is complete: 16 of the 17 launch games are built, and Pachi
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-22** — Added section 42: Game 15 is Pachisi (D120–D124): Partners or Alone chosen on the page, six cowries, first piece free and then graces, own pieces only; G15.1 to G15.7 planned.
 - **2026-12-22** — Section 41: Hnefatafl puzzles (G14.7): 42 on 7 × 7 and 30 on 11 × 11, escapes and captures within one to three moves, each with one proven first move; Hnefatafl complete; 13 tests.
 - **2026-12-22** — Section 41: Hnefatafl lessons (G14.6): five on both boards and two more on 11 × 11 (shieldwall, exit fort), for either side, the escape lesson teaching the fork with the attackers' answer played for them; pictures; 7 tests.
 - **2026-12-22** — Section 41: Hnefatafl online (G14.5): both boards matched apart, attackers as the first seat, sides swapped on a rematch, a timed-out move never a third repeat, the repeat warning held on the phone; 10 tests.

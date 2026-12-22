@@ -630,6 +630,17 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G14.6 Lessons (2026-12-22: `games/hnefatafl/tutorial/hnefatafl_tutorial.gd` and `shell/screens/hnefatafl_tutorial_screen.gd`; five lessons on both boards (slide, capture, corners and throne, the king's escape by a fork, capturing the king by each board's rule) and two more on 11 × 11 (shieldwall, exit fort); for either side; the attackers' answer played for them in the escape; offered once for both boards; 7 tests; pictures in `docs/game14`)
 - [x] G14.7 Puzzles (2026-12-22: 42 on 7 × 7 and 30 on 11 × 11 in `games/hnefatafl/puzzles/hnefatafl_puzzle_data.gd` from `tools/make_hnefatafl_puzzles.gd`: get the king out or capture him within one to three moves (two at most on 11 × 11); each proven by `hnefatafl_puzzles.gd`, the one-move ones and the 7 × 7 two-move answers again on the plain rules; the computer plays its toughest defence; the answer ringed; pictures in `docs/game14`; 13 tests)
 
+### Game 15 — Pachisi
+
+- [x] G15.0 Rules decided (2026-12-22: DISCUSSION.md section 42, D120–D124)
+- [ ] G15.1 Rules for Partners and Alone, with a simulation for game length
+- [ ] G15.2 Board: the cloth cross, cowrie shells, pads that show teams
+- [ ] G15.3 Computer: three levels in both modes, team play in Partners
+- [ ] G15.4 In the app: card, page with Partners / Alone and seats, play, result, records
+- [ ] G15.5 Online: both modes on the race-game rooms
+- [ ] G15.6 Lessons
+- [ ] G15.7 Puzzles: "which piece?"
+
 ### Phases 6 and 7 — closed test and release
 
 - [ ] 6.1 Release build
@@ -653,6 +664,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-22 | Game 15 planned | Pachisi chosen (D120), the last launch game: Partners or Alone chosen on the page (D121), six cowrie shells with graces on 6, 10 and 25 (D122), the first piece free and then graces (D123), own pieces only (D124); the board, route, castles and captures from the sources, the rest to be tested by simulation; G15.1 to G15.7 planned | G15.1 rules next |
 | 2026-12-22 | Game 14 puzzles (Game 14 complete) | 42 Hnefatafl puzzles on 7 × 7 and 30 on 11 × 11, each with exactly one proven first move and no quicker win: get the king out within one, two or three moves, capture him within one or two. The proof only tries moves that could win at once (a ring needs a square that cuts the open ground in two), which made it fast enough for phones; capture positions are rare in play, so the generator also moves an attacker or two in close; puzzles where a piece already sits between two enemies are left out. Pictures; 13 tests, full suite 827 passing; 16 of the 17 launch games built | Game 15: Pachisi, to discuss and plan |
 | 2026-12-22 | Game 14 lessons | Five Hnefatafl lessons on each board and two more on 11 × 11, some as the attackers and some as the king's side; the escape teaches the fork, with the attackers' block played for them; the fort lesson's gap had to move, since the first position was already a fort; 7 tests, full suite 814 passing | G14.7 puzzles next |
 | 2026-12-22 | Game 14 online | Hnefatafl online on both boards, each matched apart; the online page names the sides (Attackers, King's side; I attack, I'm the king); sides swap on a rematch; a timed-out move avoids a third repeat; the repeat warning holds the move on the phone until confirmed; 10 tests, full suite 807 passing | G14.6 lessons next |
