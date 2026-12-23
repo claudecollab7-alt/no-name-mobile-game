@@ -6,7 +6,8 @@ extends AppScreen
 ## partner, so two people can each play a team's two colours, and You alone can play both
 ## of yours. The computer's level applies to every computer seat. The first player is drawn
 ## at random. Play online opens the race-game online page for Pachisi, where Partners or
-## Alone is chosen again.
+## Alone is chosen again. Six lessons teach the game (Learn to play), offered once the first
+## time someone plays.
 
 const P := preload("res://games/pachisi/pachisi_rules.gd")
 const Board := preload("res://games/pachisi/board/pachisi_board_view.gd")
@@ -76,6 +77,18 @@ func _ready() -> void:
 	art.add_child(PachisiPreview.create(sample_position(), 560))
 	col.add_child(art)
 	col.add_child(Ui.muted(str(Games.info("pachisi")["about"]), 28))
+	var learn := Ui.card(Ui.WARM, Ui.ACCENT_LINE, 24)
+	var lrow := Ui.hbox(20)
+	lrow.add_child(Ui.icon("bulb", 56, Ui.ACCENT))
+	var lw := Ui.vbox(0)
+	lw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lw.add_child(Ui.heading("Learn to play", 34))
+	lw.add_child(Ui.muted("Six tiny lessons on the real cloth, about three minutes.", 26))
+	lrow.add_child(lw)
+	lrow.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
+	learn.add_child(lrow)
+	Ui.on_tap(learn, _learn)
+	col.add_child(learn)
 
 	col.add_child(section("Game"))
 	var mode_row := Ui.hbox(14)
@@ -213,4 +226,22 @@ func _start() -> void:
 	Store.set_last("pachisi_seats", ",".join(seats))
 	Store.set_last("pachisi_mode", "partners" if partners else "alone")
 	Store.set_last("level", level)
+	var g: Dictionary = Store.data["games"]["pachisi"]
+	# The first time someone plays, offer the lessons once.
+	if not bool(g["tutorial_done"]) and not bool(g["tutorial_offered"]) and int(g["played"]) == 0:
+		g["tutorial_offered"] = true
+		Store.save_data()
+		Modal.show(app, "New to Pachisi?", [Modal.text("Six tiny lessons on the real cloth teach it in about three minutes.")], [
+			["Just play", _play_game],
+			["Learn first", _learn, true],
+		])
+		return
+	_play_game()
+
+
+func _play_game() -> void:
 	app.push(PlayScreen.create(seats, partners, level))
+
+
+func _learn() -> void:
+	app.push(load("res://shell/screens/pachisi_tutorial_screen.gd").create())

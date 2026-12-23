@@ -3095,7 +3095,7 @@ The computer is `games/pachisi/ai/pachisi_opponent.gd`, adapted from Dayakattam'
   - The throw history shows every value, with the graces in orange.
 - **Result:** in Partners "Your team wins!" (or the team's name in pass and play), with both teams and who played each colour. Alone, the places as in Ludo. Play again keeps the seats, mode and level.
 - **Records:** against the computer, Partners and Alone results are kept apart, with places alone as in Ludo; the profile shows both and the places.
-- **Not yet:** online (G15.5), lessons (G15.6) and puzzles (G15.7). The rules card offers no tutorial until the lessons exist.
+- **Not yet (when built):** online (G15.5), lessons (G15.6) and puzzles (G15.7). The rules card offered no tutorial until the lessons came.
 - **Pictures:** `docs/game15/pachisi_app_home.png`, `pachisi_app_page.png`, `pachisi_app_play.png`, `pachisi_app_result.png`.
 - **Tests (11, `tests/test_pachisi_app.gd`):** the home card and saved seats and mode, Partners and Alone on the page, You playing both colours, your arm at the bottom and your pad throwing, the computer throwing and moving, the computer passing on a castle, a single choice played for you but not from a castle, Pass, a team win and an alone win recorded, the throw history, and the rules card and profile.
 
@@ -3113,6 +3113,19 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 - **Tests (13):**
   - `tests/test_online_pachisi.gd` (11): Partner seats and all four colours playing, Alone with only the seats taken, quick match kept apart, one person playing both colours, the cowries and a checked move, passing (and no passing in other games), computers passing on a castle and throwing, leaving with and without a teammate, the host's seat change refused, and whole games in both modes.
   - `tests/test_online_pachisi_ui.gd` (2): the page's online card, Partners and Alone with the Partner chip, a room with a Partner seat, your turn with your partner's colour, a throw and a pass through the server, the team result and record, and joining a friend's Alone room.
+
+### G15.6 Lessons (built 2026-12-23)
+
+- **Six lessons on the real cloth** (`games/pachisi/tutorial/pachisi_tutorial.gd`, screen `shell/screens/pachisi_tutorial_screen.gd`, on Dayakattam's pattern), about three minutes. You're Red in a Partners game, with Green as your partner against Yellow and Black. Tap your pad and the shells show the throw the lesson needs (the only place the throw isn't random); then only the pieces that teach the point can move, with the square to land on ringed.
+  1. **Your first throw** brings your first piece out, that many squares down your arm. The lesson also says how the shells count.
+  2. **Graces:** a 6, 10 or 25 brings out another piece and earns another throw.
+  3. **Capture:** land on the Yellow piece 5 squares ahead and it goes back to the Charkoni, and you throw again. Your partner's pieces are never captured by yours.
+  4. **Castles are safe:** with Black close behind, move onto the castle, where no one can capture you and no rival can stop.
+  5. **Pass to wait:** safe on a castle with Black right behind, throw a 2 and tap Pass rather than step in front of them. The pieces stay still in this lesson; Pass is the move.
+  6. **Home together:** Green is all home; take your last piece in with the exact throw, and Red and Green win.
+- The last lesson leads into a first Partners game, with a computer partner against two computers on Easy. **Ways in:** a Learn to play card on the page, Try the tutorial on the rules card, and the lessons offered once on first play.
+- **Picture:** `docs/game15/pachisi_lesson.png` (lesson 5 after the throw, with Pass lit).
+- **Tests (6, `tests/test_pachisi_tutorial.gd`):** every lesson a live Partners position with Red to throw and the ringed squares where the accepted pieces land, each lesson's move (or pass) doing what it teaches, playing all six through by tapping into the first game, a lesson refusing the piece that doesn't teach it, the first-play offer once, and the rules card's way in.
 
 ---
 
@@ -3135,6 +3148,7 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-23** — Section 42: Pachisi lessons (G15.6): six on the real cloth in Partners, including passing to wait on a castle; offered once on first play; 6 tests.
 - **2026-12-23** — Section 42: Pachisi online (G15.5): Partners and Alone matched apart, Partner seats played by their partner's player, passing through the server, a team losing when its only person leaves; 13 tests.
 - **2026-12-23** — Section 42: Pachisi in the app (G15.4): home card, a page with Partners / Alone and a Partner seat, play with Pass, results and records; 11 tests.
 - **2026-12-23** — Section 42: Pachisi computer (G15.3): three levels in both modes, team play in Partners, passing to wait on castles, the castle bonus tuned down; 7 tests.

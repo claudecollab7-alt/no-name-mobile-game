@@ -259,7 +259,8 @@ const TRACK := {
 		"line": "Throw the cowries, race in teams  ·  2 to 4 players  ·  7 to 19 min",
 		"short": "Throw the cowries, race in teams",
 		"about": "India's great race game, played on an embroidered cloth cross. Throw six cowrie shells and race your pieces round the cross and home, with a partner sitting opposite or each for yourself.",
-		"lessons": false,
+		"lessons": true,
+		"tutorial": "res://shell/screens/pachisi_tutorial_screen.gd",
 		"rules": [
 			["Throw the shells", "Throw six cowries and count the ones that land mouth up: two to six count as themselves, one is 10 and none is 25. A 3 comes up most; 6 and 25 are rare."],
 			["Graces", "A 6, 10 or 25 is a grace: throw again. A capture earns another throw too."],

@@ -119,6 +119,7 @@ func test_partners_and_alone_on_the_page() -> void:
 	page._set_seat(3, "empty")
 	assert_bool(page._play.disabled).is_true()  # One player alone.
 	page._set_seat(2, "computer")
+	Store.data["games"]["pachisi"]["tutorial_offered"] = true  # No lesson offer in the way.
 	page._start()
 	await _frames(3)
 	var play: Node = _top()
@@ -276,7 +277,7 @@ func test_the_rules_card_and_the_profile() -> void:
 	var texts := _texts(app)
 	assert_bool(texts.has("How to play Pachisi")).is_true()
 	assert_bool(texts.has("Graces")).is_true()
-	assert_bool(texts.has("Try the tutorial")).is_false()  # Lessons come in G15.6.
+	assert_bool(app.find_children("*", "Button", true, false).any(func(b: Node) -> bool: return (b as Button).text == "Try the tutorial")).is_true()
 	Modal.close_top(app)
 	Store.data["games"]["pachisi"]["partners_wins"] = 3
 	Store.data["games"]["pachisi"]["partners_losses"] = 1
