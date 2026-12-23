@@ -7,7 +7,7 @@ extends AppScreen
 ## of yours. The computer's level applies to every computer seat. The first player is drawn
 ## at random. Play online opens the race-game online page for Pachisi, where Partners or
 ## Alone is chosen again. Six lessons teach the game (Learn to play), offered once the first
-## time someone plays.
+## time someone plays, and the Puzzles card opens the next unsolved puzzle.
 
 const P := preload("res://games/pachisi/pachisi_rules.gd")
 const Board := preload("res://games/pachisi/board/pachisi_board_view.gd")
@@ -29,6 +29,7 @@ var _team_line: Label
 var _length_line: Label
 var _problem: Label
 var _play: Button
+var _puzzle_line: Label
 
 
 static func create() -> AppScreen:
@@ -89,6 +90,19 @@ func _ready() -> void:
 	learn.add_child(lrow)
 	Ui.on_tap(learn, _learn)
 	col.add_child(learn)
+	var pz := Ui.card(Ui.PANEL, Ui.LINE, 24)
+	var prow := Ui.hbox(20)
+	prow.add_child(Ui.icon("star", 56, Ui.ACCENT))
+	var pw := Ui.vbox(0)
+	pw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pw.add_child(Ui.heading("Puzzles", 34))
+	_puzzle_line = Ui.muted("", 26)
+	pw.add_child(_puzzle_line)
+	prow.add_child(pw)
+	prow.add_child(Ui.icon("chevron-right", 48, Ui.MUTED))
+	pz.add_child(prow)
+	Ui.on_tap(pz, _open_puzzles)
+	col.add_child(pz)
 
 	col.add_child(section("Game"))
 	var mode_row := Ui.hbox(14)
@@ -241,6 +255,15 @@ func _start() -> void:
 
 func _play_game() -> void:
 	app.push(PlayScreen.create(seats, partners, level))
+
+
+func on_show() -> void:
+	if _puzzle_line != null:
+		_puzzle_line.text = tr("%d puzzles, easiest first  ·  %d solved") % [Games.puzzles("pachisi").size(), Store.puzzles_solved("pachisi").size()]
+
+
+func _open_puzzles() -> void:
+	app.push(load("res://shell/screens/pachisi_puzzle_screen.gd").create(Store.next_puzzle("pachisi")))
 
 
 func _learn() -> void:

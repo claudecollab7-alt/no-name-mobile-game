@@ -3127,6 +3127,33 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 - **Picture:** `docs/game15/pachisi_lesson.png` (lesson 5 after the throw, with Pass lit).
 - **Tests (6, `tests/test_pachisi_tutorial.gd`):** every lesson a live Partners position with Red to throw and the ringed squares where the accepted pieces land, each lesson's move (or pass) doing what it teaches, playing all six through by tapping into the first game, a lesson refusing the piece that doesn't teach it, the first-play offer once, and the rules card's way in.
 
+### G15.7 Puzzles (built 2026-12-23)
+
+**100 puzzles** in Ludo's "which token?" form (D88), 25 for each goal. They were made by `tools/make_pachisi_puzzles.gd` from 280 computer games: Partners, or Alone with 2 to 4 players, mixed levels and real cowrie throws. That was about 130,000 positions with every throw tried at each, run as four parts at once (about 7 minutes) and then joined. Goals and checks are in `games/pachisi/puzzles/pachisi_puzzles.gd`, the screen in `shell/screens/pachisi_puzzle_screen.gd`, both derived from Dayakattam's.
+
+- **Pass is a choice.** In Pachisi you may decline a throw, so every puzzle offers Pass beside the pieces, and a puzzle is kept only if exactly one choice, Pass included, reaches the goal.
+- **Goals,** easiest first:
+  - **Capture** (1–25).
+  - **Escape** (26–50): every piece of yours out of reach after your choice. Eight of these are answered by **Pass**: nothing of yours is in reach now, and every move would put a piece in reach.
+  - **Capture safely** (51–75): two or more captures on offer, and one lands out of reach.
+  - **Two throws** (76–100): a grace (6, 10 or 25), then the next throw shown after your first choice.
+- **Out of reach** for Pachisi: on a castle, in your own column, in the Charkoni or home, or where no rival piece could land with one throw along its own route. That includes a rival's first throw bringing a piece out as far as the throw, less one. In Partners your partner's pieces are never a threat, and about half the puzzles are Partners games.
+- **Kept only when** exactly one choice reaches the goal, at least three pieces can move, and they stand on different squares. Each game gives at most one puzzle per goal (Escape: one answered by a piece and one by Pass).
+- **A wrong choice says why,** for example:
+  - "That captures, but Green could throw a 3 and capture it straight back."
+  - "Passing captures nothing."
+  - "That's your partner's piece: partners never capture each other."
+- **On the screen:** Start over, and Show answer, which rings the right piece's square or says to pass. Otherwise as in the other games.
+- **Pictures:** `docs/game15/pachisi_puzzle.png`, `pachisi_puzzle_wrong.png`, `pachisi_puzzle_pass.png`.
+- **Tests (8, `tests/test_pachisi_puzzles.gd`):**
+  - The set: 100 puzzles, 3 to 8 answered by Pass, both ways of playing.
+  - **Every answer proven a second time** by a plain check that plays each rival's every throw through the rules, Pass included.
+  - Every wrong choice having a reason.
+  - On the screen: solving and moving on, a wrong piece's reason and the reset, Pass as the answer and as a wrong choice, a two-throw puzzle through its second throw, and Show answer for a piece and for Pass.
+  - The page's Puzzles card.
+
+**Game 15 is complete:** Pachisi's rules, cloth board with cowries, computer, app, online, lessons and puzzles. **All 17 launch games are built.**
+
 ---
 
 ## Change log
@@ -3148,6 +3175,7 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-23** — Section 42: Pachisi puzzles (G15.7): 100, four goals, Pass a choice in every puzzle and the answer in eight, every answer proven twice. Pachisi is complete, and with it all 17 launch games.
 - **2026-12-23** — Section 42: Pachisi lessons (G15.6): six on the real cloth in Partners, including passing to wait on a castle; offered once on first play; 6 tests.
 - **2026-12-23** — Section 42: Pachisi online (G15.5): Partners and Alone matched apart, Partner seats played by their partner's player, passing through the server, a team losing when its only person leaves; 13 tests.
 - **2026-12-23** — Section 42: Pachisi in the app (G15.4): home card, a page with Partners / Alone and a Partner seat, play with Pass, results and records; 11 tests.
