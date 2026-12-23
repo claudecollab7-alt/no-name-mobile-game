@@ -27,6 +27,7 @@ func defaults() -> Dictionary:
 			"snakes_seats": "you,empty,computer,empty", "snakes_board": "classic",
 			"dayakattam_seats": "you,empty,computer,empty",
 			"pachisi_seats": "you,computer,computer,computer", "pachisi_mode": "partners"},
+		"recent": [],  # The last games opened from the Play tab, newest first.
 		"seen_rules": false,
 		"tutorial_done": false,
 		"stats": {"played": 0, "wins": 0, "losses": 0, "streak": 0, "best_streak": 0,
@@ -313,6 +314,38 @@ func take_first(game: String) -> int:
 
 
 # ---------- Game puzzles (seed games, Bagh-Chal) ----------
+
+const RECENT := 3
+## Games with two boards share one tile on the Play tab.
+const TILE := {"dots3": "dots", "dots5": "dots", "hnefatafl7": "hnefatafl", "hnefatafl11": "hnefatafl",
+	"checkers_intl": "checkers", "paramapadham": "snakes"}
+
+
+## Puts a game first in Jump back in on the Play tab.
+func note_opened(game: String) -> void:
+	var list := recent_games()
+	list.erase(game)
+	list.push_front(game)
+	data["recent"] = list.slice(0, RECENT)
+	save_data()
+
+
+## The last games opened, newest first. For someone who played before these were kept, the
+## games played most. Empty for a new player.
+func recent_games() -> Array:
+	var list: Array = (data["recent"] as Array).duplicate()
+	if not list.is_empty():
+		return list
+	var count := {"aadupuli": int(data["stats"]["played"])}
+	for id: String in data["games"]:
+		var n := int(data["games"][id]["played"])
+		var tile: String = TILE.get(id, id)
+		count[tile] = int(count.get(tile, 0)) + n
+		count["aadupuli"] -= n  # Its own record is what's left of the total.
+	list = count.keys().filter(func(id: String) -> bool: return count[id] > 0)
+	list.sort_custom(func(a: String, b: String) -> bool: return count[a] > count[b])
+	return list.slice(0, RECENT)
+
 
 func puzzles_solved(game: String) -> Array:
 	return data["games"][game]["puzzles_solved"]

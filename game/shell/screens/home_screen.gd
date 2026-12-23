@@ -1,7 +1,12 @@
 extends AppScreen
-## Play tab: greeting, daily puzzle card, and the game shelf (D46, D48).
+## Play tab (D46; reworked D125): what to play, at a glance. A new player is shown where to
+## start; after that the last games opened are one tap away. Then the daily puzzle, and
+## every game as the same kind of tile (picture, name, what you do, players and time),
+## grouped by what you do in it, with a row of filters to show one group.
 
 const R := preload("res://games/aadupuli/rules/aadupuli_rules.gd")
+const F := preload("res://games/fourinrow/four_rules.gd")
+const S := preload("res://games/sowing/sowing_rules.gd")
 const GamePage := preload("res://shell/screens/game_page.gd")
 const SowingGamePage := preload("res://shell/screens/sowing_game_page.gd")
 const FourGamePage := preload("res://shell/screens/four_game_page.gd")
@@ -15,26 +20,60 @@ const LudoGamePage := preload("res://shell/screens/ludo_game_page.gd")
 const SnakesGamePage := preload("res://shell/screens/snakes_game_page.gd")
 const DayakattamGamePage := preload("res://shell/screens/dayakattam_game_page.gd")
 const PachisiGamePage := preload("res://shell/screens/pachisi_game_page.gd")
-const F := preload("res://games/fourinrow/four_rules.gd")
-const S := preload("res://games/sowing/sowing_rules.gd")
 
+## Every game: what you do in it, how many play and how long it takes.
+const GAMES := {
+	"fourinrow": ["Drop discs, line up four", "2 players", "3 min"],
+	"dots": ["Draw lines, close boxes", "2 players", "3–8 min"],
+	"reversi": ["Trap discs to flip them", "2 players", "8 min"],
+	"morris": ["Line up three, take a stone", "2 players", "8 min"],
+	"ludo": ["Race your tokens home", "2–4 players", "15 min"],
+	"snakes": ["Climb ladders, dodge snakes", "2–4 players", "6–8 min"],
+	"pachisi": ["Race home with a partner", "2–4 players", "7–19 min"],
+	"dayakattam": ["Throw the sticks and race", "2–4 players", "8–25 min"],
+	"aadupuli": ["Tigers hunt, goats trap them", "2 players", "8 min"],
+	"baghchal": ["Four tigers, twenty goats", "2 players", "10 min"],
+	"hnefatafl": ["Help the Viking king escape", "2 players", "8–20 min"],
+	"checkers": ["Jump over pieces to take them", "2 players", "8–10 min"],
+	"fanorona": ["Take a whole row at once", "2 players", "10 min"],
+	"kalah": ["Fill your store with seeds", "2 players", "5 min"],
+	"pallanguzhi": ["Keep sowing, then capture", "2 players", "6 min"],
+	"oware": ["Capture twos and threes", "2 players", "6 min"],
+}
+## Filter, heading, what the group is about, and its games. In a group of three the first
+## has a row to itself.
+const GROUPS := [
+	["Quick", "Quick to learn", "Simple rules, short games", ["fourinrow", "dots", "reversi", "morris"]],
+	["Dice", "Roll and race", "A bit of luck, for 2 to 4 players", ["ludo", "snakes", "pachisi", "dayakattam"]],
+	["Hunt", "Hunt and escape", "Two sides, each with its own goal", ["aadupuli", "baghchal", "hnefatafl"]],
+	["Capture", "Take the pieces", "Think ahead and clear the board", ["checkers", "fanorona"]],
+	["Seeds", "Sow the seeds", "Drop seeds round the pits and collect the most", ["kalah", "pallanguzhi", "oware"]],
+]
+const WORDS := Color("#50664A")  ## Small text on tiles: darker than MUTED, to read easily.
+const ART := 228.0
+const GROUND := ["aadupuli", "baghchal", "fourinrow", "kalah", "pallanguzhi", "oware"]  ## Boards whose picture has its own ground, which fills the frame.
+
+var filter := "All"
 var _hello: Label
 var _greet: Label
 var _avatar_slot: Control
+var _top: VBoxContainer  ## Start here, or Jump back in.
+var _top_shows: Variant = null
 var _daily_title: Label
 var _daily_sub: Label
 var _daily_slot: Control
+var _chips := {}
+var _groups := {}
 
 
 func _ready() -> void:
 	var col := page()
-
 	var head := Ui.hbox(20)
 	var words := Ui.vbox(0)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_greet = Ui.label("", 28, Ui.MUTED)
 	words.add_child(_greet)
-	_hello = Ui.heading("", 62)
+	_hello = Ui.heading("", 56)
 	words.add_child(_hello)
 	head.add_child(words)
 	_avatar_slot = Ui.hbox(0)
@@ -42,94 +81,34 @@ func _ready() -> void:
 	head.add_child(_avatar_slot)
 	col.add_child(head)
 
-	# Daily puzzle card.
-	var daily := Ui.card(Ui.WARM, Ui.ACCENT_LINE, 26)
-	var drow := Ui.hbox(22)
-	drow.add_child(Ui.icon("flame", 64, Ui.ACCENT))
-	var dw := Ui.vbox(0)
-	dw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_daily_title = Ui.heading("Daily puzzle", 36)
-	dw.add_child(_daily_title)
-	_daily_sub = Ui.muted("A new challenge every day. Build your streak.", 26)
-	dw.add_child(_daily_sub)
-	drow.add_child(dw)
-	_daily_slot = Ui.hbox(0)
-	drow.add_child(_daily_slot)
-	daily.add_child(drow)
-	Ui.on_tap(daily, func() -> void: app.show_tab(1))
-	col.add_child(daily)
+	_top = Ui.vbox(14)
+	col.add_child(_top)
+	col.add_child(_daily_card())
 
-	col.add_child(Ui.heading("Games", 40))
+	var all := Ui.vbox(18)
+	var title := Ui.heading("All games", 44)
+	all.add_child(_gap(20))
+	all.add_child(title)
+	var row := Ui.hbox(12)
+	for name: String in ["All"] + GROUPS.map(func(g: Array) -> String: return g[0]):
+		var chip := PanelContainer.new()
+		chip.custom_minimum_size.y = 96
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var l := Ui.label(name, 28, Ui.INK, "bold")
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		chip.add_child(l)
+		Ui.on_tap(chip, set_filter.bind(name))
+		_chips[name] = chip
+		row.add_child(chip)
+	all.add_child(row)
+	col.add_child(all)
 
-	# Tiger & Goat: the featured game card.
-	var game := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var gcol := Ui.vbox(0)
-	game.add_child(gcol)
-	var art := PanelContainer.new()
-	art.add_theme_stylebox_override("panel", _top_rounded(Ui.MEADOW_DEEP))
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	var preview_state := R.new_game()
-	for m: int in [R.encode(R.NONE, 8, R.NONE), R.encode(3, 9, R.NONE), R.encode(R.NONE, 15, R.NONE)]:
-		preview_state = R.apply(preview_state, m)
-	art.add_child(BoardPreview.create(preview_state, 400))
-	gcol.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	gcol.add_child(info)
-	var irow := Ui.hbox(20)
-	info.add_child(irow)
-	var iw := Ui.vbox(0)
-	iw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	iw.add_child(Ui.heading("Tiger & Goat", 44))
-	iw.add_child(Ui.muted("Hunt or trap  ·  2 players  ·  about 8 min", 26))
-	irow.add_child(iw)
-	var play := Ui.button("Play", _open_game, true, 96)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_END
-	irow.add_child(play)
-	Ui.on_tap(game, _open_game)
-	col.add_child(game)
-	col.add_child(_bagh_card())
-
-	# The seed games, side by side.
-	var seeds := Ui.hbox(18)
-	for id: String in ["kalah", "pallanguzhi", "oware"]:
-		seeds.add_child(_seed_card(id))
-	col.add_child(seeds)
-	col.add_child(_four_card())
-	col.add_child(_reversi_card())
-	col.add_child(_checkers_card())
-	col.add_child(_morris_card())
-	col.add_child(_fanorona_card())
-	col.add_child(_dots_card())
-	col.add_child(_hnefatafl_card())
-	col.add_child(_ludo_card())
-	col.add_child(_snakes_card())
-	col.add_child(_dayakattam_card())
-	col.add_child(_pachisi_card())
-
-	# More games, coming soon (D48).
-	var more := Ui.hbox(18)
-	for g: Array in [["More", "plus"]]:
-		var c := Ui.card(Ui.PANEL, Ui.LINE, 20, 30)
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c.modulate = Color(1, 1, 1, 0.8)
-		var v := Ui.vbox(6)
-		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		var ic := Ui.icon(g[1], 56, Ui.MUTED)
-		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		v.add_child(ic)
-		var name := Ui.heading(g[0], 30)
-		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(name)
-		var soon := Ui.soon_pill()
-		soon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		v.add_child(soon)
-		c.add_child(v)
-		more.add_child(c)
-	col.add_child(more)
+	for g: Array in GROUPS:
+		var group := _group(g)
+		_groups[g[0]] = group
+		col.add_child(group)
+	set_filter("All")
 
 
 func on_show() -> void:
@@ -137,7 +116,8 @@ func on_show() -> void:
 	_hello.text = tr("Hi, %s") % Store.player_name()
 	for c in _avatar_slot.get_children():
 		c.queue_free()
-	_avatar_slot.add_child(Ui.avatar(Store.avatar(), Store.avatar_colour(), 120))
+	_avatar_slot.add_child(Ui.avatar(Store.avatar(), Store.avatar_colour(), 112))
+	_fill_top()
 	var day := Daily.day_number()
 	var done := Daily.tries_on(day) > 0
 	var streak := Daily.streak()
@@ -147,509 +127,209 @@ func on_show() -> void:
 	elif streak > 0:
 		_daily_sub.text = tr("Keep your %d-day streak going.") % streak
 	else:
-		_daily_sub.text = "A new challenge every day. Build your streak."
+		_daily_sub.text = "One small challenge a day"
 	for c in _daily_slot.get_children():
 		c.queue_free()
-	_daily_slot.add_child(Ui.pill("Done", Ui.SOFT, Color("#3B6D11"), 24) if done else Ui.pill("Solve", Ui.ACCENT, Ui.WHITE, 24))
+	_daily_slot.add_child(Ui.pill("Done", Ui.SOFT, Color("#3B6D11"), 26) if done else Ui.pill("Solve", Ui.ACCENT, Ui.WHITE, 26))
 
 
-func _open_game() -> void:
-	app.push(GamePage.new())
+# ---------- Finding a game ----------
+
+## Shows one group of games, or "All".
+func set_filter(name: String) -> void:
+	filter = name
+	for n: String in _chips:
+		var on := n == name
+		var b := Ui.box(Ui.ACCENT if on else Ui.PANEL, Ui.ACCENT if on else Ui.LINE, 48, 3, 8)
+		(_chips[n] as PanelContainer).add_theme_stylebox_override("panel", b)
+		(_chips[n].get_child(0) as Label).add_theme_color_override("font_color", Ui.WHITE if on else Ui.INK)
+	for n: String in _groups:
+		(_groups[n] as Control).visible = name == "All" or n == name
 
 
-## Bagh-Chal (D65): its own card, the square board beside the words.
-func _bagh_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	var s := R.new_game({"board": "baghchal"})
-	for m: int in [R.encode(R.NONE, 12, R.NONE), R.encode(0, 6, R.NONE), R.encode(R.NONE, 2, R.NONE)]:
-		s = R.apply(s, m)
-	art.add_child(BoardPreview.create(s, 330))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	var bagh := Games.tiger_info("baghchal")
-	words.add_child(Ui.heading(str(bagh["title"]), 44))
-	words.add_child(Ui.muted(str(bagh["short"]), 26))
-	var play := Ui.button("Play", _open_bagh, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_bagh)
+## Opens a game's page, and remembers it for Jump back in.
+func open_game(id: String) -> void:
+	Store.note_opened(id)
+	match id:
+		"aadupuli": app.push(GamePage.new())
+		"baghchal": app.push(GamePage.create("baghchal"))
+		"kalah", "pallanguzhi", "oware": app.push(SowingGamePage.create(id))
+		"fourinrow": app.push(FourGamePage.create(id))
+		"reversi": app.push(ReversiGamePage.create(id))
+		"morris": app.push(MorrisGamePage.create(id))
+		"fanorona": app.push(FanoronaGamePage.create(id))
+		"dots": app.push(DotsGamePage.create())
+		"hnefatafl": app.push(HnefataflGamePage.create())
+		"checkers": app.push(CheckersGamePage.create())
+		"ludo": app.push(LudoGamePage.create())
+		"snakes": app.push(SnakesGamePage.create())
+		"dayakattam": app.push(DayakattamGamePage.create())
+		"pachisi": app.push(PachisiGamePage.create())
+
+
+static func title_of(id: String) -> String:
+	return Games.title({"dots": "dots3", "hnefatafl": "hnefatafl7"}.get(id, id))
+
+
+# ---------- Building ----------
+
+## The top of the page: where to start for a new player, else the last games opened.
+func _fill_top() -> void:
+	var recent := Store.recent_games().filter(func(id: String) -> bool: return GAMES.has(id))
+	if _top_shows is Array and _top_shows == recent:
+		return
+	_top_shows = recent
+	for c in _top.get_children():
+		c.queue_free()
+	if recent.is_empty():
+		_top.add_child(Ui.heading("Start here", 44))
+		_top.add_child(_start_card())
+		return
+	_top.add_child(Ui.heading("Jump back in", 44))
+	var row := Ui.hbox(18)
+	for id: String in recent:
+		row.add_child(_tile(id, 180.0 if recent.size() == 3 else ART, recent.size() < 3, recent.size() == 1))
+	_top.add_child(row)
+
+
+func _start_card() -> PanelContainer:
+	var card := _tile("aadupuli", 330.0, true)
+	var buttons := Ui.hbox(16)
+	buttons.add_child(Ui.button("Learn to play", _learn, true, 108))
+	buttons.add_child(Ui.button("Play", open_game.bind("aadupuli"), false, 108))
+	var words: VBoxContainer = card.get_meta("words")
+	words.add_child(_gap(14))
+	words.add_child(buttons)
 	return card
 
 
-## Four in a Row (D68): the wooden stand beside the name, like Bagh-Chal's card.
-func _four_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	var s := F.new_game()
-	for c: int in [3, 3, 2, 4, 4]:  # A few discs in, so the frame looks played.
-		F.drop(s, c)
-	art.add_child(FourPreview.create(s, 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.add_child(Ui.heading(Games.title("fourinrow"), 44))
-	words.add_child(Ui.muted(str(Games.info("fourinrow")["short"]), 26))
-	var play := Ui.button("Play", _open_four, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_four)
-	return card
+func _learn() -> void:
+	Store.note_opened("aadupuli")
+	app.push(load("res://shell/screens/tutorial_screen.gd").create("aadupuli"))
 
 
-func _open_four() -> void:
-	app.push(FourGamePage.create("fourinrow"))
+func _daily_card() -> PanelContainer:
+	var daily := Ui.card(Ui.WARM, Ui.ACCENT_LINE, 26)
+	var row := Ui.hbox(22)
+	row.add_child(Ui.icon("flame", 64, Ui.ACCENT))
+	var words := Ui.vbox(0)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_daily_title = Ui.heading("Daily puzzle", 36)
+	words.add_child(_daily_title)
+	_daily_sub = Ui.muted("", 28)
+	_daily_sub.add_theme_color_override("font_color", WORDS)
+	words.add_child(_daily_sub)
+	row.add_child(words)
+	_daily_slot = Ui.hbox(0)
+	row.add_child(_daily_slot)
+	daily.add_child(row)
+	Ui.on_tap(daily, func() -> void: app.show_tab(1))
+	return daily
 
 
-## Reversi (D72): the wooden tray beside the name, like Four in a Row's card.
-func _reversi_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	art.add_child(ReversiPreview.create(ReversiGamePage.sample_position(), 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.add_child(Ui.heading(Games.title("reversi"), 44))
-	words.add_child(Ui.muted(str(Games.info("reversi")["short"]), 26))
-	var play := Ui.button("Play", _open_reversi, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_reversi)
-	return card
+func _group(g: Array) -> VBoxContainer:
+	var v := Ui.vbox(18)
+	var words := Ui.vbox(0)
+	words.add_child(_gap(16))
+	words.add_child(Ui.heading(g[1], 38))
+	var about := Ui.muted(g[2], 28)
+	about.add_theme_color_override("font_color", WORDS)
+	words.add_child(about)
+	v.add_child(words)
+	var ids: Array = (g[3] as Array).duplicate()
+	if ids.size() % 2 == 1:
+		v.add_child(_tile(ids.pop_front(), ART, true, true))
+	for i in range(0, ids.size(), 2):
+		var row := Ui.hbox(18)
+		row.add_child(_tile(ids[i], ART, true))
+		row.add_child(_tile(ids[i + 1], ART, true))
+		v.add_child(row)
+	return v
 
 
-func _open_reversi() -> void:
-	app.push(ReversiGamePage.create("reversi"))
-
-
-## Nine Men's Morris (D105): the wooden board a few stones in, beside the name.
-func _morris_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	art.add_child(MorrisPreview.create(MorrisGamePage.sample_position(), 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	var ttl := Ui.heading(Games.title("morris"), 44)
-	ttl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(ttl)
-	words.add_child(Ui.muted(str(Games.info("morris")["short"]), 26))
-	var play := Ui.button("Play", _open_morris, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_morris)
-	return card
-
-
-func _open_morris() -> void:
-	app.push(MorrisGamePage.create("morris"))
-
-
-## Fanorona (D113): the carved board a few exchanges in, beside the name.
-func _fanorona_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	box.set_content_margin_all(12)  # The board is wide, so it would touch the card's edges.
-	art.add_child(FanoronaPreview.create(FanoronaGamePage.sample_position(), 276, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	var ttl := Ui.heading(Games.title("fanorona"), 44)
-	ttl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(ttl)
-	words.add_child(Ui.muted(str(Games.info("fanorona")["short"]), 26))
-	var play := Ui.button("Play", _open_fanorona, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_fanorona)
-	return card
-
-
-func _open_fanorona() -> void:
-	app.push(FanoronaGamePage.create("fanorona"))
-
-
-## Dots and Boxes (D109, D110): one card for both boards, a 3 x 3 game a few lines in.
-func _dots_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	art.add_child(DotsPreview.create(DotsGamePage.sample_position(3), 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	var ttl := Ui.heading(Games.title("dots3"), 44)
-	ttl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(ttl)
-	words.add_child(Ui.muted(str(Games.info("dots3")["short"]), 26))
-	var play := Ui.button("Play", _open_dots, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_dots)
-	return card
-
-
-func _open_dots() -> void:
-	app.push(DotsGamePage.create())
-
-
-## Hnefatafl (D117, D118): one card for both boards, the big board a few moves in, and
-## "Viking chess" under the name.
-func _hnefatafl_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	art.add_child(HnefataflPreview.create(HnefataflGamePage.sample_position(11), 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	var ttl := Ui.heading(Games.title("hnefatafl11"), 44)
-	ttl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(ttl)
-	words.add_child(Ui.muted(str(Games.info("hnefatafl11")["short"]), 26))
-	var play := Ui.button("Play", _open_hnefatafl, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_hnefatafl)
-	return card
-
-
-func _open_hnefatafl() -> void:
-	app.push(HnefataflGamePage.create())
-
-
-## Checkers (D76, D80): one card for both rule sets, the board a few moves in.
-func _checkers_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	art.add_child(CheckersPreview.create(CheckersGamePage.sample_position(), 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.add_child(Ui.heading("Checkers", 44))
-	words.add_child(Ui.muted("English or International", 26))
-	var play := Ui.button("Play", _open_checkers, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_checkers)
-	return card
-
-
-func _open_checkers() -> void:
-	app.push(CheckersGamePage.create())
-
-
-## Ludo (D82): the board a little way in, with every colour playing.
-func _ludo_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	art.add_child(LudoPreview.create(LudoGamePage.sample_position(), 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.add_child(Ui.heading("Ludo", 44))
-	words.add_child(Ui.muted("2 to 4 players, roll and race", 26))
-	var play := Ui.button("Play", _open_ludo, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_ludo)
-	return card
-
-
-func _open_ludo() -> void:
-	app.push(LudoGamePage.create())
-
-
-## Snakes and Ladders (D91): the classic board a little way in.
-func _snakes_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	art.add_child(SnakesPreview.create(SnakesGamePage.sample_position("classic"), 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	var title := Ui.heading("Snakes and Ladders", 40)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(title)
-	words.add_child(Ui.muted("Classic or Paramapadham", 26))
-	var play := Ui.button("Play", _open_snakes, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_snakes)
-	return card
-
-
-func _open_snakes() -> void:
-	app.push(SnakesGamePage.create())
-
-
-## Dayakattam (D96): the board a little way in.
-func _dayakattam_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	art.add_child(DayakattamPreview.create(DayakattamGamePage.sample_position(), 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.add_child(Ui.heading("Dayakattam", 44))
-	words.add_child(Ui.muted("Throw the sticks, race and capture", 26))
-	var play := Ui.button("Play", _open_dayakattam, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_dayakattam)
-	return card
-
-
-func _open_dayakattam() -> void:
-	app.push(DayakattamGamePage.create())
-
-
-## Pachisi (D120): a Partners game a little way in.
-func _pachisi_card() -> PanelContainer:
-	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
-	var row := Ui.hbox(0)
-	card.add_child(row)
-	var art := PanelContainer.new()
-	var box := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
-	box.corner_radius_top_right = 0
-	box.corner_radius_bottom_right = 0
-	art.add_theme_stylebox_override("panel", box)
-	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	art.custom_minimum_size.x = 330
-	art.add_child(PachisiPreview.create(PachisiGamePage.sample_position(), 300, true))
-	row.add_child(art)
-	var info := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		info.add_theme_constant_override("margin_" + side, 26)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(6)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.add_child(Ui.heading("Pachisi", 44))
-	words.add_child(Ui.muted(str(Games.info("pachisi")["short"]), 26))
-	var play := Ui.button("Play", _open_pachisi, true, 88)
-	play.custom_minimum_size.x = 200
-	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	words.add_child(play)
-	info.add_child(words)
-	row.add_child(info)
-	Ui.on_tap(card, _open_pachisi)
-	return card
-
-
-func _open_pachisi() -> void:
-	app.push(PachisiGamePage.create())
-
-
-func _open_bagh() -> void:
-	app.push(GamePage.create("baghchal"))
-
-
-## A half-width card: the board mid-game, the name and a few words.
-func _seed_card(id: String) -> PanelContainer:
+## One game: its board, its name and, with `about`, what you do, who plays and how long.
+## `beside` puts the words next to the board, for a tile with a row to itself.
+func _tile(id: String, height: float, about: bool, beside := false) -> PanelContainer:
 	var card := Ui.card(Ui.PANEL, Ui.LINE, 0)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := Ui.vbox(0)
+	card.set_meta("game", id)
+	var v: BoxContainer = Ui.hbox(0) if beside else Ui.vbox(0)
 	card.add_child(v)
 	var art := PanelContainer.new()
-	art.add_theme_stylebox_override("panel", _top_rounded(Ui.MEADOW_DEEP))
+	var frame := Ui.box(Ui.MEADOW_DEEP, Color(0, 0, 0, 0), 34, 0, 0)
+	frame.corner_radius_bottom_right = 0
+	if beside:
+		frame.corner_radius_top_right = 0
+	else:
+		frame.corner_radius_bottom_left = 0
+	frame.content_margin_top = 0 if GROUND.has(id) and id != "fourinrow" else 14
+	frame.content_margin_bottom = 0 if GROUND.has(id) else 14
+	art.add_theme_stylebox_override("panel", frame)
 	art.mouse_filter = Control.MOUSE_FILTER_PASS
-	var s := S.new_game(Games.rules_for(id))
-	for m: int in [2, 9, 4]:  # A few seeds on the move, so the board looks played.
-		if S.legal_moves(s).has(m):
-			s = S.after(s, m)
-	art.add_child(SowingPreview.create(s, 220, true))
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var picture := _art(id, height + 28.0 - frame.content_margin_top - frame.content_margin_bottom)
+	if frame.content_margin_top == 0:
+		(picture.get_child(0) as StillView).round_corners(frame)
+	art.add_child(picture)
 	v.add_child(art)
 	var info := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		info.add_theme_constant_override("margin_" + side, 22)
 	info.mouse_filter = Control.MOUSE_FILTER_PASS
-	var words := Ui.vbox(0)
-	words.add_child(Ui.heading(Games.title(id), 36))
-	words.add_child(Ui.muted(str(Games.info(id)["short"]), 24))
-	info.add_child(words)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(info)
-	Ui.on_tap(card, func() -> void: app.push(SowingGamePage.create(id)))
+	var words := Ui.vbox(2)
+	if beside:
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+	var name := Ui.heading(title_of(id), 36 if about else 32)
+	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(name)
+	if about:
+		for t: String in [GAMES[id][0], "%s  ·  %s" % [tr(GAMES[id][1]), tr(GAMES[id][2])]]:
+			var l := Ui.muted(t, 28)
+			l.add_theme_color_override("font_color", WORDS)
+			words.add_child(l)
+	info.add_child(words)
+	card.set_meta("words", words)
+	Ui.on_tap(card, open_game.bind(id))
 	return card
 
 
-func _top_rounded(fill: Color) -> StyleBoxFlat:
-	var b := Ui.box(fill, Color(0, 0, 0, 0), 34, 0, 0)
-	b.corner_radius_bottom_left = 0
-	b.corner_radius_bottom_right = 0
-	return b
+## A game's board with a few moves played.
+func _art(id: String, height: float) -> Control:
+	match id:
+		"aadupuli", "baghchal":
+			var tiger := id == "aadupuli"
+			var s := R.new_game() if tiger else R.new_game({"board": id})
+			for m: int in ([R.encode(R.NONE, 8, R.NONE), R.encode(3, 9, R.NONE), R.encode(R.NONE, 15, R.NONE)] if tiger
+					else [R.encode(R.NONE, 12, R.NONE), R.encode(0, 6, R.NONE), R.encode(R.NONE, 2, R.NONE)]):
+				s = R.apply(s, m)
+			return BoardPreview.create(s, height)
+		"kalah", "pallanguzhi", "oware":
+			var s := S.new_game(Games.rules_for(id))
+			for m: int in [2, 9, 4]:
+				if S.legal_moves(s).has(m):
+					s = S.after(s, m)
+			return SowingPreview.create(s, height, true)
+		"fourinrow":
+			var s := F.new_game()
+			for c: int in [3, 3, 2, 4, 4]:
+				F.drop(s, c)
+			return FourPreview.create(s, height, true)
+		"reversi": return ReversiPreview.create(ReversiGamePage.sample_position(), height, true)
+		"morris": return MorrisPreview.create(MorrisGamePage.sample_position(), height, true)
+		"fanorona": return FanoronaPreview.create(FanoronaGamePage.sample_position(), height, true)
+		"dots": return DotsPreview.create(DotsGamePage.sample_position(3), height, true)
+		"hnefatafl": return HnefataflPreview.create(HnefataflGamePage.sample_position(11), height, true)
+		"checkers": return CheckersPreview.create(CheckersGamePage.sample_position(), height, true)
+		"ludo": return LudoPreview.create(LudoGamePage.sample_position(), height, true)
+		"snakes": return SnakesPreview.create(SnakesGamePage.sample_position("classic"), height, true)
+		"dayakattam": return DayakattamPreview.create(DayakattamGamePage.sample_position(), height, true)
+	return PachisiPreview.create(PachisiGamePage.sample_position(), height, true)
+
+
+static func _gap(height: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size.y = height
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c

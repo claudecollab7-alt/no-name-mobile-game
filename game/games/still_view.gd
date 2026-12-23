@@ -6,6 +6,21 @@ extends TextureRect
 
 const FRAMES := 3  ## Frames drawn after a change, so late children are in the picture.
 
+## Rounds the picture's corners. Cheap: clipping children would copy the screen each time.
+const ROUNDED := """shader_type canvas_item;
+render_mode blend_premul_alpha;
+uniform vec2 size;
+uniform vec4 radius; // top left, top right, bottom right, bottom left
+void fragment() {
+	vec2 p = UV * size;
+	float r = p.x < size.x * 0.5 ? (p.y < size.y * 0.5 ? radius.x : radius.w) : (p.y < size.y * 0.5 ? radius.y : radius.z);
+	vec2 q = max(vec2(r) - min(p, size - p), vec2(0.0));
+	COLOR = texture(TEXTURE, UV) * clamp(r - length(q) + 0.5, 0.0, 1.0);
+	if (r <= 0.0) { COLOR = texture(TEXTURE, UV); }
+}"""
+
+static var _shader: Shader
+
 var view: SubViewport
 var board: Node2D
 var _left := 0
@@ -46,6 +61,19 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED:  # Android may have dropped the picture.
 		refresh()
+
+
+## Gives the picture the corners of the box it sits in.
+func round_corners(b: StyleBoxFlat) -> void:
+	if _shader == null:
+		_shader = Shader.new()
+		_shader.code = ROUNDED
+	var m := ShaderMaterial.new()
+	m.shader = _shader
+	m.set_shader_parameter("radius", Vector4(b.corner_radius_top_left, b.corner_radius_top_right, b.corner_radius_bottom_right, b.corner_radius_bottom_left))
+	m.set_shader_parameter("size", size)
+	material = m
+	resized.connect(func() -> void: m.set_shader_parameter("size", size))
 
 
 ## Draws the board again over the next few frames.

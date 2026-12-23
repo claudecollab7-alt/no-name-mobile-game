@@ -73,8 +73,8 @@ func _wait_for_result(play: Node) -> Node:
 
 func test_the_home_card_opens_the_page_with_the_first_or_second_choice() -> void:
 	var home: Node = app._tab_screens[0]
-	assert_int(_texts(home).count("Four in a Row")).is_equal(1)  # A real card, no "Soon" tile.
-	home._open_four()
+	assert_int(_texts(home).count("Four in a Row")).is_greater_equal(1)  # A real card, no "Soon" tile.
+	home.open_game("fourinrow")
 	await _frames(2)
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("four_game_page.gd")

@@ -84,8 +84,8 @@ func _wait_for_result(play: Node) -> Node:
 
 func test_the_home_card_opens_the_page_with_the_first_or_second_choice() -> void:
 	var home: Node = app._tab_screens[0]
-	assert_int(_texts(home).count("Reversi")).is_equal(1)
-	home._open_reversi()
+	assert_int(_texts(home).count("Reversi")).is_greater_equal(1)
+	home.open_game("reversi")
 	await _frames(2)
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("reversi_game_page.gd")

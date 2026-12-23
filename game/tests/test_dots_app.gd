@@ -87,8 +87,8 @@ func _wait_for_result(play: Node) -> Node:
 func test_the_home_card_opens_the_page_with_both_boards() -> void:
 	Store.set_last("dots", "dots3")
 	var home: Node = app._tab_screens[0]
-	assert_int(_texts(home).count("Dots and Boxes")).is_equal(1)
-	home._open_dots()
+	assert_int(_texts(home).count("Dots and Boxes")).is_greater_equal(1)
+	home.open_game("dots")
 	await _frames(2)
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("dots_game_page.gd")

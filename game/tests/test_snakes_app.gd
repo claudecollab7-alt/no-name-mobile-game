@@ -80,8 +80,8 @@ func test_the_home_card_opens_the_page_with_the_saved_seats_and_board() -> void:
 	Store.set_last("snakes_seats", "computer,you,empty,player")
 	Store.set_last("snakes_board", "paramapadham")
 	var home: Node = app._tab_screens[0]
-	assert_int(_texts(home).count("Snakes and Ladders")).is_equal(1)
-	home._open_snakes()
+	assert_int(_texts(home).count("Snakes and Ladders")).is_greater_equal(1)
+	home.open_game("snakes")
 	await _frames(2)
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("snakes_game_page.gd")

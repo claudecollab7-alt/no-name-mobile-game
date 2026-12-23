@@ -8,9 +8,20 @@ const PachisiBoard := preload("res://games/pachisi/board/pachisi_board_view.gd")
 const P := preload("res://games/pachisi/pachisi_rules.gd")
 
 var app: Node
+var _saved := {}
+
+
+func after_test() -> void:
+	Store.data = _saved
+	Store.save_data()
 
 
 func before_test() -> void:
+	_saved = Store.data.duplicate(true)
+	Store.data["recent"] = []  # A new player: the Start here card, with its Play button.
+	Store.data["stats"]["played"] = 0
+	for id: String in Store.data["games"]:
+		Store.data["games"][id]["played"] = 0
 	app = auto_free(load("res://main.tscn").instantiate())
 	add_child(app)
 	await _frames(3)
@@ -60,9 +71,9 @@ func _play() -> Button:
 	return app._tab_screens[0].find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Play")[0]
 
 
-## A spot on the Tiger & Goat card, off its Play button.
+## A spot on the picture of the Start here card.
 func _on_card() -> Vector2:
-	return _play().get_global_rect().position + Vector2(-300, 20)
+	return _play().get_global_rect().position + Vector2(-100, -300)
 
 
 func test_a_scroll_that_starts_on_a_card_moves_the_page_and_opens_nothing() -> void:
@@ -91,6 +102,7 @@ func test_a_tap_still_opens_even_when_the_finger_wobbles() -> void:
 	await _drag(_on_card(), Vector2(6, 14), 2)
 	assert_int(_scroller().scroll_vertical).is_equal(0)
 	assert_int(app._stack.size()).is_equal(1)
+	Store.data["recent"] = []  # Keeps the Start here card for the button.
 	app.pop()
 	await _frames(3)
 	await _drag(_play().get_global_rect().get_center(), Vector2(4, -8), 2)

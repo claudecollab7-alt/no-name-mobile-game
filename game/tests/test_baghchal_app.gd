@@ -34,7 +34,7 @@ func _texts(root: Node) -> Array:
 func test_the_home_screen_has_a_bagh_chal_card_that_opens_its_page() -> void:
 	var home: Node = app._tab_screens[0]
 	assert_bool(_texts(home).has("Bagh-Chal")).is_true()
-	home._open_bagh()
+	home.open_game("baghchal")
 	await _frames(2)
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).is_equal("res://shell/screens/game_page.gd")

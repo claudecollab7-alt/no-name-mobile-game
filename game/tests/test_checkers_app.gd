@@ -97,8 +97,8 @@ func _wait_for_result(play: Node) -> Node:
 func test_the_home_card_opens_the_page_and_the_rules_chip_is_remembered() -> void:
 	Store.set_last("checkers", "checkers")
 	var home: Node = app._tab_screens[0]
-	assert_int(_texts(home).count("Checkers")).is_equal(1)
-	home._open_checkers()
+	assert_int(_texts(home).count("Checkers")).is_greater_equal(1)
+	home.open_game("checkers")
 	await _frames(2)
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("checkers_game_page.gd")
@@ -110,7 +110,7 @@ func test_the_home_card_opens_the_page_and_the_rules_chip_is_remembered() -> voi
 	assert_str(page._about.text).is_equal(str(Games.info("checkers_intl")["about"]))
 	app.pop()
 	await _frames(2)
-	home._open_checkers()  # Comes back on International.
+	home.open_game("checkers")  # Comes back on International.
 	await _frames(2)
 	assert_str(_top().game_id).is_equal("checkers_intl")
 

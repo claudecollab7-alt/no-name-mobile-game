@@ -93,8 +93,8 @@ func _settle(play: Node, moves: int) -> void:
 
 func test_the_home_card_opens_the_page_with_the_first_or_second_choice() -> void:
 	var home: Node = app._tab_screens[0]
-	assert_int(_texts(home).count("Nine Men's Morris")).is_equal(1)
-	home._open_morris()
+	assert_int(_texts(home).count("Nine Men's Morris")).is_greater_equal(1)
+	home.open_game("morris")
 	await _frames(2)
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("morris_game_page.gd")

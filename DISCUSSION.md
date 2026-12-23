@@ -3171,7 +3171,26 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 - **Looks** were compared with the old version, picture by picture, for all 13 boards and the Play tab: only faint edge differences.
 - **The phone build** is now a release build, signed with the local test key so that it updates the installed app. The real signing key is still to come (6.1, 6.2).
 - **Tests (12, `tests/test_touch.gd`):** simulated fingers and real touch events, and the pictures.
-- **Not yet known:** how it runs on the phone itself; to be checked there.
+- **Checked on the phone** by you the same day: smooth, and all games fine.
+
+---
+
+## 44. The Play tab, reworked
+
+2026-12-23. You asked for a homepage that is easier to understand. With 16 game cards it had become one long list with four card shapes, the same Play button on every card, and nothing to say which games are quick, use dice or suit a beginner. The look (section 24) stays; the structure is new.
+
+| # | Decision | Date |
+|---|---|---|
+| D125 | **The Play tab answers "what shall I play?"**: Start here or Jump back in, the daily puzzle, then every game as the same tile in a group named for what you do in it, with filters. | 2026-12-23 |
+
+- **Start here** (a new player): Tiger & Goat, with Learn to play and Play.
+- **Jump back in** (everyone else): the last three games opened, kept as `recent` in the save. For players from before this, their most played games.
+- **Groups and filters:** Quick (Quick to learn), Dice (Roll and race), Hunt (Hunt and escape), Capture (Take the pieces), Seeds (Sow the seeds).
+- **Each tile** has the board, the name, what you do in a few plain words, players and minutes. The whole tile opens the game's page.
+- **Gone:** the "More, soon" card, now that all the launch games are here.
+- **A new game** needs a line in `GAMES`, a place in `GROUPS`, and its page and board in `open_game` and `_art` (`shell/screens/home_screen.gd`).
+- On phones the scroll bar no longer takes room beside the cards.
+- **Pictures:** `docs/home/`. **Tests (7, `tests/test_home.gd`).**
 
 ---
 
@@ -3194,6 +3213,7 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-23** — Added section 44: the Play tab reworked (D125): Start here or Jump back in, games grouped by what you do, filters, one kind of tile.
 - **2026-12-23** — Added section 43: the first phone test. Scrolling no longer taps, pages glide, and boards and previews are kept as pictures so they run smoothly.
 - **2026-12-23** — Section 42: Pachisi puzzles (G15.7): 100, four goals, Pass a choice in every puzzle and the answer in eight, every answer proven twice. Pachisi is complete, and with it all 17 launch games.
 - **2026-12-23** — Section 42: Pachisi lessons (G15.6): six on the real cloth in Partners, including passing to wait on a castle; offered once on first play; 6 tests.

@@ -28,6 +28,8 @@ var _trail: Array = []  ## [seconds, y] for the last moments of the drag.
 func _init() -> void:
 	horizontal_scroll_mode = SCROLL_MODE_DISABLED
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	if DisplayServer.is_touchscreen_available():  # No bar taking room beside the cards.
+		vertical_scroll_mode = SCROLL_MODE_SHOW_NEVER
 	set_process(false)
 
 

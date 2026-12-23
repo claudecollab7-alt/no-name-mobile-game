@@ -122,9 +122,9 @@ func _open(id: String, mode: String, side: String, level := "easy") -> Node:
 func test_the_home_card_opens_the_page_with_the_board_and_side_choices() -> void:
 	Store.data["last"].erase("hnefatafl")  # Someone new: 7 x 7 first.
 	var home: Node = app._tab_screens[0]
-	assert_int(_texts(home).count("Hnefatafl")).is_equal(1)
-	assert_bool(_texts(home).has("Viking chess: help the king escape")).is_true()
-	home._open_hnefatafl()
+	assert_int(_texts(home).count("Hnefatafl")).is_greater_equal(1)
+	assert_bool(_texts(home).has("Help the Viking king escape")).is_true()
+	home.open_game("hnefatafl")
 	await _frames(2)
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("hnefatafl_game_page.gd")

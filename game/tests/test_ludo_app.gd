@@ -80,8 +80,8 @@ func _wait_for(cond: Callable, ms := 8000) -> bool:
 func test_the_home_card_opens_the_page_with_the_saved_seats() -> void:
 	Store.set_last("ludo_seats", "computer,you,empty,player")
 	var home: Node = app._tab_screens[0]
-	assert_int(_texts(home).count("Ludo")).is_equal(1)
-	home._open_ludo()
+	assert_int(_texts(home).count("Ludo")).is_greater_equal(1)
+	home.open_game("ludo")
 	await _frames(2)
 	var page: Node = _top()
 	assert_str(page.get_script().resource_path).ends_with("ludo_game_page.gd")
