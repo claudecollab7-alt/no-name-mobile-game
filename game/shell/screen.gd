@@ -29,9 +29,7 @@ func page(scroll := true, top := 72, bottom := 40) -> VBoxContainer:
 	var col := Ui.vbox(24)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if scroll:
-		var sc := ScrollContainer.new()
-		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		sc.mouse_filter = Control.MOUSE_FILTER_PASS
+		var sc := TouchScroll.new()
 		margin.add_child(sc)
 		sc.add_child(col)
 	else:

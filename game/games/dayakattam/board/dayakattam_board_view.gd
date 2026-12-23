@@ -50,6 +50,10 @@ const PASS_HOLD := 0.75
 const STACK := Ludo.STACK
 const LUDO_SIDE := Ludo.N + Ludo.MARGIN * 2.0
 
+const BACK := ["bottom_colour", "cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := ["seats"]  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: D.State
 var interactive := true
 var show_hints := true
@@ -512,12 +516,20 @@ func _anim_lift() -> float:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if not compact:
 		_draw_meadow()
 	_draw_board()
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	for g: Vector2i in focus_points:
 		var c := cell_pos(g)
@@ -533,12 +545,12 @@ func _draw() -> void:
 		var e: Array = drawn[key]
 		var glow: bool = can.has(key[1]) and key[0] == state.turn
 		if glow:
-			draw_arc(e[0] + Vector2(0, -cell * 0.05), cell * TOKEN_R * float(e[1]) * (1.15 + 0.08 * pulse), 0.0, TAU, 40, Color(HINT, 0.45 + 0.45 * pulse), cell * 0.055, true)
+			Round.arc(self, e[0] + Vector2(0, -cell * 0.05), cell * TOKEN_R * float(e[1]) * (1.15 + 0.08 * pulse), 0.0, TAU, 40, Color(HINT, 0.45 + 0.45 * pulse), cell * 0.055)
 		_draw_token(e[0], key[0], float(e[1]))
 	for t in can:
 		var c := token_pos(state.turn, t, D.target(state, state.turn, t, state.dice))
-		draw_circle(c, cell * (0.18 + 0.04 * pulse), Color(HINT, 0.22 + 0.14 * pulse), true, -1.0, true)
-		draw_circle(c, cell * 0.09, Color(HINT, 0.7 + 0.3 * pulse), true, -1.0, true)
+		Round.disc(self, c, cell * (0.18 + 0.04 * pulse), Color(HINT, 0.22 + 0.14 * pulse))
+		Round.disc(self, c, cell * 0.09, Color(HINT, 0.7 + 0.3 * pulse))
 	if busy and _anim_colour >= 0:
 		for b: Array in _anim_back:
 			var k := clampf((_anim_t - _anim_land) / maxf(_anim_len - _anim_land, 0.001), 0.0, 1.0)
@@ -550,16 +562,16 @@ func _draw() -> void:
 func _draw_token(c: Vector2, colour: int, size := 1.0, alpha := 1.0, lift := 0.0) -> void:
 	var tones: Array = TONES[colour]
 	var r := cell * TOKEN_R * size
-	draw_circle(c + Vector2(0, r * 0.18 + lift * cell * 0.4), r * (1.0 - lift * 0.5), Color(0, 0, 0, 0.28 * alpha), true, -1.0, true)
+	Round.disc(self, c + Vector2(0, r * 0.18 + lift * cell * 0.4), r * (1.0 - lift * 0.5), Color(0, 0, 0, 0.28 * alpha))
 	var top := c - Vector2(0, lift * cell)
-	draw_circle(top + Vector2(0, r * 0.12), r, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(top, r * 0.97, Color(tones[0], alpha), true, -1.0, true)
-	draw_arc(top, r * 0.74, 0.0, TAU, 36, Color(1, 1, 1, 0.9 * alpha), r * 0.13, true)
+	Round.disc(self, top + Vector2(0, r * 0.12), r, Color(tones[1], alpha))
+	Round.disc(self, top, r * 0.97, Color(tones[0], alpha))
+	Round.arc(self, top, r * 0.74, 0.0, TAU, 36, Color(1, 1, 1, 0.9 * alpha), r * 0.13)
 	var head := top - Vector2(0, r * 0.22)
-	draw_circle(head + Vector2(0, r * 0.1), r * 0.5, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(head, r * 0.48, Color(tones[0], alpha), true, -1.0, true)
-	draw_circle(head - Vector2(r * 0.16, r * 0.17), r * 0.15, Color(tones[2], alpha), true, -1.0, true)
-	draw_circle(head - Vector2(r * 0.19, r * 0.2), r * 0.07, Color(1, 1, 1, 0.75 * alpha), true, -1.0, true)
+	Round.disc(self, head + Vector2(0, r * 0.1), r * 0.5, Color(tones[1], alpha))
+	Round.disc(self, head, r * 0.48, Color(tones[0], alpha))
+	Round.disc(self, head - Vector2(r * 0.16, r * 0.17), r * 0.15, Color(tones[2], alpha))
+	Round.disc(self, head - Vector2(r * 0.19, r * 0.2), r * 0.07, Color(1, 1, 1, 0.75 * alpha))
 
 
 func _draw_board() -> void:
@@ -617,10 +629,10 @@ func _draw_rosette(c: Vector2, r: float) -> void:
 	for k in 8:
 		var a := TAU * k / 8.0
 		draw_set_transform(c + Vector2(cos(a), sin(a)) * r * 0.5, a, Vector2(1.0, 0.45))
-		draw_circle(Vector2.ZERO, r * 0.5, Color(CENTRE_DARK, 0.55), true, -1.0, true)
+		Round.disc(self, Vector2.ZERO, r * 0.5, Color(CENTRE_DARK, 0.55))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_circle(c, r * 0.28, Color(CENTRE_DARK, 0.8), true, -1.0, true)
-	draw_circle(c, r * 0.14, Color(1, 1, 1, 0.6), true, -1.0, true)
+	Round.disc(self, c, r * 0.28, Color(CENTRE_DARK, 0.8))
+	Round.disc(self, c, r * 0.14, Color(1, 1, 1, 0.6))
 
 
 func _arrow(a: Vector2, b: Vector2, color: Color, width: float) -> void:
@@ -655,13 +667,13 @@ func _draw_pads(pulse: float) -> void:
 		if colour < names.size() and str(names[colour]) != "":
 			_draw_name(Rect2(c.x - w * 0.5 + h * 1.15, c.y - h * 0.5, w - h * 1.15 - u * 3.05, h), str(names[colour]), colour, here)
 		for t in D.TOKENS:  # Empty spots for tokens not yet on the board.
-			draw_circle(wait_pos(colour, t), u * 0.26, Color(TONES[colour][1], 0.25), true, -1.0, true)
+			Round.disc(self, wait_pos(colour, t), u * 0.26, Color(TONES[colour][1], 0.25))
 	if D.is_over(state):
 		return
 	var at := die_pos(_die_colour)
 	var waiting := not busy and state.phase == D.ROLL and interactive
 	if waiting:
-		draw_arc(at, u * (0.9 + 0.05 * pulse), 0.0, TAU, 40, Color(HINT, 0.4 + 0.5 * pulse), u * 0.07, true)
+		Round.arc(self, at, u * (0.9 + 0.05 * pulse), 0.0, TAU, 40, Color(HINT, 0.4 + 0.5 * pulse), u * 0.07)
 	if _rolling:
 		var k := clampf(_roll_t / ROLL_LEN, 0.0, 1.0)
 		var flip := int(_roll_t / 0.08)
@@ -702,22 +714,22 @@ func _draw_sticks(c: Vector2, faces: Vector2i, spin: float) -> void:
 		else:
 			for k in face:
 				var y := (k - (face - 1) * 0.5) * size.y * 0.28
-				draw_circle(Vector2(0, y), size.x * 0.2, Ludo.PIP, true, -1.0, true)
+				Round.disc(self, Vector2(0, y), size.x * 0.2, Ludo.PIP)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The throw, as a number in a small round badge (two blanks make 12).
 func _draw_badge(c: Vector2, value: int) -> void:
 	var u := unit()
-	draw_circle(c, u * 0.3, Color(1, 1, 1, 0.95), true, -1.0, true)
-	draw_arc(c, u * 0.3, 0.0, TAU, 32, BRASS_DARK, maxf(1.0, u * 0.04), true)
+	Round.disc(self, c, u * 0.3, Color(1, 1, 1, 0.95))
+	Round.arc(self, c, u * 0.3, 0.0, TAU, 32, BRASS_DARK, maxf(1.0, u * 0.04))
 	_draw_text(c, str(value), u * 0.34, INK)
 
 
 func _draw_medal(c: Vector2, place: int) -> void:
 	var u := unit()
 	var medal: Color = [Color("#F2C14E"), Color("#C9D0D6"), Color("#D08B4E"), Color("#B9A58A")][mini(place, 3)]
-	draw_circle(c, u * 0.62, medal, true, -1.0, true)
+	Round.disc(self, c, u * 0.62, medal)
 	draw_circle(c, u * 0.53, Color(1, 1, 1, 0.3), false, u * 0.05, true)
 	_draw_text(c, ["1st", "2nd", "3rd", "4th"][mini(place, 3)], u * 0.42, INK)
 
@@ -760,8 +772,8 @@ func _draw_meadow() -> void:
 		if daisy:
 			for k in 5:
 				var a := TAU * k / 5.0
-				draw_circle(p + Vector2(cos(a), sin(a)) * u * 0.1, u * 0.075, Ludo.FLOWER, true, -1.0, true)
-			draw_circle(p, u * 0.06, Ludo.FLOWER_EYE, true, -1.0, true)
+				Round.disc(self, p + Vector2(cos(a), sin(a)) * u * 0.1, u * 0.075, Ludo.FLOWER)
+			Round.disc(self, p, u * 0.06, Ludo.FLOWER_EYE)
 		else:
 			var pts := PackedVector2Array()
 			for k in 7:

@@ -41,6 +41,10 @@ const DISC_R := 0.37  ## Disc radius, in cells.
 const TOP_ROOM := 1.0  ## Space above the frame for a disc to start falling from, in cells.
 const FEET := 0.75  ## Feet and ground below the frame, in cells.
 
+const BACK := ["cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := []  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: F.State
 var interactive := true  ## False for the result screen and while the computer thinks.
 var show_hints := true
@@ -216,19 +220,29 @@ func _fall_pos() -> Vector2:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	_draw_ground()
 	if not compact:
 		_draw_feet()
 	_draw_frame()
+	for col in F.COLS:
+		for row in F.ROWS:
+			_draw_hole(cell_pos(col, row))
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	var hints := show_hints and interactive and not busy and F.result(state) == F.ONGOING
 	for col in F.COLS:
 		for row in F.ROWS:
 			var c := cell_pos(col, row)
-			_draw_hole(c)
 			var who := F.owner_at(state, col, row)
 			if who >= 0 and not (col == _fall_col and row == _fall_row):
 				_draw_disc(c, who)
@@ -325,21 +339,21 @@ func _draw_frame() -> void:
 ## A hole through the frame: the meadow behind, shaded along its top edge.
 func _draw_hole(c: Vector2) -> void:
 	var r := cell * HOLE_R
-	draw_circle(c + Vector2(0, r * 0.06), r * 1.08, Color(WOOD_SHINE, 0.85), true, -1.0, true)
-	draw_circle(c, r * 1.04, WOOD_EDGE, true, -1.0, true)
-	draw_circle(c, r, HOLE, true, -1.0, true)
-	draw_arc(c, r * 0.9, PI * 1.08, PI * 1.92, 20, Color(HOLE_SHADE, 0.7), r * 0.2, true)
+	Round.disc(self, c + Vector2(0, r * 0.06), r * 1.08, Color(WOOD_SHINE, 0.85))
+	Round.disc(self, c, r * 1.04, WOOD_EDGE)
+	Round.disc(self, c, r, HOLE)
+	Round.arc(self, c, r * 0.9, PI * 1.08, PI * 1.92, 20, Color(HOLE_SHADE, 0.7), r * 0.2)
 
 
 ## A disc: face, darker rim, a raised inner ring and a little shine.
 func _draw_disc(c: Vector2, who: int) -> void:
 	var tones: Array = DISCS[who]
 	var r := cell * DISC_R
-	draw_circle(c + Vector2(0, r * 0.1), r, Color(0, 0, 0, 0.2), true, -1.0, true)
-	draw_circle(c, r, tones[1], true, -1.0, true)
-	draw_circle(c, r * 0.9, tones[0], true, -1.0, true)
-	draw_arc(c, r * 0.6, 0.0, TAU, 32, tones[2], r * 0.1, true)
-	draw_arc(c, r * 0.72, PI * 1.15, PI * 1.55, 10, Color(1, 1, 1, 0.55), r * 0.1, true)
+	Round.disc(self, c + Vector2(0, r * 0.1), r, Color(0, 0, 0, 0.2))
+	Round.disc(self, c, r, tones[1])
+	Round.disc(self, c, r * 0.9, tones[0])
+	Round.arc(self, c, r * 0.6, 0.0, TAU, 32, tones[2], r * 0.1)
+	Round.arc(self, c, r * 0.72, PI * 1.15, PI * 1.55, 10, Color(1, 1, 1, 0.55), r * 0.1)
 
 
 func _draw_win(pulse: float) -> void:
@@ -372,12 +386,12 @@ func _tuft(base: Vector2, h: float) -> void:
 func _daisy(c: Vector2, r: float) -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
-		draw_circle(c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER, true, -1.0, true)
-	draw_circle(c, r * 0.6, FLOWER_EYE, true, -1.0, true)
+		Round.disc(self, c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER)
+	Round.disc(self, c, r * 0.6, FLOWER_EYE)
 
 
 func _ring(c: Vector2, r: float, color: Color, width: float) -> void:
-	draw_arc(c, r, 0.0, TAU, 40, color, width, true)
+	Round.arc(self, c, r, 0.0, TAU, 40, color, width)
 
 
 func _ellipse(c: Vector2, r: Vector2, color: Color) -> void:

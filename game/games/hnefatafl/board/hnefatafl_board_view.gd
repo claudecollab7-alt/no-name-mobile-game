@@ -50,6 +50,10 @@ const SLIDE_LEN := 0.16  ## Seconds for a one-square slide (longer slides take a
 const FADE_LEN := 0.22  ## Seconds for a taken piece to lift away.
 const NEAR := 0.75  ## A tap within this many cells of a dot counts as that dot.
 
+const BACK := ["size", "cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := []  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: H.State
 var size := H.DEFAULT_SIZE
 var interactive := true  ## False for the result screen and while the computer thinks.
@@ -353,12 +357,20 @@ func end_squares() -> PackedInt32Array:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if not compact:
 		_draw_meadow()
 	_draw_board()
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	var over := H.is_over(state) and not busy
 	# The last move: where it came from and where it went.
@@ -391,8 +403,8 @@ func _draw() -> void:
 	else:
 		for c in targets():
 			var at := square_pos(c)
-			draw_circle(at, cell * (0.17 + 0.03 * pulse), Color(HINT, 0.16 + 0.12 * pulse), true, -1.0, true)
-			draw_circle(at, cell * 0.09, Color(HINT, 0.65 + 0.3 * pulse), true, -1.0, true)
+			Round.disc(self, at, cell * (0.17 + 0.03 * pulse), Color(HINT, 0.16 + 0.12 * pulse))
+			Round.disc(self, at, cell * 0.09, Color(HINT, 0.65 + 0.3 * pulse))
 		var lifted := square_pos(_picked) - Vector2(0, cell * 0.08)
 		var piece := state.board[_picked]
 		_draw_piece(lifted, piece, 1.0, 0.08)
@@ -423,14 +435,14 @@ func _tint(c: int, color: Color) -> void:
 func _draw_piece(c: Vector2, piece: int, alpha := 1.0, lift := 0.0) -> void:
 	var tones: Array = PIECES[H.side_of(piece)]
 	var r := cell * (KING_R if piece == H.KING else PIECE_R)
-	draw_circle(c + Vector2(0, r * 0.14 + lift * cell * 0.6), r * (1.0 - lift), Color(0, 0, 0, 0.28 * alpha), true, -1.0, true)
+	Round.disc(self, c + Vector2(0, r * 0.14 + lift * cell * 0.6), r * (1.0 - lift), Color(0, 0, 0, 0.28 * alpha))
 	var top := c - Vector2(0, lift * cell)
-	draw_circle(top + Vector2(0, r * 0.09), r, Color(tones[1], alpha), true, -1.0, true)  # The side.
-	draw_circle(top, r, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(top - Vector2(0, r * 0.03), r * 0.88, Color(tones[0], alpha), true, -1.0, true)
-	draw_arc(top - Vector2(0, r * 0.03), r * 0.68, PI * 1.12, PI * 1.5, 12, Color(tones[2], 0.45 * alpha), r * 0.1, true)
+	Round.disc(self, top + Vector2(0, r * 0.09), r, Color(tones[1], alpha))  # The side.
+	Round.disc(self, top, r, Color(tones[1], alpha))
+	Round.disc(self, top - Vector2(0, r * 0.03), r * 0.88, Color(tones[0], alpha))
+	Round.arc(self, top - Vector2(0, r * 0.03), r * 0.68, PI * 1.12, PI * 1.5, 12, Color(tones[2], 0.45 * alpha), r * 0.1)
 	if piece == H.KING:
-		draw_arc(top, r * 0.8, 0.0, TAU, 40, Color(CROWN_EDGE, 0.55 * alpha), maxf(1.0, r * 0.06), true)
+		Round.arc(self, top, r * 0.8, 0.0, TAU, 40, Color(CROWN_EDGE, 0.55 * alpha), maxf(1.0, r * 0.06))
 		_draw_crown(top + Vector2(0, r * 0.06), r * 0.5, alpha)
 
 
@@ -448,8 +460,8 @@ func _draw_crown(c: Vector2, w: float, alpha: float) -> void:
 	draw_polyline(outline, Color(CROWN_EDGE, alpha), maxf(1.0, w * 0.14), true)
 	for x: float in [-w, 0.0, w]:
 		var tip := base + Vector2(x, -h if x == 0.0 else -h * 0.6)
-		draw_circle(tip, w * 0.15, Color(CROWN, alpha), true, -1.0, true)
-		draw_arc(tip, w * 0.15, 0.0, TAU, 12, Color(CROWN_EDGE, alpha), maxf(1.0, w * 0.08), true)
+		Round.disc(self, tip, w * 0.15, Color(CROWN, alpha))
+		Round.arc(self, tip, w * 0.15, 0.0, TAU, 12, Color(CROWN_EDGE, alpha), maxf(1.0, w * 0.08))
 
 
 func _draw_board() -> void:
@@ -506,8 +518,8 @@ func _knot(c: Vector2, r: float, throne: bool) -> void:
 
 
 func _carve_arc(c: Vector2, r: float, from: float, to: float, w: float) -> void:
-	draw_arc(c + Vector2(0, w * 0.35), r, from, to, 40, Color(1, 1, 1, 0.22), w, true)
-	draw_arc(c, r, from, to, 40, GROOVE, w, true)
+	Round.arc(self, c + Vector2(0, w * 0.35), r, from, to, 40, Color(1, 1, 1, 0.22), w)
+	Round.arc(self, c, r, from, to, 40, GROOVE, w)
 
 
 func _groove(a: Vector2, b: Vector2, w: float) -> void:
@@ -554,12 +566,12 @@ func _tuft(base: Vector2, h: float) -> void:
 func _daisy(c: Vector2, r: float) -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
-		draw_circle(c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER, true, -1.0, true)
-	draw_circle(c, r * 0.6, FLOWER_EYE, true, -1.0, true)
+		Round.disc(self, c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER)
+	Round.disc(self, c, r * 0.6, FLOWER_EYE)
 
 
 func _ring(c: Vector2, r: float, color: Color, width: float) -> void:
-	draw_arc(c, r, 0.0, TAU, 40, color, width, true)
+	Round.arc(self, c, r, 0.0, TAU, 40, color, width)
 
 
 ## Redraws the glows, e.g. after the computer's move hands the turn back.

@@ -46,6 +46,10 @@ const VIEWS := {
 	"baghchal": {"min": Vector2(0, 0), "size": Vector2(400, 400), "pad": [70.0, 175.0, 70.0, 70.0], "stretch": 1.0, "piece": 1.85},
 }
 
+const BACK := ["_board", "_view", "_pk", "unit", "unit_y", "plank", "origin", "_area"]  ## What _draw_back depends on.
+const BACK_STATE := []  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: R.State
 var plank := Rect2()
 var unit := 1.0  ## Screen pixels per board-picture unit, horizontally (also sizes pieces and lines).
@@ -134,9 +138,8 @@ func _process(delta: float) -> void:
 		queue_redraw()  # Only the pulses animate; skip redraws when there are none.
 
 
-func _draw() -> void:
-	if plank.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if _board == "baghchal":
 		_draw_himalaya()
 	else:
@@ -148,21 +151,30 @@ func _draw() -> void:
 		draw_polyline(pts, PATH_EDGE, 11.0 * unit, true)
 		draw_polyline(pts, PATH, 5.5 * unit, true)
 	for i in R.point_count(state):
-		draw_circle(point_pos(i), 5.5 * unit, STONE, true, -1.0, true)
+		Round.disc(self, point_pos(i), 5.5 * unit, STONE)
+
+
+func _draw() -> void:
+	if plank.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	_draw_last_move()
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	# Placement targets are a hint and follow the setting; a selected piece always shows its moves.
 	if show_hints or selected >= 0:
 		for p: int in targets:
 			var c := point_pos(p)
-			draw_circle(c, (8.5 + 2.5 * pulse) * unit, Color(HINT, 0.45 + 0.4 * pulse), true, -1.0, true)
+			Round.disc(self, c, (8.5 + 2.5 * pulse) * unit, Color(HINT, 0.45 + 0.4 * pulse))
 	for p in focus_points:
-		draw_arc(point_pos(p), (23.0 + 3.0 * pulse) * unit * _pk, 0.0, TAU, 48, Color(FOCUS, 0.55 + 0.45 * pulse), 3.2 * unit, true)
+		Round.arc(self, point_pos(p), (23.0 + 3.0 * pulse) * unit * _pk, 0.0, TAU, 48, Color(FOCUS, 0.55 + 0.45 * pulse), 3.2 * unit)
 
 
 func _draw_scene() -> void:
 	# Setting sun behind a far green ridge, and two birds.
-	draw_circle(_sp(Vector2(486, 10)), 24.0 * unit, SUN, true, -1.0, true)
+	Round.disc(self, _sp(Vector2(486, 10)), 24.0 * unit, SUN)
 	var ridge := _path([Vector2(-60, 400)], [
 		[Vector2(40, 0), Vector2(170, 32)], [Vector2(270, 62), Vector2(380, 26)],
 		[Vector2(490, -10), Vector2(600, 52)]])
@@ -437,5 +449,5 @@ func _draw_last_move() -> void:
 	if from_index != R.NONE:
 		var from := point_pos(from_index)
 		draw_line(from, to, Color(LAST, 0.35), 7.0 * unit, true)
-		draw_arc(from, 11.0 * unit * _pk, 0.0, TAU, 32, mark, 2.4 * unit, true)
-	draw_circle(to, 22.0 * unit * _pk, Color(LAST, 0.22), true, -1.0, true)
+		Round.arc(self, from, 11.0 * unit * _pk, 0.0, TAU, 32, mark, 2.4 * unit)
+	Round.disc(self, to, 22.0 * unit * _pk, Color(LAST, 0.22))

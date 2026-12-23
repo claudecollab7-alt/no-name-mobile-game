@@ -25,6 +25,7 @@ const AVATAR_COLOURS: Array[Color] = [Color("#FBE3CF"), Color("#EEF2E6"), Color(
 const DISPLAY_FONT := "res://assets/fonts/Fredoka-Variable.ttf"
 const BODY_FONT := "res://assets/fonts/Figtree-Variable.ttf"
 const Piece := preload("res://games/aadupuli/board/piece.gd")
+const TAP_REACH := 44.0  ## How far a finger may wander (about 16 dp) and still tap.
 
 static var _fonts := {}
 static var _icons := {}
@@ -174,10 +175,25 @@ static func on_tap(c: Control, action: Callable) -> void:
 	c.mouse_filter = Control.MOUSE_FILTER_STOP
 	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	c.gui_input.connect(func(e: InputEvent) -> void:
-		var mb := e as InputEventMouseButton
-		if mb != null and mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+		if is_tap(c, e):
 			Sfx.tap()
 			action.call())
+
+
+## True when `e` ends a tap on `c`: the finger went down and came up on it, near the same
+## spot. A finger that slid away, or began a scroll, taps nothing.
+static func is_tap(c: Control, e: InputEvent) -> bool:
+	var mb := e as InputEventMouseButton
+	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	if mb.pressed:
+		c.set_meta("tap_from", mb.global_position)
+		return false
+	if not c.has_meta("tap_from"):
+		return false
+	var from: Vector2 = c.get_meta("tap_from")
+	c.remove_meta("tap_from")
+	return Rect2(Vector2.ZERO, c.size).has_point(mb.position) and from.distance_to(mb.global_position) <= TAP_REACH
 
 
 # ---------- Icons (Tabler, MIT; assets/icons) ----------

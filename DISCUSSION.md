@@ -3156,6 +3156,25 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 
 ---
 
+## 43. First phone test: touch and smoothness
+
+2026-12-23. The first install of all 17 games on a real phone (version 0.1.0) showed two faults: scrolling opened whatever was under the finger, and nothing felt smooth. Both are fixed in 0.1.1.
+
+- **Taps.** Cards, tabs and switches acted on any finger lift, and kept the drag to themselves, so a page only scrolled from the gaps between them.
+  - `shell/widgets/touch_scroll.gd` is now the scroll on every page: a drag may start anywhere, past about 8 dp it becomes a scroll, and what was under the finger is let go untapped. The page follows the finger, glides after a flick, and a touch stops the glide.
+  - `Ui.is_tap` counts a tap only when the finger comes up on the same control, near where it went down.
+- **Previews.** The Play tab drew every game's board from scratch on every frame, up to 4,500 draw calls. `games/still_view.gd` draws each preview once and keeps the picture: about 60 to 110 draw calls.
+- **Boards in play.** Boards redraw on every frame while hints pulse or a piece moves.
+  - `games/board_back.gd` keeps the part that never moves as a picture. Each board draws it in `_draw_back()` and lists what it depends on in `BACK` and `BACK_STATE`; **a new board, or a new value used in `_draw_back()`, must be listed there**.
+  - `games/round.gd` draws smooth discs, rings and arcs from ready-made pictures. Use `Round.disc` and `Round.arc` in boards instead of `draw_circle` and `draw_arc`.
+  - Redraw time on the laptop: Snakes 57 to 3 ms, Fanorona 30 to 7, Pachisi 28 to 8, Hnefatafl 24 to 6, Ludo 24 to 4.
+- **Looks** were compared with the old version, picture by picture, for all 13 boards and the Play tab: only faint edge differences.
+- **The phone build** is now a release build, signed with the local test key so that it updates the installed app. The real signing key is still to come (6.1, 6.2).
+- **Tests (12, `tests/test_touch.gd`):** simulated fingers and real touch events, and the pictures.
+- **Not yet known:** how it runs on the phone itself; to be checked there.
+
+---
+
 ## Change log
 
 - **2026-11-14** — Document created from the first discussion.
@@ -3175,6 +3194,7 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-23** — Added section 43: the first phone test. Scrolling no longer taps, pages glide, and boards and previews are kept as pictures so they run smoothly.
 - **2026-12-23** — Section 42: Pachisi puzzles (G15.7): 100, four goals, Pass a choice in every puzzle and the answer in eight, every answer proven twice. Pachisi is complete, and with it all 17 launch games.
 - **2026-12-23** — Section 42: Pachisi lessons (G15.6): six on the real cloth in Partners, including passing to wait on a castle; offered once on first play; 6 tests.
 - **2026-12-23** — Section 42: Pachisi online (G15.5): Partners and Alone matched apart, Partner seats played by their partner's player, passing through the server, a team losing when its only person leaves; 13 tests.

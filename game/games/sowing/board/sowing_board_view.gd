@@ -39,6 +39,10 @@ const STORE_W := 1.25  ## Kalah stores, in pit columns.
 const CHIP_GAP := 0.88  ## Count chips sit this far (in cells) beyond the pit's centre.
 const GOLDEN := 2.39996  ## Golden angle: seeds spiral out evenly and never reshuffle.
 
+const BACK := ["bottom", "cell", "tray", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := ["game"]  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: S.State
 var bottom := 0:  ## The player whose row runs along the bottom of the screen.
 	set(value):
@@ -349,16 +353,25 @@ func _sync() -> void:
 
 # ---------- Drawing ----------
 
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
+	_draw_ground()
+	_draw_tray()
+	for pit in state.pits.size():
+		_draw_hollow(pit_pos(pit), pit_radii())
+
+
 func _draw() -> void:
 	if state == null or tray.size == Vector2.ZERO:
 		return
-	_draw_ground()
-	_draw_tray()
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	var hints := show_hints and interactive and not busy and not state.over
 	for pit in state.pits.size():
 		var c := pit_pos(pit)
-		_draw_hollow(c, pit_radii())
 		if pit == last_pit:
 			_ring(c, pit_radii() * 1.22, Color(LAST, 0.9), 0.05 * cell)
 		if hints and _allowed(pit):
@@ -443,8 +456,8 @@ func _tuft(base: Vector2, h: float) -> void:
 func _daisy(c: Vector2, r: float) -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
-		draw_circle(c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER, true, -1.0, true)
-	draw_circle(c, r * 0.6, FLOWER_EYE, true, -1.0, true)
+		Round.disc(self, c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER)
+	Round.disc(self, c, r * 0.6, FLOWER_EYE)
 
 
 func _draw_tray() -> void:

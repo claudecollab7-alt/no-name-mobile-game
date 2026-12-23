@@ -18,7 +18,7 @@ static func create(s: F.State, height := 260.0, compact := false) -> FourPreview
 	p.board.show_hints = false
 	p.board.reduce_motion = true
 	p.board.compact = compact
-	p.add_child(p.board)
+	StillView.hold(p, p.board)
 	p.board.set_state(s)
 	p.resized.connect(func() -> void: p.board.layout(p.size))
 	return p

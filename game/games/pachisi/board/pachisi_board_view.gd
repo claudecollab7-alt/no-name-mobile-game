@@ -65,6 +65,10 @@ const PAD := Vector2(7.2, 4.8)  ## A pad's size, in squares.
 const WAIT := 0.62  ## Size of a piece waiting in the Charkoni.
 const AT_HOME := 0.7  ## Size of a piece home, on its pad.
 
+const BACK := ["bottom_colour", "cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := ["seats"]  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: P.State
 var interactive := true
 var show_hints := true
@@ -555,12 +559,20 @@ func _anim_lift() -> float:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if not compact:
 		_draw_meadow()
 	_draw_cloth()
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	for g: Vector2i in focus_points:
 		var c := cell_pos(g)
@@ -580,14 +592,14 @@ func _draw() -> void:
 		var pos: int = state.tokens[key[0]][key[1]]
 		var glow: bool = key[0] == state.turn and (can.has(key[1]) or (waiting_glow and pos == P.CHARKONI))
 		if pos == P.CHARKONI:  # A linen seat, so every colour shows on the maroon.
-			draw_circle(e[0] + Vector2(0, cell * 0.04), cell * PIECE_R * float(e[1]) * 1.12, Color(LINEN, 0.9), true, -1.0, true)
+			Round.disc(self, e[0] + Vector2(0, cell * 0.04), cell * PIECE_R * float(e[1]) * 1.12, Color(LINEN, 0.9))
 		if glow:
-			draw_arc(e[0] + Vector2(0, -cell * 0.05), cell * PIECE_R * float(e[1]) * (1.18 + 0.08 * pulse), 0.0, TAU, 40, Color(HINT, 0.45 + 0.45 * pulse), cell * 0.06, true)
+			Round.arc(self, e[0] + Vector2(0, -cell * 0.05), cell * PIECE_R * float(e[1]) * (1.18 + 0.08 * pulse), 0.0, TAU, 40, Color(HINT, 0.45 + 0.45 * pulse), cell * 0.06)
 		_draw_piece(e[0], key[0], float(e[1]))
 	for t in can:
 		var c := token_pos(state.turn, t, P.target(state, state.turn, t, state.dice))
-		draw_circle(c, cell * (0.2 + 0.04 * pulse), Color(HINT, 0.25 + 0.14 * pulse), true, -1.0, true)
-		draw_circle(c, cell * 0.1, Color(HINT, 0.75 + 0.25 * pulse), true, -1.0, true)
+		Round.disc(self, c, cell * (0.2 + 0.04 * pulse), Color(HINT, 0.25 + 0.14 * pulse))
+		Round.disc(self, c, cell * 0.1, Color(HINT, 0.75 + 0.25 * pulse))
 	if busy and _anim_colour >= 0:
 		for b: Array in _anim_back:
 			var k := clampf((_anim_t - _anim_land) / maxf(_anim_len - _anim_land, 0.001), 0.0, 1.0)
@@ -600,10 +612,10 @@ func _draw() -> void:
 func _draw_piece(c: Vector2, colour: int, size := 1.0, alpha := 1.0, lift := 0.0) -> void:
 	var tones: Array = TONES[colour]
 	var r := cell * PIECE_R * size
-	draw_circle(c + Vector2(0, r * 0.2 + lift * cell * 0.4), r * (1.0 - lift * 0.5), Color(0, 0, 0, 0.3 * alpha), true, -1.0, true)
+	Round.disc(self, c + Vector2(0, r * 0.2 + lift * cell * 0.4), r * (1.0 - lift * 0.5), Color(0, 0, 0, 0.3 * alpha))
 	var base := c - Vector2(0, lift * cell) + Vector2(0, r * 0.25)
 	draw_set_transform(base, 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, r, Color(tones[1], alpha), true, -1.0, true)
+	Round.disc(self, Vector2.ZERO, r, Color(tones[1], alpha))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var dome := PackedVector2Array()
 	for k in 17:
@@ -612,11 +624,11 @@ func _draw_piece(c: Vector2, colour: int, size := 1.0, alpha := 1.0, lift := 0.0
 	draw_colored_polygon(dome, Color(tones[0], alpha))
 	draw_polyline(dome, Color(tones[1], alpha), maxf(1.0, r * 0.1), true)
 	var top := base - Vector2(0, r * 1.25)
-	draw_circle(top, r * 0.32, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(top - Vector2(0, r * 0.04), r * 0.27, Color(tones[0], alpha), true, -1.0, true)
-	draw_circle(top - Vector2(r * 0.09, r * 0.11), r * 0.09, Color(tones[2], alpha), true, -1.0, true)
+	Round.disc(self, top, r * 0.32, Color(tones[1], alpha))
+	Round.disc(self, top - Vector2(0, r * 0.04), r * 0.27, Color(tones[0], alpha))
+	Round.disc(self, top - Vector2(r * 0.09, r * 0.11), r * 0.09, Color(tones[2], alpha))
 	draw_line(base + Vector2(-r * 0.45, -r * 0.35), base + Vector2(-r * 0.2, -r * 0.95), Color(tones[2], 0.75 * alpha), maxf(1.0, r * 0.13), true)
-	draw_arc(base + Vector2(0, -r * 0.42), r * 0.62, PI * 0.15, PI * 0.85, 12, Color(1, 1, 1, 0.55 * alpha), maxf(1.0, r * 0.08), true)
+	Round.arc(self, base + Vector2(0, -r * 0.42), r * 0.62, PI * 0.15, PI * 0.85, 12, Color(1, 1, 1, 0.55 * alpha), maxf(1.0, r * 0.08))
 
 
 ## The cloth cross: a maroon hem, linen squares stitched in gold, each middle column tinted
@@ -678,8 +690,8 @@ func _draw_castle(m: Vector2) -> void:
 	draw_line(m + Vector2(s, -s), m + Vector2(-s, s), Color(MAROON, 0.85), w, true)
 	for k in 12:
 		var a := TAU * k / 12.0
-		draw_circle(m + Vector2(cos(a), sin(a)) * cell * 0.4, cell * 0.035, Color(MAROON, 0.6), true, -1.0, true)
-	draw_circle(m, cell * 0.08, GOLD, true, -1.0, true)
+		Round.disc(self, m + Vector2(cos(a), sin(a)) * cell * 0.4, cell * 0.035, Color(MAROON, 0.6))
+	Round.disc(self, m, cell * 0.08, GOLD)
 
 
 ## The Charkoni's rosette: eight gold petals round a gold eye.
@@ -687,11 +699,11 @@ func _draw_rosette(c: Vector2, r: float) -> void:
 	for k in 8:
 		var a := TAU * k / 8.0 + TAU / 16.0
 		draw_set_transform(c + Vector2(cos(a), sin(a)) * r * 0.5, a, Vector2(1.0, 0.4))
-		draw_circle(Vector2.ZERO, r * 0.45, Color(GOLD, 0.45), true, -1.0, true)
+		Round.disc(self, Vector2.ZERO, r * 0.45, Color(GOLD, 0.45))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_arc(c, r * 0.95, 0.0, TAU, 48, Color(GOLD, 0.5), maxf(1.0, cell * 0.04), true)
-	draw_circle(c, r * 0.2, Color(GOLD, 0.8), true, -1.0, true)
-	draw_circle(c, r * 0.09, Color(GOLD_LIGHT, 0.9), true, -1.0, true)
+	Round.arc(self, c, r * 0.95, 0.0, TAU, 48, Color(GOLD, 0.5), maxf(1.0, cell * 0.04))
+	Round.disc(self, c, r * 0.2, Color(GOLD, 0.8))
+	Round.disc(self, c, r * 0.09, Color(GOLD_LIGHT, 0.9))
 
 
 func _arrow(a: Vector2, b: Vector2, color: Color, width: float) -> void:
@@ -725,7 +737,7 @@ func _draw_pads(pulse: float) -> void:
 		if colour < names.size() and str(names[colour]) != "":
 			_draw_name(Rect2(x, top - cell * 0.5, r.end.x - x - cell * 1.3, cell), str(names[colour]), colour, here)
 		for t in state.tokens_each:  # Spots for the pieces home.
-			draw_circle(home_pos(colour, t), cell * 0.3, Color(TONES[colour][1], 0.22), true, -1.0, true)
+			Round.disc(self, home_pos(colour, t), cell * 0.3, Color(TONES[colour][1], 0.22))
 		var place := state.places.find(colour)
 		if P.is_over(state) and state.partners:
 			if P.has_won(state, colour):
@@ -772,9 +784,9 @@ func _jitter(i: int) -> float:
 func _draw_shell(c: Vector2, up: bool, spin: float) -> void:
 	var r := cell * 0.4
 	draw_set_transform(c, spin, Vector2(0.78, 1.0))
-	draw_circle(Vector2(0, r * 0.12), r, Color(0, 0, 0, 0.22), true, -1.0, true)
-	draw_circle(Vector2.ZERO, r, SHELL_EDGE, true, -1.0, true)
-	draw_circle(Vector2(0, -r * 0.04), r * 0.92, SHELL if up else SHELL_BACK, true, -1.0, true)
+	Round.disc(self, Vector2(0, r * 0.12), r, Color(0, 0, 0, 0.22))
+	Round.disc(self, Vector2.ZERO, r, SHELL_EDGE)
+	Round.disc(self, Vector2(0, -r * 0.04), r * 0.92, SHELL if up else SHELL_BACK)
 	if up:
 		draw_line(Vector2(0, -r * 0.72), Vector2(0, r * 0.72), SLIT, maxf(1.5, r * 0.16), true)
 		for k in 5:
@@ -783,8 +795,8 @@ func _draw_shell(c: Vector2, up: bool, spin: float) -> void:
 			draw_line(Vector2(r * 0.06, y), Vector2(r * 0.22, y), Color(SLIT, 0.75), maxf(1.0, r * 0.07), true)
 	else:
 		for p: Vector2 in [Vector2(-0.3, -0.3), Vector2(0.25, -0.1), Vector2(-0.1, 0.3), Vector2(0.3, 0.42)]:
-			draw_circle(p * r, r * 0.12, Color(SHELL_SPOT, 0.7), true, -1.0, true)
-		draw_arc(Vector2(-r * 0.2, -r * 0.25), r * 0.45, PI * 1.05, PI * 1.6, 10, Color(1, 1, 1, 0.6), maxf(1.0, r * 0.1), true)
+			Round.disc(self, p * r, r * 0.12, Color(SHELL_SPOT, 0.7))
+		Round.arc(self, Vector2(-r * 0.2, -r * 0.25), r * 0.45, PI * 1.05, PI * 1.6, 10, Color(1, 1, 1, 0.6), maxf(1.0, r * 0.1))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -793,7 +805,7 @@ func _draw_team(c: Vector2, which: int, here: bool) -> void:
 	var col := Color.WHITE if here else Color(INK, 0.7)
 	var r := cell * 0.26
 	if which == 0:
-		draw_circle(c, r * 0.55, col, true, -1.0, true)
+		Round.disc(self, c, r * 0.55, col)
 		for k in 8:
 			var a := TAU * k / 8.0
 			draw_line(c + Vector2(cos(a), sin(a)) * r * 0.75, c + Vector2(cos(a), sin(a)) * r * 1.1, col, maxf(1.0, r * 0.16), true)
@@ -810,14 +822,14 @@ func _draw_team(c: Vector2, which: int, here: bool) -> void:
 
 ## The throw, as a number in a small round badge.
 func _draw_badge(c: Vector2, value: int) -> void:
-	draw_circle(c, cell * 0.42, Color(1, 1, 1, 0.95), true, -1.0, true)
-	draw_arc(c, cell * 0.42, 0.0, TAU, 32, MAROON, maxf(1.0, cell * 0.05), true)
+	Round.disc(self, c, cell * 0.42, Color(1, 1, 1, 0.95))
+	Round.arc(self, c, cell * 0.42, 0.0, TAU, 32, MAROON, maxf(1.0, cell * 0.05))
 	_draw_text(c, str(value), cell * (0.46 if value < 10 else 0.4), INK)
 
 
 func _draw_medal(c: Vector2, text: String) -> void:
 	var medal: Color = Color("#F2C14E") if text in ["1st", "Won"] else (Color("#C9D0D6") if text == "2nd" else Color("#D08B4E"))
-	draw_circle(c, cell * 0.55, medal, true, -1.0, true)
+	Round.disc(self, c, cell * 0.55, medal)
 	draw_circle(c, cell * 0.47, Color(1, 1, 1, 0.3), false, cell * 0.05, true)
 	_draw_text(c, text, cell * 0.36, INK)
 
@@ -858,8 +870,8 @@ func _draw_meadow() -> void:
 		if daisy:
 			for k in 5:
 				var a := TAU * k / 5.0
-				draw_circle(p + Vector2(cos(a), sin(a)) * cell * 0.12, cell * 0.09, Ludo.FLOWER, true, -1.0, true)
-			draw_circle(p, cell * 0.07, Ludo.FLOWER_EYE, true, -1.0, true)
+				Round.disc(self, p + Vector2(cos(a), sin(a)) * cell * 0.12, cell * 0.09, Ludo.FLOWER)
+			Round.disc(self, p, cell * 0.07, Ludo.FLOWER_EYE)
 		else:
 			var pts := PackedVector2Array()
 			for k in 7:

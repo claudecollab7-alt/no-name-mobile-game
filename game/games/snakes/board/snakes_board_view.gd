@@ -57,6 +57,10 @@ const HOLD := 0.75  ## Seconds a roll that doesn't move stays on view.
 const STACK := Ludo.STACK
 const LUDO_SIDE := Ludo.N + Ludo.MARGIN * 2.0  ## Ludo's board width in its squares.
 
+const BACK := ["names", "cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := ["seats", "board"]  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: S.State
 var interactive := true  ## The player to move is a person on this device.
 var reduce_motion := false
@@ -392,14 +396,22 @@ func _anim_now() -> Array:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if not compact:
 		_draw_meadow()
 	_draw_board()
 	_draw_squares()
 	_draw_jumps()
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	_draw_tokens()
 	if busy and _anim_colour >= 0:
 		var now := _anim_now()
@@ -507,20 +519,20 @@ func _draw_snake(head: int, tail: int, tones: Array) -> void:
 	for i in n - 1:
 		draw_line(screen[i], screen[i + 1], tones[1], width.call(i) + cell * 0.05, true)
 	for i in n:
-		draw_circle(screen[i], (width.call(mini(i, n - 2)) + cell * 0.05) * 0.5, tones[1], true, -1.0, true)
+		Round.disc(self, screen[i], (width.call(mini(i, n - 2)) + cell * 0.05) * 0.5, tones[1])
 	for i in n - 1:
 		draw_line(screen[i], screen[i + 1], tones[0], width.call(i), true)
 	for i in n:
-		draw_circle(screen[i], width.call(mini(i, n - 2)) * 0.5, tones[0], true, -1.0, true)
+		Round.disc(self, screen[i], width.call(mini(i, n - 2)) * 0.5, tones[0])
 	for i in range(2, n - 1, 3):  # Spots along the back.
-		draw_circle(screen[i], width.call(i) * 0.22, Color(tones[2], 0.9), true, -1.0, true)
+		Round.disc(self, screen[i], width.call(i) * 0.22, Color(tones[2], 0.9))
 	# The head, looking away from the body.
 	var h: Vector2 = screen[0]
 	var look := ((screen[0] as Vector2) - (screen[2] as Vector2)).normalized()
 	var r := cell * 0.25
 	draw_set_transform(h, look.angle(), Vector2(1.3, 1.0))
-	draw_circle(Vector2.ZERO, r + cell * 0.03, tones[1], true, -1.0, true)
-	draw_circle(Vector2.ZERO, r, tones[0], true, -1.0, true)
+	Round.disc(self, Vector2.ZERO, r + cell * 0.03, tones[1])
+	Round.disc(self, Vector2.ZERO, r, tones[0])
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var tip := h + look * r * 1.3
 	var fork := look.orthogonal() * cell * 0.06
@@ -529,8 +541,8 @@ func _draw_snake(head: int, tail: int, tones: Array) -> void:
 	draw_line(tip + look * cell * 0.14, tip + look * cell * 0.2 - fork, Color("#D64545"), maxf(1.0, cell * 0.025), true)
 	for s: float in [1.0, -1.0]:
 		var e := h + look * r * 0.45 + look.orthogonal() * r * 0.45 * s
-		draw_circle(e, r * 0.24, Color.WHITE, true, -1.0, true)
-		draw_circle(e + look * r * 0.06, r * 0.12, Color("#1E1A16"), true, -1.0, true)
+		Round.disc(self, e, r * 0.24, Color.WHITE)
+		Round.disc(self, e + look * r * 0.06, r * 0.12, Color("#1E1A16"))
 
 
 ## Paramapadham: a virtue or vice name on a small pill.
@@ -574,16 +586,16 @@ func _draw_tokens() -> void:
 func _draw_token(c: Vector2, colour: int, size := 1.0, alpha := 1.0, lift := 0.0) -> void:
 	var tones: Array = TONES[colour]
 	var r := cell * TOKEN_R * size
-	draw_circle(c + Vector2(0, r * 0.18 + lift * cell * 0.4), r * (1.0 - lift * 0.5), Color(0, 0, 0, 0.28 * alpha), true, -1.0, true)
+	Round.disc(self, c + Vector2(0, r * 0.18 + lift * cell * 0.4), r * (1.0 - lift * 0.5), Color(0, 0, 0, 0.28 * alpha))
 	var top := c - Vector2(0, lift * cell)
-	draw_circle(top + Vector2(0, r * 0.12), r, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(top, r * 0.97, Color(tones[0], alpha), true, -1.0, true)
-	draw_arc(top, r * 0.74, 0.0, TAU, 36, Color(1, 1, 1, 0.9 * alpha), r * 0.13, true)
+	Round.disc(self, top + Vector2(0, r * 0.12), r, Color(tones[1], alpha))
+	Round.disc(self, top, r * 0.97, Color(tones[0], alpha))
+	Round.arc(self, top, r * 0.74, 0.0, TAU, 36, Color(1, 1, 1, 0.9 * alpha), r * 0.13)
 	var head := top - Vector2(0, r * 0.22)
-	draw_circle(head + Vector2(0, r * 0.1), r * 0.5, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(head, r * 0.48, Color(tones[0], alpha), true, -1.0, true)
-	draw_circle(head - Vector2(r * 0.16, r * 0.17), r * 0.15, Color(tones[2], alpha), true, -1.0, true)
-	draw_circle(head - Vector2(r * 0.19, r * 0.2), r * 0.07, Color(1, 1, 1, 0.75 * alpha), true, -1.0, true)
+	Round.disc(self, head + Vector2(0, r * 0.1), r * 0.5, Color(tones[1], alpha))
+	Round.disc(self, head, r * 0.48, Color(tones[0], alpha))
+	Round.disc(self, head - Vector2(r * 0.16, r * 0.17), r * 0.15, Color(tones[2], alpha))
+	Round.disc(self, head - Vector2(r * 0.19, r * 0.2), r * 0.07, Color(1, 1, 1, 0.75 * alpha))
 
 
 func _draw_pads(pulse: float) -> void:
@@ -616,7 +628,7 @@ func _draw_pads(pulse: float) -> void:
 	var at := die_pos(_die_colour)
 	var waiting := not busy and state.phase == S.ROLL and interactive
 	if waiting:
-		draw_arc(at, unit() * DIE_SIZE * (0.78 + 0.05 * pulse), 0.0, TAU, 40, Color(HINT, 0.4 + 0.5 * pulse), unit() * 0.07, true)
+		Round.arc(self, at, unit() * DIE_SIZE * (0.78 + 0.05 * pulse), 0.0, TAU, 40, Color(HINT, 0.4 + 0.5 * pulse), unit() * 0.07)
 	if _rolling:
 		var k := clampf(_roll_t / ROLL_LEN, 0.0, 1.0)
 		var face := 1 + int(_roll_t / 0.07 + _die_value) % 6 if k < 0.85 else _die_value
@@ -630,7 +642,7 @@ func _draw_pads(pulse: float) -> void:
 func _draw_medal(c: Vector2, place: int) -> void:
 	var u := unit()
 	var medal: Color = [Color("#F2C14E"), Color("#C9D0D6"), Color("#D08B4E"), Color("#B9A58A")][mini(place, 3)]
-	draw_circle(c, u * 0.62, medal, true, -1.0, true)
+	Round.disc(self, c, u * 0.62, medal)
 	draw_circle(c, u * 0.53, Color(1, 1, 1, 0.3), false, u * 0.05, true)
 	_draw_text(c, ["1st", "2nd", "3rd", "4th"][mini(place, 3)], u * 0.42, INK)
 
@@ -674,7 +686,7 @@ func _draw_die(c: Vector2, face: int, angle: float) -> void:
 		6: [Vector2(-q, -q), Vector2(q, -q), Vector2(-q, 0), Vector2(q, 0), Vector2(-q, q), Vector2(q, q)],
 	}
 	for p: Vector2 in pips.get(clampi(face, 1, 6), []):
-		draw_circle(p, s * (0.11 if face == 1 else 0.085), Ludo.PIP if face != 1 else TONES[0][1], true, -1.0, true)
+		Round.disc(self, p, s * (0.11 if face == 1 else 0.085), Ludo.PIP if face != 1 else TONES[0][1])
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -700,8 +712,8 @@ func _draw_lotus(c: Vector2, r: float) -> void:
 	var edge := Color("#C05E7E")
 	for a: float in [-0.95, -0.48, 0.48, 0.95, 0.0]:
 		draw_set_transform(c + Vector2(sin(a) * r * 0.5, r * 0.15 - cos(a) * r * 0.42), a, Vector2(0.42, 1.0))
-		draw_circle(Vector2.ZERO, r * 0.55, edge, true, -1.0, true)
-		draw_circle(Vector2.ZERO, r * 0.48, petal, true, -1.0, true)
+		Round.disc(self, Vector2.ZERO, r * 0.55, edge)
+		Round.disc(self, Vector2.ZERO, r * 0.48, petal)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_line(c + Vector2(-r * 0.7, r * 0.55), c + Vector2(r * 0.7, r * 0.55), Color("#4E8A4A"), maxf(1.5, r * 0.14), true)
 
@@ -724,8 +736,8 @@ func _draw_meadow() -> void:
 		if daisy:
 			for k in 5:
 				var a := TAU * k / 5.0
-				draw_circle(p + Vector2(cos(a), sin(a)) * cell * 0.1, cell * 0.075, Ludo.FLOWER, true, -1.0, true)
-			draw_circle(p, cell * 0.06, Ludo.FLOWER_EYE, true, -1.0, true)
+				Round.disc(self, p + Vector2(cos(a), sin(a)) * cell * 0.1, cell * 0.075, Ludo.FLOWER)
+			Round.disc(self, p, cell * 0.06, Ludo.FLOWER_EYE)
 		else:
 			var pts := PackedVector2Array()
 			for k in 7:

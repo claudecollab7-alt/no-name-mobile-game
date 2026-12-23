@@ -53,6 +53,10 @@ const DRAW_LEN := 0.2  ## Seconds for a line to draw itself.
 const FILL_LEN := 0.3  ## Seconds for a closed box to fill and its stamp to land.
 const NOPE_LEN := 0.35  ## Seconds a tapped drawn line flashes.
 
+const BACK := ["cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := ["size"]  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: D.State
 var interactive := true  ## False for the result screen and while the computer thinks.
 var show_hints := true
@@ -284,12 +288,20 @@ func _pulsing() -> bool:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if not compact:
 		_draw_meadow()
 	_draw_board()
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	var fill_k := 1.0
 	if busy and not _anim_closed.is_empty():
@@ -347,8 +359,8 @@ func _draw_ink(line: int, who: int, k: float) -> void:
 	var ink: Color = INKS[who][0]
 	var w := cell * LINE_W
 	draw_line(a, end, ink, w, true)
-	draw_circle(a, w * 0.5, ink, true, -1.0, true)
-	draw_circle(end, w * 0.5, ink, true, -1.0, true)
+	Round.disc(self, a, w * 0.5, ink)
+	Round.disc(self, end, w * 0.5, ink)
 
 
 ## An undrawn line in faint pencil dashes.
@@ -373,8 +385,8 @@ func _draw_box(box: int, who: int, k: float) -> void:
 	var size := cell * 0.17 * grow
 	var col := Color(stamp, 0.85 * k)
 	if who == 0:
-		draw_arc(c, size, 0.0, TAU, 32, col, cell * 0.045, true)
-		draw_circle(c, size * 0.42, col, true, -1.0, true)
+		Round.arc(self, c, size, 0.0, TAU, 32, col, cell * 0.045)
+		Round.disc(self, c, size * 0.42, col)
 	else:
 		var pts := PackedVector2Array([c + Vector2(0, -size * 1.15), c + Vector2(size * 1.15, 0), c + Vector2(0, size * 1.15), c + Vector2(-size * 1.15, 0), c + Vector2(0, -size * 1.15)])
 		draw_polyline(pts, col, cell * 0.045, true)
@@ -398,10 +410,10 @@ func _draw_box_ring(box: int, color: Color) -> void:
 ## A brass pin: shadow, rim, face and a glint.
 func _draw_pin(c: Vector2) -> void:
 	var r := cell * PIN_R
-	draw_circle(c + Vector2(0, r * 0.35), r * 1.05, Color(0, 0, 0, 0.22), true, -1.0, true)
-	draw_circle(c, r, BRASS_DARK, true, -1.0, true)
-	draw_circle(c - Vector2(0, r * 0.08), r * 0.82, BRASS, true, -1.0, true)
-	draw_circle(c - Vector2(r * 0.28, r * 0.32), r * 0.3, Color(BRASS_SHINE, 0.9), true, -1.0, true)
+	Round.disc(self, c + Vector2(0, r * 0.35), r * 1.05, Color(0, 0, 0, 0.22))
+	Round.disc(self, c, r, BRASS_DARK)
+	Round.disc(self, c - Vector2(0, r * 0.08), r * 0.82, BRASS)
+	Round.disc(self, c - Vector2(r * 0.28, r * 0.32), r * 0.3, Color(BRASS_SHINE, 0.9))
 
 
 func _draw_board() -> void:
@@ -486,8 +498,8 @@ func _tuft(base: Vector2, h: float, unit: float) -> void:
 func _daisy(c: Vector2, r: float) -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
-		draw_circle(c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER, true, -1.0, true)
-	draw_circle(c, r * 0.6, FLOWER_EYE, true, -1.0, true)
+		Round.disc(self, c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER)
+	Round.disc(self, c, r * 0.6, FLOWER_EYE)
 
 
 ## Redraws, e.g. after the computer's move hands the turn back.

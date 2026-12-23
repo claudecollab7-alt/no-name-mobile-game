@@ -25,8 +25,7 @@ func _draw() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var mb := event as InputEventMouseButton
-	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+	if Ui.is_tap(self, event):
 		on = not on
 		Sfx.tap()
 		toggled.emit(on)

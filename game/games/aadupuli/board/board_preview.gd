@@ -16,7 +16,7 @@ static func create(s: R.State, height := 420.0) -> BoardPreview:
 	p.board = BoardView.new()
 	p.board.interactive = false
 	p.board.reduce_motion = true
-	p.add_child(p.board)
+	StillView.hold(p, p.board)
 	p.board.set_state(s)
 	p.resized.connect(func() -> void: p.board.layout(p.size))
 	return p

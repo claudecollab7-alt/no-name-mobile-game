@@ -42,6 +42,10 @@ const PLACE_LEN := 0.16  ## Seconds for a new disc to settle.
 const FLIP_LEN := 0.3  ## Seconds for one disc to turn over.
 const FLIP_GAP := 0.07  ## Delay between neighbouring discs along a line.
 
+const BACK := ["cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := []  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: R.State
 var interactive := true  ## False for the result screen and while the computer thinks.
 var show_hints := true
@@ -231,12 +235,20 @@ func _pulsing() -> bool:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if not compact:
 		_draw_meadow()
 	_draw_tray()
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	for row in R.SIZE:
 		for col in R.SIZE:
@@ -246,8 +258,8 @@ func _draw() -> void:
 				_draw_square_disc(sq, who)
 	for sq in hint_squares():
 		var c := square_pos(sq)
-		draw_circle(c, cell * (0.17 + 0.03 * pulse), Color(HINT, 0.12 + 0.12 * pulse), true, -1.0, true)
-		draw_circle(c, cell * 0.09, Color(HINT, 0.55 + 0.4 * pulse), true, -1.0, true)
+		Round.disc(self, c, cell * (0.17 + 0.03 * pulse), Color(HINT, 0.12 + 0.12 * pulse))
+		Round.disc(self, c, cell * 0.09, Color(HINT, 0.55 + 0.4 * pulse))
 	if state.last_move >= 0 and state.last_move != R.PASS and not busy:
 		_ring(square_pos(state.last_move), cell * (DISC_R + 0.05), Color(LAST, 0.95), cell * 0.05)
 	for p in focus_points:
@@ -287,16 +299,16 @@ func _draw_disc(c: Vector2, who: int, squash := 1.0, grow := 1.0, lift := 0.0, a
 	var up := Vector2(0, -lift * cell * 0.1)
 	var sx := maxf(squash, 0.1)
 	draw_set_transform(c + Vector2(0, r * 0.1 + lift * cell * 0.04), 0.0, Vector2(maxf(squash, 0.35), 1.0))
-	draw_circle(Vector2.ZERO, r * (1.0 - 0.1 * lift), Color(0, 0, 0, 0.22 * alpha * (1.0 - 0.4 * lift)), true, -1.0, true)
+	Round.disc(self, Vector2.ZERO, r * (1.0 - 0.1 * lift), Color(0, 0, 0, 0.22 * alpha * (1.0 - 0.4 * lift)))
 	draw_set_transform(c + up, 0.0, Vector2(sx, 1.0))
 	if squash < 0.999:  # The edge of the disc shows as it turns.
 		draw_set_transform(c + up + Vector2(cell * 0.03 * (1.0 - squash), 0), 0.0, Vector2(sx, 1.0))
-		draw_circle(Vector2.ZERO, r, Color(DISC_EDGE, alpha), true, -1.0, true)
+		Round.disc(self, Vector2.ZERO, r, Color(DISC_EDGE, alpha))
 		draw_set_transform(c + up, 0.0, Vector2(sx, 1.0))
-	draw_circle(Vector2.ZERO, r, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(Vector2.ZERO, r * 0.9, Color(tones[0], alpha), true, -1.0, true)
-	draw_arc(Vector2.ZERO, r * 0.6, 0.0, TAU, 32, Color(tones[2], alpha), r * 0.1, true)
-	draw_arc(Vector2.ZERO, r * 0.72, PI * 1.15, PI * 1.55, 10, Color(1, 1, 1, 0.55 * alpha), r * 0.1, true)
+	Round.disc(self, Vector2.ZERO, r, Color(tones[1], alpha))
+	Round.disc(self, Vector2.ZERO, r * 0.9, Color(tones[0], alpha))
+	Round.arc(self, Vector2.ZERO, r * 0.6, 0.0, TAU, 32, Color(tones[2], alpha), r * 0.1)
+	Round.arc(self, Vector2.ZERO, r * 0.72, PI * 1.15, PI * 1.55, 10, Color(1, 1, 1, 0.55 * alpha), r * 0.1)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -358,7 +370,7 @@ func _draw_tray() -> void:
 		draw_line(Vector2(x, inner.position.y), Vector2(x, inner.end.y), GROOVE, w, true)
 		draw_line(Vector2(inner.position.x, y), Vector2(inner.end.x, y), GROOVE, w, true)
 	for p: Vector2 in [Vector2(2, 2), Vector2(6, 2), Vector2(2, 6), Vector2(6, 6)]:
-		draw_circle(inner.position + p * cell, cell * 0.07, STAR, true, -1.0, true)
+		Round.disc(self, inner.position + p * cell, cell * 0.07, STAR)
 
 
 func _grain(a: Vector2, b: Vector2, seed_k: int) -> void:
@@ -382,12 +394,12 @@ func _tuft(base: Vector2, h: float) -> void:
 func _daisy(c: Vector2, r: float) -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
-		draw_circle(c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER, true, -1.0, true)
-	draw_circle(c, r * 0.6, FLOWER_EYE, true, -1.0, true)
+		Round.disc(self, c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER)
+	Round.disc(self, c, r * 0.6, FLOWER_EYE)
 
 
 func _ring(c: Vector2, r: float, color: Color, width: float) -> void:
-	draw_arc(c, r, 0.0, TAU, 40, color, width, true)
+	Round.arc(self, c, r, 0.0, TAU, 40, color, width)
 
 
 ## Redraws the dots, e.g. after the computer's move hands the turn back.

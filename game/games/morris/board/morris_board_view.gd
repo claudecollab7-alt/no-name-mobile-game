@@ -55,6 +55,10 @@ const MILL_LEN := 0.28  ## Seconds the new mill glows before the taken stone lif
 const FADE_LEN := 0.22  ## Seconds for a taken stone to lift away.
 const GLOW_LEN := 0.9  ## Seconds a new mill keeps glowing after it is made.
 
+const BACK := ["cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := []  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: M.State
 var interactive := true  ## False for the result screen and while the computer thinks.
 var show_hints := true
@@ -398,19 +402,27 @@ func _anim_stone() -> Array:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if not compact:
 		_draw_meadow()
 	_draw_board()
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	var board := _pending_board() if pending >= 0 else state.board
 	# The last move: where it came from, faintly, and where it went.
 	var last := state.last_move
 	var settled := not busy and picked < 0 and pending < 0
 	if settled and last >= 0 and M.from_of(last) != M.NONE:
-		draw_circle(point_pos(M.from_of(last)), cell * 0.2, Color(LAST, 0.45), true, -1.0, true)
+		Round.disc(self, point_pos(M.from_of(last)), cell * 0.2, Color(LAST, 0.45))
 	# Mills glowing: the one waiting for its take, or one just made.
 	var glow := _glow
 	var glow_a := 0.0
@@ -475,8 +487,8 @@ func _draw() -> void:
 
 ## A target point: a soft white dot that pulses.
 func _dot(c: Vector2, pulse: float) -> void:
-	draw_circle(c, cell * (0.17 + 0.03 * pulse), Color(HINT, 0.14 + 0.12 * pulse), true, -1.0, true)
-	draw_circle(c, cell * 0.09, Color(HINT, 0.55 + 0.35 * pulse), true, -1.0, true)
+	Round.disc(self, c, cell * (0.17 + 0.03 * pulse), Color(HINT, 0.14 + 0.12 * pulse))
+	Round.disc(self, c, cell * 0.09, Color(HINT, 0.55 + 0.35 * pulse))
 
 
 ## A mill: a warm glow along its line under the stones.
@@ -491,13 +503,13 @@ func _draw_mill(mill: Array, alpha: float) -> void:
 func _draw_stone(c: Vector2, player: int, radius: float, alpha := 1.0, lift := 0.0) -> void:
 	var tones: Array = STONES[player]
 	var r := cell * radius
-	draw_circle(c + Vector2(0, r * 0.16 + lift * cell * 0.6), r * (1.0 - lift * 0.8), Color(0, 0, 0, 0.26 * alpha), true, -1.0, true)
+	Round.disc(self, c + Vector2(0, r * 0.16 + lift * cell * 0.6), r * (1.0 - lift * 0.8), Color(0, 0, 0, 0.26 * alpha))
 	var top := c - Vector2(0, lift * cell)
-	draw_circle(top + Vector2(0, r * 0.1), r, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(top, r * 0.97, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(top - Vector2(0, r * 0.04), r * 0.88, Color(tones[0], alpha), true, -1.0, true)
-	draw_circle(top - Vector2(r * 0.3, r * 0.34), r * 0.26, Color(tones[2], 0.35 * alpha), true, -1.0, true)
-	draw_arc(top - Vector2(0, r * 0.04), r * 0.7, PI * 1.12, PI * 1.5, 12, Color(tones[2], 0.5 * alpha), r * 0.1, true)
+	Round.disc(self, top + Vector2(0, r * 0.1), r, Color(tones[1], alpha))
+	Round.disc(self, top, r * 0.97, Color(tones[1], alpha))
+	Round.disc(self, top - Vector2(0, r * 0.04), r * 0.88, Color(tones[0], alpha))
+	Round.disc(self, top - Vector2(r * 0.3, r * 0.34), r * 0.26, Color(tones[2], 0.35 * alpha))
+	Round.arc(self, top - Vector2(0, r * 0.04), r * 0.7, PI * 1.12, PI * 1.5, 12, Color(tones[2], 0.5 * alpha), r * 0.1)
 
 
 func _draw_board() -> void:
@@ -537,8 +549,8 @@ func _draw_board() -> void:
 	# A small hollow at each point.
 	for p in M.POINTS_COUNT:
 		var c := point_pos(p)
-		draw_circle(c, cell * 0.16, INLAY, true, -1.0, true)
-		draw_circle(c + Vector2(0, cell * 0.025), cell * 0.11, INLAY_LIGHT, true, -1.0, true)
+		Round.disc(self, c, cell * 0.16, INLAY)
+		Round.disc(self, c + Vector2(0, cell * 0.025), cell * 0.11, INLAY_LIGHT)
 	# Grain on the frame.
 	for k in 2:
 		var off := cell * (0.1 + 0.1 * k)
@@ -556,7 +568,7 @@ func _inlay_rect(r: Rect2, w: float) -> void:
 	for i in 4:
 		_inlay_line(c[i], c[(i + 1) % 4], w)
 	for p: Vector2 in c:
-		draw_circle(p, w * 0.5, INLAY, true, -1.0, true)  # Square corners, no gaps.
+		Round.disc(self, p, w * 0.5, INLAY)  # Square corners, no gaps.
 
 
 func _grain(a: Vector2, b: Vector2, seed_k: int, color: Color, alpha: float) -> void:
@@ -599,12 +611,12 @@ func _tuft(base: Vector2, h: float) -> void:
 func _daisy(c: Vector2, r: float) -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
-		draw_circle(c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER, true, -1.0, true)
-	draw_circle(c, r * 0.6, FLOWER_EYE, true, -1.0, true)
+		Round.disc(self, c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER)
+	Round.disc(self, c, r * 0.6, FLOWER_EYE)
 
 
 func _ring(c: Vector2, r: float, color: Color, width: float) -> void:
-	draw_arc(c, r, 0.0, TAU, 40, color, width, true)
+	Round.arc(self, c, r, 0.0, TAU, 40, color, width)
 
 
 ## Redraws the glows, e.g. after the computer's move hands the turn back.

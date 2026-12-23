@@ -71,6 +71,10 @@ const STACK := [  ## Offsets (in squares) and size of tokens sharing a square.
 
 static var _loop: Array = []
 
+const BACK := ["bottom_colour", "names", "cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := ["seats", "places", "tokens_each"]  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: L.State
 var interactive := true  ## The player to move is a person on this device.
 var show_hints := true
@@ -539,12 +543,20 @@ func _anim_lift() -> float:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if not compact:
 		_draw_meadow()
 	_draw_board()
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	for g: Vector2i in focus_points:
 		var c := cell_pos(g)
@@ -564,8 +576,8 @@ func _draw() -> void:
 	# Tokens that can move: a dot where each would land (on top, so a capture shows).
 	for t in can:
 		var c := token_pos(state.turn, t, L.target(state, state.turn, t, state.dice))
-		draw_circle(c, cell * (0.2 + 0.04 * pulse), Color(HINT, 0.22 + 0.14 * pulse), true, -1.0, true)
-		draw_circle(c, cell * 0.1, Color(HINT, 0.7 + 0.3 * pulse), true, -1.0, true)
+		Round.disc(self, c, cell * (0.2 + 0.04 * pulse), Color(HINT, 0.22 + 0.14 * pulse))
+		Round.disc(self, c, cell * 0.1, Color(HINT, 0.7 + 0.3 * pulse))
 	if busy and _anim_colour >= 0:
 		for b: Array in _anim_back:  # Captured: wait for the mover, then slide back.
 			var k := clampf((_anim_t - _anim_land) / maxf(_anim_len - _anim_land, 0.001), 0.0, 1.0)
@@ -581,16 +593,16 @@ func _draw() -> void:
 func _draw_token(c: Vector2, colour: int, size := 1.0, alpha := 1.0, lift := 0.0) -> void:
 	var tones: Array = TONES[colour]
 	var r := cell * TOKEN_R * size
-	draw_circle(c + Vector2(0, r * 0.18 + lift * cell * 0.4), r * (1.0 - lift * 0.5), Color(0, 0, 0, 0.28 * alpha), true, -1.0, true)
+	Round.disc(self, c + Vector2(0, r * 0.18 + lift * cell * 0.4), r * (1.0 - lift * 0.5), Color(0, 0, 0, 0.28 * alpha))
 	var top := c - Vector2(0, lift * cell)
-	draw_circle(top + Vector2(0, r * 0.12), r, Color(tones[1], alpha), true, -1.0, true)  # The side.
-	draw_circle(top, r * 0.97, Color(tones[0], alpha), true, -1.0, true)
-	draw_arc(top, r * 0.74, 0.0, TAU, 36, Color(1, 1, 1, 0.9 * alpha), r * 0.13, true)
+	Round.disc(self, top + Vector2(0, r * 0.12), r, Color(tones[1], alpha))  # The side.
+	Round.disc(self, top, r * 0.97, Color(tones[0], alpha))
+	Round.arc(self, top, r * 0.74, 0.0, TAU, 36, Color(1, 1, 1, 0.9 * alpha), r * 0.13)
 	var head := top - Vector2(0, r * 0.22)
-	draw_circle(head + Vector2(0, r * 0.1), r * 0.5, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(head, r * 0.48, Color(tones[0], alpha), true, -1.0, true)
-	draw_circle(head - Vector2(r * 0.16, r * 0.17), r * 0.15, Color(tones[2], alpha), true, -1.0, true)
-	draw_circle(head - Vector2(r * 0.19, r * 0.2), r * 0.07, Color(1, 1, 1, 0.75 * alpha), true, -1.0, true)
+	Round.disc(self, head + Vector2(0, r * 0.1), r * 0.5, Color(tones[1], alpha))
+	Round.disc(self, head, r * 0.48, Color(tones[0], alpha))
+	Round.disc(self, head - Vector2(r * 0.16, r * 0.17), r * 0.15, Color(tones[2], alpha))
+	Round.disc(self, head - Vector2(r * 0.19, r * 0.2), r * 0.07, Color(1, 1, 1, 0.75 * alpha))
 
 
 ## A screen rectangle for grid corners `a` and `b` of the top-left drawing, turned `k`
@@ -675,9 +687,9 @@ func _draw_yard(colour: int) -> void:
 	for i in spots:
 		var g: Vector2 = SPOTS[i] if spots > 2 else SPOTS[i * 3]
 		var c := grid_pos(rot(g, k))
-		draw_circle(c, cell * 0.5, Color(tones[0], 0.9 if state.seats[colour] else 0.35), true, -1.0, true)
+		Round.disc(self, c, cell * 0.5, Color(tones[0], 0.9 if state.seats[colour] else 0.35))
 		draw_circle(c, cell * 0.5, tones[1], false, maxf(1.0, cell * 0.04), true)
-		draw_circle(c + Vector2(0, cell * 0.05), cell * 0.36, Color(tones[1], 0.35), true, -1.0, true)
+		Round.disc(self, c + Vector2(0, cell * 0.05), cell * 0.36, Color(tones[1], 0.35))
 	if place >= 0:
 		_draw_place(grid_pos(rot(Vector2(3, 3), k)), place)
 	elif not state.seats[colour]:
@@ -687,8 +699,8 @@ func _draw_yard(colour: int) -> void:
 ## A medal with the place a finished colour came in.
 func _draw_place(c: Vector2, place: int) -> void:
 	var medal: Color = [Color("#F2C14E"), Color("#C9D0D6"), Color("#D08B4E"), Color("#B9A58A")][mini(place, 3)]
-	draw_circle(c + Vector2(0, cell * 0.08), cell * 1.05, Color(0, 0, 0, 0.18), true, -1.0, true)
-	draw_circle(c, cell * 1.05, medal, true, -1.0, true)
+	Round.disc(self, c + Vector2(0, cell * 0.08), cell * 1.05, Color(0, 0, 0, 0.18))
+	Round.disc(self, c, cell * 1.05, medal)
 	draw_circle(c, cell * 0.88, Color(1, 1, 1, 0.25), false, cell * 0.06, true)
 	_draw_text(c, ["1st", "2nd", "3rd", "4th"][mini(place, 3)], cell * 0.62, INK)
 
@@ -741,7 +753,7 @@ func _draw_centre() -> void:
 		var b := grid_pos(rot(Vector2(6, 9), k))
 		draw_colored_polygon(PackedVector2Array([a, b, mid]), TONES[colour][0])
 		draw_polyline(PackedVector2Array([a, b, mid, a]), LINE, maxf(1.0, cell * 0.03), true)
-	draw_circle(mid, cell * 0.16, Color(1, 1, 1, 0.5), true, -1.0, true)
+	Round.disc(self, mid, cell * 0.16, Color(1, 1, 1, 0.5))
 
 
 ## A pad beside each playing colour's corner; the die sits on the pad of the player to
@@ -826,7 +838,7 @@ func _draw_die(c: Vector2, face: int, angle: float, alpha: float) -> void:
 		6: [Vector2(-q, -q), Vector2(q, -q), Vector2(-q, 0), Vector2(q, 0), Vector2(-q, q), Vector2(q, q)],
 	}
 	for p: Vector2 in pips.get(clampi(face, 1, 6), []):
-		draw_circle(p, s * (0.11 if face == 1 else 0.085), Color(PIP if face != 1 else TONES[0][1], alpha), true, -1.0, true)
+		Round.disc(self, p, s * (0.11 if face == 1 else 0.085), Color(PIP if face != 1 else TONES[0][1], alpha))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -873,9 +885,9 @@ func _tuft(base: Vector2, h: float) -> void:
 func _daisy(c: Vector2, r: float) -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
-		draw_circle(c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER, true, -1.0, true)
-	draw_circle(c, r * 0.6, FLOWER_EYE, true, -1.0, true)
+		Round.disc(self, c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER)
+	Round.disc(self, c, r * 0.6, FLOWER_EYE)
 
 
 func _ring(c: Vector2, r: float, color: Color, width: float) -> void:
-	draw_arc(c, r, 0.0, TAU, 40, color, width, true)
+	Round.arc(self, c, r, 0.0, TAU, 40, color, width)

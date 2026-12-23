@@ -56,6 +56,10 @@ const STEP_LEN := 0.2  ## Seconds for a step along a line.
 const FADE_LEN := 0.24  ## Seconds for a taken stone to lift away.
 const FADE_GAP := 0.05  ## Seconds between one taken stone and the next starting to lift.
 
+const BACK := ["bottom", "upright", "cell", "frame", "_area", "compact"]  ## What _draw_back depends on.
+const BACK_STATE := []  ## The same, in the state.
+
+var back_only := false  ## The copy that draws only the background, for BoardBack.
 var state: F.State
 var interactive := true  ## False for the result screen and while the computer thinks.
 var show_hints := true
@@ -405,12 +409,20 @@ func _pulsing() -> bool:
 
 # ---------- Drawing ----------
 
-func _draw() -> void:
-	if state == null or frame.size == Vector2.ZERO:
-		return
+## The part that never moves, kept as a picture by BoardBack.
+func _draw_back() -> void:
 	if not compact:
 		_draw_meadow()
 	_draw_board()
+
+
+func _draw() -> void:
+	if state == null or frame.size == Vector2.ZERO:
+		return
+	if back_only or not BoardBack.ready_for(self):
+		_draw_back()
+	if back_only:
+		return
 	var pulse := 0.5 + 0.5 * sin(_time * 3.4)
 	var board := _pending_board() if pending >= 0 else state.board
 	var speed := 0.5 if reduce_motion else 1.0
@@ -486,26 +498,26 @@ func _draw_trail() -> void:
 	if pts.size() >= 2:
 		draw_polyline(pts, Color(LAST, 0.75), cell * 0.1, true)
 	for i in upto - 1:
-		draw_circle(pts[i], cell * 0.13, Color(LAST, 0.85), true, -1.0, true)
+		Round.disc(self, pts[i], cell * 0.13, Color(LAST, 0.85))
 
 
 ## A target point: a soft white dot that pulses.
 func _dot(c: Vector2, pulse: float) -> void:
-	draw_circle(c, cell * (0.17 + 0.03 * pulse), Color(HINT, 0.14 + 0.12 * pulse), true, -1.0, true)
-	draw_circle(c, cell * 0.09, Color(HINT, 0.55 + 0.35 * pulse), true, -1.0, true)
+	Round.disc(self, c, cell * (0.17 + 0.03 * pulse), Color(HINT, 0.14 + 0.12 * pulse))
+	Round.disc(self, c, cell * 0.09, Color(HINT, 0.55 + 0.35 * pulse))
 
 
 ## A smooth river stone: shadow, rim, face and a soft shine. `lift` raises it.
 func _draw_stone(c: Vector2, player: int, radius: float, alpha := 1.0, lift := 0.0) -> void:
 	var tones: Array = STONES[player]
 	var r := cell * radius
-	draw_circle(c + Vector2(0, r * 0.16 + lift * cell * 0.6), r * (1.0 - lift * 0.8), Color(0, 0, 0, 0.26 * alpha), true, -1.0, true)
+	Round.disc(self, c + Vector2(0, r * 0.16 + lift * cell * 0.6), r * (1.0 - lift * 0.8), Color(0, 0, 0, 0.26 * alpha))
 	var top := c - Vector2(0, lift * cell)
-	draw_circle(top + Vector2(0, r * 0.1), r, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(top, r * 0.97, Color(tones[1], alpha), true, -1.0, true)
-	draw_circle(top - Vector2(0, r * 0.04), r * 0.88, Color(tones[0], alpha), true, -1.0, true)
-	draw_circle(top - Vector2(r * 0.3, r * 0.34), r * 0.26, Color(tones[2], 0.35 * alpha), true, -1.0, true)
-	draw_arc(top - Vector2(0, r * 0.04), r * 0.7, PI * 1.12, PI * 1.5, 12, Color(tones[2], 0.5 * alpha), r * 0.1, true)
+	Round.disc(self, top + Vector2(0, r * 0.1), r, Color(tones[1], alpha))
+	Round.disc(self, top, r * 0.97, Color(tones[1], alpha))
+	Round.disc(self, top - Vector2(0, r * 0.04), r * 0.88, Color(tones[0], alpha))
+	Round.disc(self, top - Vector2(r * 0.3, r * 0.34), r * 0.26, Color(tones[2], 0.35 * alpha))
+	Round.arc(self, top - Vector2(0, r * 0.04), r * 0.7, PI * 1.12, PI * 1.5, 12, Color(tones[2], 0.5 * alpha), r * 0.1)
 
 
 func _draw_board() -> void:
@@ -550,8 +562,8 @@ func _draw_board() -> void:
 	# A small hollow at each point.
 	for p in F.POINTS_COUNT:
 		var c := point_pos(p)
-		draw_circle(c, cell * 0.15, GROOVE, true, -1.0, true)
-		draw_circle(c + Vector2(0, cell * 0.025), cell * 0.1, GROOVE_LIGHT, true, -1.0, true)
+		Round.disc(self, c, cell * 0.15, GROOVE)
+		Round.disc(self, c + Vector2(0, cell * 0.025), cell * 0.1, GROOVE_LIGHT)
 
 
 func _groove(a: Vector2, b: Vector2, w: float) -> void:
@@ -598,12 +610,12 @@ func _tuft(base: Vector2, h: float) -> void:
 func _daisy(c: Vector2, r: float) -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
-		draw_circle(c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER, true, -1.0, true)
-	draw_circle(c, r * 0.6, FLOWER_EYE, true, -1.0, true)
+		Round.disc(self, c + Vector2(cos(a), sin(a)) * r, r * 0.75, FLOWER)
+	Round.disc(self, c, r * 0.6, FLOWER_EYE)
 
 
 func _ring(c: Vector2, r: float, color: Color, width: float) -> void:
-	draw_arc(c, r, 0.0, TAU, 40, color, width, true)
+	Round.arc(self, c, r, 0.0, TAU, 40, color, width)
 
 
 ## Redraws the glows, e.g. after the computer's move hands the turn back.
