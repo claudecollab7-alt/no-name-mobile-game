@@ -5,7 +5,7 @@ Living document. Updated as the discussion moves. Newest changes are listed in t
 - **Started:** 2026-11-14
 - **Direction (confirmed 2026-11-16):** a global multiplayer games platform, built one game at a time. Sections 20 and 21 hold the current plan; where an older section disagrees with them, sections 20 and 21 win.
 - **Build plan:** [BUILD_PLAN.md](BUILD_PLAN.md) holds the task-by-task plan for the trial week and release 1, with a progress tracker.
-- **Stage:** Planning for release 1 is complete; next is your week 0 preparation, then the trial week. First game, audience, platforms, languages, release phasing and the core Aadupuli rules and the tech stack are decided (see [Decisions](#14-decisions), [section 11](#11-tech-stack-decided-2026-11-15) and [section 17](#17-aadupuli-rules)). Release 1 scope and app structure are decided too (sections 18 and 19). The brand name is not.
+- **Stage:** All 17 launch games are built and checked on a phone (2026-12-23). Now getting ready for Google Play: section 45, steps R.1 to R.14.
 - **Workflow:** Ideas and decisions with Fable → development with Opus. Order of work: discuss → decide architecture → detailed plan → build one piece at a time.
 - **Caveat on numbers:** every figure here is a rough estimate from general knowledge, not fresh research. Anything marked *(verify)* must be researched before we rely on it.
 
@@ -23,8 +23,8 @@ The short version of everything decided so far. Details and reasons are in the n
 | First game | Aadupuli, sold as "Tigers & Goats". Rules in section 17. |
 | Second game | Mancala, with Pallanguzhi as the unique variant. |
 | Launch | All 17 games (D60): 8 popular, 9 unique. See section 28. |
-| Release 1 (about month 4) | Shell plus Aadupuli: versus computer, pass-and-play, tutorial, daily puzzle. No online play, no money features. |
-| Later releases | Online play (friends and quick match) is built and in testing (section 26). Then Mancala and Pallanguzhi; then ranks, coins, cosmetics, opt-in ads. |
+| Release 1 | All 17 games: versus computer, on one phone, online (friends and finding a player), lessons, puzzles. No money features. Plan in section 45. |
+| Later releases | Board themes, progress backup, friends list; then ranks, coins, cosmetics, opt-in ads. |
 | Name | **Tiger & Goat** is the first game's name and its store title. The platform brand (and the permanent app identifier) is still open (D44). |
 | Languages | English only at launch; text system ready for more languages later. |
 | Platforms | Android and web first; iPhone later. |
@@ -329,7 +329,7 @@ The server is the same `game/` project started in server mode, so it needs no fo
 | D1 | First game is **Aadupuli**. | 2026-11-14 |
 | D2 | ~~Player number one is young adults, 18–30, in India.~~ **Replaced by D26.** | 2026-11-14 |
 | D3 | Main goal for the first two years is **preserving the games**; money is a bonus. | 2026-11-14 |
-| D4 | **Phased releases.** Release 1: versus computer, pass-and-play, shareable daily puzzle. Release 2: friend link online. Release 3: public matchmaking. | 2026-11-14 |
+| D4 | ~~**Phased releases.** Release 1: versus computer, pass-and-play, shareable daily puzzle. Release 2: friend link online. Release 3: public matchmaking.~~ **Replaced by D126.** | 2026-11-14 |
 | D5 | Empty lobby is handled with a **clearly labelled computer opponent after a short wait**. No disguised bots. | 2026-11-14 |
 | D6 | **Android and web first.** iPhone once revenue covers Apple's yearly fee. | 2026-11-14 |
 | D7 | ~~Launch languages are English and Tamil.~~ **Replaced by D40.** | 2026-11-14 |
@@ -3194,6 +3194,45 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 
 ---
 
+## 45. Release 1: audit and plan
+
+2026-12-23. All 17 launch games are built and checked on your phone, so this looks at what stands between the app and Google Play. The steps, R.1 to R.14, are in [BUILD_PLAN.md section 11](BUILD_PLAN.md#11-release-1-from-finished-games-to-google-play).
+
+| # | Decision | Date |
+|---|---|---|
+| D126 | **Release 1 has everything online**: friends by code and finding a player, in every game. Replaces D4's order. You were offered an offline first release (less work, no server cost) and chose this. | 2026-12-23 |
+| D127 | **The brand name comes first**: a new shortlist, checked, then you pick. | 2026-12-23 |
+| D128 | *(My proposal, stands unless you object)* **Out of release 1:** board themes, progress backup, friends list, opponent ladder and replay. Their "Soon" rows go, so nothing in the app is unfinished. | 2026-12-23 |
+
+### What the audit found
+
+| Finding | Why it matters | Step |
+|---|---|---|
+| The Android app has no internet permission | Online play can't work on any phone, even on your Wi-Fi. It was only ever tested in browsers and on this computer. | R.2 |
+| Pages don't allow for camera cut-outs or system bars | On some phones the top line can sit under the camera | R.2 |
+| Small grey text has a contrast of 4.0 to 4.2; the usual bar is 4.5 | Hard to read outdoors or for older eyes | R.2 |
+| Credits don't show the full licences | Godot's MIT licence asks for its text to be included | R.2 |
+| Computer and pass-and-play games aren't saved while they run | Android often closes apps in the background, and the game is lost | R.3 |
+| No test loads an older save | An update could lose someone's progress | R.3 |
+| No way to block or report | Google Play asks for both where players see each other's content; ours is their names | R.5 |
+| The server has no limits per address and drops every game when restarted | One bad visitor could disturb everyone | R.6 |
+| The connection isn't encrypted and has no public address | Needed for browsers on https and for privacy | R.7 |
+| The app ID is a placeholder, and builds are signed with a test key | Both are permanent or hard to change after the first upload. **The store version won't update the test app on your phone:** remove the test app first, which clears its progress. | R.1, R.10 |
+
+Already fine: the app targets Android 16 (level 36), its libraries fit phones with 16 KB memory pages, it is 28 MB, and its only permission is vibration.
+
+### Google Play's rules, checked 2026-12-23
+
+- **Testing:** new personal accounts need a closed test with at least 12 testers who stay in for 14 days in a row before going public; the review after that usually takes up to 7 days ([Google](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)).
+- **Android level:** new apps must target Android 16, level 36 ([Google](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en)). We do.
+- **Players' content:** report and block in the app, and terms agreed before taking part ([Google](https://support.google.com/googleplay/android-developer/answer/9876937?hl=en)).
+- **Privacy:** a policy at a public web address and in the app, plus the data safety form ([Google](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en)).
+- **Account:** a one-time fee and your legal name and address; Google may ask for identification, and personal accounts confirm they have an Android phone ([Google](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en)).
+- **App bundle:** Godot needs its Gradle build to make one ([Android](https://developer.android.com/games/engines/godot/godot-export)).
+- **Not confirmed:** the exact fee (this document's $25 is from memory), the server's price today, and whether player names alone count as players' content. The plan assumes they do.
+
+---
+
 ## Change log
 
 - **2026-11-14** — Document created from the first discussion.
@@ -3213,6 +3252,7 @@ Pachisi joins the race-game rooms (`server/race_lobby.gd`) beside Ludo, Snakes a
 - **2026-11-25** — Added section 23: global focus, English only (D40), name Tiger & Goat (D41), Fredoka and Figtree (D42), Plato-like play screen (D43). D7 and D30 replaced. Open question: one game or platform.
 - **2026-11-25** — D44: Tiger & Goat is the first game's name; the platform brand stays open (needed by week 11).
 - **2026-11-25** — Added section 24: "Hill and meadow" chosen as the default look (D45), with palette, pieces and updated theme plan.
+- **2026-12-23** — Added section 45: audit and plan for release 1 (D126–D128): everything online, name first, 14 steps in BUILD_PLAN.md section 11.
 - **2026-12-23** — Added section 44: the Play tab reworked (D125): Start here or Jump back in, games grouped by what you do, filters, one kind of tile.
 - **2026-12-23** — Added section 43: the first phone test. Scrolling no longer taps, pages glide, and boards and previews are kept as pictures so they run smoothly.
 - **2026-12-23** — Section 42: Pachisi puzzles (G15.7): 100, four goals, Pass a choice in every puzzle and the answer in eight, every answer proven twice. Pachisi is complete, and with it all 17 launch games.

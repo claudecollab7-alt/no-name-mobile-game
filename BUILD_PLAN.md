@@ -351,31 +351,48 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 
 ---
 
-## 11. Phases 6 and 7 — closed test and release (weeks 13–16)
+## 11. Release 1: from finished games to Google Play
 
-| # | Task | Done when |
+Rewritten 2026-12-23 after an audit of the app (findings and reasons in DISCUSSION.md section 45). It replaces phases 6 and 7 and what was left open in phases 1 to 5. Release 1 is **all 17 games, with everything online** (D126), on Android and the web. One step at a time, in this order; steps marked **You** need your account, money or signature.
+
+| # | Step | Done when |
 |---|---|---|
-| 6.1 | Release build: permanent app identifier from the brand name, release signing key created, version numbers, app bundle export, current target Android level *(verify Play's requirement)* | A signed bundle uploads to Play Console without errors |
-| 6.2 | **Back up the signing key and its passwords in two separate places** | User confirms both copies exist |
-| 6.3 | Store listing in English: title "Tiger & Goat", short and full description, screenshots, feature picture | Listing complete in Play Console |
-| 6.4 | Store forms: data safety (nothing collected), content rating questionnaire, audience set to 13 and over, privacy policy link | All forms accepted |
-| 6.5 | Closed test: 12 or more testers opted in for 14 days in a row; a simple feedback form; fixes in order of crashes, rule errors, confusion | 14 days reached with 12 or more still opted in |
-| 6.6 | Apply for public release, describing the test and what changed because of it | Google grants production access |
-| 7.1 | Buffer week: only fixes | No known crash or rule error |
-| 7.2 | Release to a fraction of users first, then everyone | **Release 1 is public** |
-| 7.3 | After release: reply to every review; write the 1.1 list | First week of reviews answered |
+| **A** | **Ready on the phone** | |
+| R.1 | **Name.** A new shortlist for English speakers worldwide, each checked for existing games, apps and web addresses. **You** pick; **you** check the trademark register for the winner. | One name is chosen, and the permanent app ID is made from it and written down |
+| R.2 | **Phone fit.** Internet permission; pages keep clear of the camera cut-out and system bars; small text easier to read; the "Soon" rows removed (board themes, back up progress, friends list); Godot's and the other full licences shown in Credits; the Game server row hidden from players. | Pictures at phone sizes with a cut-out; every text pair meets the contrast bar; two phones on your Wi-Fi play an online game |
+| R.3 | **Never lose a game.** Computer and pass-and-play games are kept when Android closes the app, and Jump back in offers Continue. | A test for every game closes and reopens it mid-game; a save from version 0.1.2 still loads |
+| R.4 | **First five minutes.** A first-run path (name, avatar, Learn to play), and the 10 recorded Tiger & Goat games still owed from task 1.4. | A fresh install reaches its first move in under two minutes |
+| **B** | **Online for real people** | |
+| R.5 | **Block and report.** From the game and the result page: report a player (name, or behaviour) and block them; blocked players are never paired again. Short player rules agreed before the first online game. The name filter widened. Privacy text updated. | Tests: a block holds after both restart; a report reaches a file you can read; no online game starts before the rules are agreed |
+| R.6 | **A server that can face the internet.** Limits on messages and connections for each address, safe handling of bad messages, a restart that lets games finish first, a log without personal details, and a load test. | 200 pretend players play at once on this computer; a flood of bad messages disturbs nobody else |
+| R.7 | **Put it on the internet.** **You** rent a small server and the web address; I write the set-up scripts: secure connection (wss), starts by itself, updates, a daily check that it is alive. | A phone on mobile data plays a phone on Wi-Fi; the server comes back by itself after a restart |
+| R.8 | **Every game, two real phones.** One online game of each of the 17, with a dropped connection, a resignation and a rematch among them. | A filled-in checklist, with every fault fixed |
+| **C** | **The store** | |
+| R.9 | **Website.** Home, privacy policy, player rules, contact, and the playable web version. | Pages open over https; the privacy policy matches what the app and server really do |
+| R.10 | **Store build.** App bundle (needs Godot's Gradle build), the permanent app ID, and an upload key. **You** set its password and keep two copies away from this repository. | A signed bundle builds; you confirm both copies |
+| R.11 | **Store page.** Icon, feature picture, screenshots, short and full description; draft answers for data safety, content rating and audience (13 and over). | Everything is in `docs/store/`, ready to paste |
+| R.12 | **Play Console.** **You** open the developer account (fee and identity check), upload, and answer the forms from R.11. Internal test first. | The app installs from Google Play on your phone |
+| **D** | **Test and launch** | |
+| R.13 | **Closed test.** At least 12 testers who stay in for 14 days in a row; recruit 15 to 18. Five of them are people who have never played (the old Checkpoint C). Fixes in this order: crashes, rule errors, confusion. Only fixes from here on. | 14 days reached with 12 or more still in; no crash or rule error open |
+| R.14 | **Launch.** Apply for production, describing the test and what it changed. Release to a part of the players first, then all. Answer reviews, read reports daily, write the 1.1 list. | **Release 1 is public** |
+
+### What can run at the same time
+
+- **Start early, because they wait on others:** finding testers (now), and the developer account (after R.1; Google checks your identity).
+- **R.2 to R.6 need nothing from you** except looking at the result on your phone.
+- **Fixed waits set by Google:** 14 days of closed test, then a review that usually takes up to 7 days.
 
 ### Release 1 is done when
 
 | Measure | Bar |
 |---|---|
-| Automated rule tests | All pass |
+| Automated tests | All pass |
 | Crashes in the closed test | None unresolved |
 | Fresh install to first move | Under two minutes |
-| Start-up on the cheap phone | Under 3 seconds (or the figure agreed after the trial) |
-| Text | Every screen correct in English; no hard-coded text |
-| Offline | Everything except sharing works in aeroplane mode |
-| Data | Nothing leaves the phone except what the player shares |
+| Start-up on a cheap phone | Under 3 seconds |
+| Offline | Everything except online play works in aeroplane mode |
+| Online | Two strangers on different networks finish a game; report and block work |
+| Data | What leaves the phone matches the privacy policy and the data safety form exactly |
 
 ---
 
@@ -390,8 +407,10 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 | Names and personalities of the three opponents | Week 5 | Task 2.3 |
 | Palette and piece style direction | Done 2026-11-25 ("Hill and meadow", DISCUSSION.md section 24; replaced brass and wood from 2026-11-16) | — |
 | Font choice from the trial comparison | End of week 1 | Every screen |
-| **Platform brand name** (Tiger & Goat is the game's name, D44) | **Week 11** | The permanent app identifier, the website address |
-| Which stretch items made it | End of week 12 | Store description |
+| **Platform brand name** (Tiger & Goat is the game's name, D44) | **Step R.1** | The permanent app identifier, the website address |
+| Which stretch items made it | Settled 2026-12-23: none, they follow release 1 (D128) | — |
+| Renting the server and web address | Step R.7 | Online play outside your Wi-Fi, the closed test |
+| Upload key password and its two copies | Step R.10 | Every upload to Google Play |
 
 ---
 
@@ -408,8 +427,11 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 | Fewer than 12 testers stay opted in for 14 days | Medium | Release slips by weeks | Recruit 15–18 from week 0; remind them weekly |
 | Scope creep | High | Missed date | Fixed stretch order; feature freeze at week 12 |
 | Burnout | Medium | Project stalls | One full day off a week; every fourth week light |
-| Signing key lost | Low | Cannot update the app | Task 6.2, two backups |
-| Brand name not chosen by week 11 | Medium | Closed test delayed | It is in the decisions table with a date |
+| Signing key lost | Low | Cannot update the app | Step R.10, two copies |
+| Brand name not chosen at R.1 | Medium | Web address, store build and account all wait | It is the first step |
+| Few people online at launch, so searches find nobody | High | Online looks empty | The computer is offered after 20 seconds (D53); friends by code is shown first; watch the numbers in the closed test |
+| Rude names or players | Medium | Complaints, or removal from Google Play | Block, report, player rules and a wider filter (R.5); you read reports daily after launch |
+| The server stops while you are away | Medium | No online play | Restarts by itself and is checked daily (R.7); everything else works offline |
 
 ---
 
@@ -437,17 +459,17 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [ ] T0.5 Web in the phone's browser (web build works on the laptop)
 - [ ] T0.6 Look-ahead timing (laptop done; phone still to measure with "Think 1 s")
 - [x] T0.7 Saved-games plugin finding (workable but risky; see trial results)
-- [ ] **Go or no-go recorded**
+- [x] **Go or no-go recorded**: go (2026-12-23, you found the full app smooth on your phone)
 
 ### Phase 1 — rules, board, pass-and-play
 
 - [x] 1.1 Project set-up and test runner (2026-11-26: `game/`, gdUnit4 6.2.2, `tools/run_tests.sh`)
 - [x] 1.2 Board data (2026-11-26; verified against your picture earlier, printout skipped)
 - [x] 1.3 Rules (2026-11-26, including the no-repeat rule and save/load)
-- [ ] 1.4 Rule tests and golden games (22 rule tests pass; the 10 golden games file is still to do)
+- [ ] 1.4 Rule tests and golden games (22 rule tests pass; the 10 golden games file moved to R.4)
 - [x] 1.5 Shell (2026-11-26: four tabs, home, game page, play, result, daily, friends, profile, settings; see DISCUSSION.md section 25)
 - [x] 1.6 Board view (Hill and meadow, from the trial)
-- [x] 1.7 Pass-and-play — **Checkpoint A** reached in the browser and in tests (2026-11-26); still to confirm on a phone
+- [x] 1.7 Pass-and-play — **Checkpoint A** reached in the browser and in tests (2026-11-26), and on the phone (2026-12-23)
 
 ### Phase 2 — computer opponents
 
@@ -455,16 +477,16 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] 2.2 Position scoring (captures, tiger freedom, threatened goats, trapped tigers, goat links, moves without a capture)
 - [x] 2.3 Three levels (easy 2 deep with slips, medium 4 deep, hard as deep as 1.2 s allows)
 - [x] 2.4 Self-play table; capture target chosen (5 kept; 40-move rule added; DISCUSSION.md section 28)
-- [ ] 2.5 Versus-computer mode — **Checkpoint B** (screen, levels, thinking indicator and undo built with an interim opponent 2026-11-26; real opponent work 2.1–2.4 still to do)
+- [x] 2.5 Versus-computer mode — **Checkpoint B** (checked on the phone 2026-12-23)
 
 ### Phase 3 — tutorial, first run, text
 
 - [x] 3.1 Tutorial engine (2026-11-27: lessons are data; the board can limit moves and spotlight points)
 - [x] 3.2 Aadupuli tutorial (5 lessons: place, step, capture, goats move, trap; ends in a first game vs Easy as tigers)
 - [ ] 3.3 Rules summary and story
-- [ ] 3.4 Text system
-- [ ] 3.5 First-run flow
-- [ ] 3.6 Five first-timers — **Checkpoint C**
+- [ ] 3.4 Text system (English only for release 1, D40; a translation file waits until a second language is wanted)
+- [ ] 3.5 First-run flow (moved to R.4)
+- [ ] 3.6 Five first-timers — **Checkpoint C** (moved to R.13)
 
 ### Phase 4 — daily puzzle
 
@@ -476,16 +498,16 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 
 ### Phase 5 — polish, website, stretch
 
-- [ ] 5.1 Visual identity
+- [x] 5.1 Visual identity ("Hill and meadow"; the store pictures are R.11)
 - [x] 5.2 Sounds (2026-11-27: eight sounds, all generated by `tools/make_sounds.py`: place, move, capture, win, lose, select, solved, nope)
-- [ ] 5.3 Stats and saving
-- [ ] 5.4 Settings and comfort
-- [ ] 5.5 Website
-- [ ] Stretch 1 Opponent ladder
-- [ ] Stretch 2 One board theme
-- [ ] Stretch 3 Sign-in backup
-- [ ] Stretch 4 Replay with hint
-- [ ] **Feature freeze**
+- [ ] 5.3 Stats and saving (stats built; games in progress and the old-save test moved to R.3)
+- [ ] 5.4 Settings and comfort (built; contrast and licences moved to R.2)
+- [ ] 5.5 Website (moved to R.9)
+- [ ] Stretch 1 Opponent ladder (after release 1)
+- [ ] Stretch 2 One board theme (after release 1)
+- [ ] Stretch 3 Sign-in backup (after release 1)
+- [ ] Stretch 4 Replay with hint (after release 1)
+- [ ] **Feature freeze** (from the start of R.13)
 
 ### Game 2 — Mancala (Kalah) and Pallanguzhi
 
@@ -641,17 +663,22 @@ Board and pieces are drawn in code. AI-generated images are used only for backgr
 - [x] G15.6 Lessons (2026-12-23: six lessons on the real cloth in Partners: the first throw, graces, capture, castles, passing to wait, home together; Learn to play, the rules card and a first-play offer; first game against Easy with a computer partner; 6 tests)
 - [x] G15.7 Puzzles: "which piece?" (2026-12-23: 100 from 280 computer games, Capture, Escape, Capture safely and Two throws; Pass a choice in every puzzle and the answer in eight Escape puzzles; Partners and Alone; every answer proven twice; 8 tests. Pachisi is complete: all 17 launch games are built)
 
-### Phases 6 and 7 — closed test and release
+### Release 1 (section 11)
 
-- [ ] 6.1 Release build
-- [ ] 6.2 Signing key backed up twice
-- [ ] 6.3 Store listing
-- [ ] 6.4 Store forms
-- [ ] 6.5 14-day closed test
-- [ ] 6.6 Production access
-- [ ] 7.1 Buffer week
-- [ ] 7.2 **Release 1 public**
-- [ ] 7.3 Reviews answered, 1.1 list written
+- [ ] R.1 Name and permanent app ID (you pick)
+- [ ] R.2 Phone fit: internet permission, cut-outs, contrast, no "Soon" rows, licences
+- [ ] R.3 Never lose a game: Continue after the app closes
+- [ ] R.4 First five minutes, and the 10 recorded games
+- [ ] R.5 Block, report and player rules
+- [ ] R.6 Server ready for the internet
+- [ ] R.7 Server on the internet (you rent it)
+- [ ] R.8 All 17 games on two real phones
+- [ ] R.9 Website and privacy policy
+- [ ] R.10 Store build and upload key (you keep the key)
+- [ ] R.11 Store page
+- [ ] R.12 Play Console and internal test (you)
+- [ ] R.13 Closed test, 14 days, 12 or more testers
+- [ ] R.14 **Release 1 public**
 
 ---
 
@@ -664,6 +691,7 @@ Add one line per working session: date, task, result, anything the next session 
 | 2026-11-16 | Plan written | — | Godot version not yet pinned; board not yet verified |
 | 2026-11-16 | Board verified | Matches the draft exactly | Picture saved at docs/board-reference.png |
 | 2026-11-16 | Tiger start confirmed | Points 0, 3 and 4 | Nothing about the board is open now |
+| 2026-12-23 | Release 1 planned | Audit of the app, Google's current rules checked, 14 steps R.1 to R.14 in section 11; everything online is in release 1 (D126); DISCUSSION.md section 45 | Start R.1: name shortlist |
 | 2026-12-23 | Play tab reworked (D125) | Start here for a new player, Jump back in after that; every game as one kind of tile with what you do, players and minutes, in five groups with filters; pictures in docs/home; version 0.1.2; 7 tests, full suite 917 passing (DISCUSSION.md section 44). 0.1.1 was checked on the phone: smooth | See 0.1.2 on the phone, then plan release 1 |
 | 2026-12-23 | First phone test: touch and smoothness | Scrolls may start on cards and buttons and tap nothing, flicks glide; previews and board backgrounds kept as pictures, smooth shapes drawn from ready-made ones (Play tab 4,500 draw calls to about 60 to 110; board redraws 3 to 19 times quicker on the heaviest boards); same looks, compared picture by picture; release APK 0.1.1; 12 tests, full suite 910 passing (DISCUSSION.md section 43) | Check 0.1.1 on the phone |
 | 2026-12-23 | Game 15 puzzles (Game 15 complete) | 100 Pachisi puzzles in four goals, 25 each, made in four parts at once from 280 computer games in Partners and Alone; Pass offered beside the pieces in every puzzle and the only answer in eight Escape puzzles (safe now, every move would expose a piece); out of reach on castles, in your own column, or beyond every rival's single throw, partners never a threat; wrong choices say why; Puzzles card; pictures; 8 tests, full suite 898 passing. All 17 launch games are built | Choose what's next |
